@@ -1,10 +1,342 @@
 "use client";
 
-// What: app-level sidebar export named by the approved folder structure.
-// Why: keeps the canonical DashboardSidebar implementation in one shared module.
-// How: re-exports the shared dashboard sidebar for app-level consumers.
-export {
-  DashboardSidebar as DashboardSideBar,
-  DashboardSidebar,
-  DashboardSidebarContent,
-} from "@/components/Dashboard/Shared/DashboardSidebar";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import type { LucideIcon } from "lucide-react";
+import {
+  ArrowLeft,
+  Bell,
+  ChevronRight,
+  Droplet,
+  Flag,
+  HeartHandshake,
+  LayoutDashboard,
+  LogOut,
+  Megaphone,
+  Menu,
+  MessageSquare,
+  PlusCircle,
+  UserRound,
+  Users,
+  X,
+} from "lucide-react";
+
+import { useSignOutConfirm } from "@/components/Authentication/Sign-Out";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { authClient } from "@/lib/auth/client";
+import {
+  getInitials,
+  normalizeRole,
+  ROLE_LABELS,
+  type SessionUser,
+  type UserRole,
+} from "@/lib/constants/roles";
+import { cn } from "@/lib/utils";
+
+type NavItem = {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+};
+
+export const PORTAL_LABELS: Record<UserRole, string> = {
+  donor: "Donor Portal",
+  volunteer: "Volunteer Portal",
+  admin: "Admin Portal",
+};
+
+export const DASHBOARD_HOME_PATHS: Record<UserRole, string> = {
+  donor: "/dashboard/donors",
+  volunteer: "/dashboard/volunteers",
+  admin: "/dashboard/admin",
+};
+
+export function dashboardPath(role: UserRole, path = ""): string {
+  const clean = path.replace(/^\/+/, "");
+  return clean ? `${DASHBOARD_HOME_PATHS[role]}/${clean}` : DASHBOARD_HOME_PATHS[role];
+}
+
+export function getDashboardRoleFromPath(pathname: string): UserRole | null {
+  const segment = pathname.split("/")[2];
+  if (segment === "admin") return "admin";
+  if (segment === "volunteers") return "volunteer";
+  if (segment === "donors") return "donor";
+  return null;
+}
+
+const MENU_BY_ROLE: Record<UserRole, NavItem[]> = {
+  admin: [
+    { label: "Dashboard", href: DASHBOARD_HOME_PATHS.admin, icon: LayoutDashboard },
+    { label: "All Users", href: dashboardPath("admin", "all-users"), icon: Users },
+    {
+      label: "All Blood Requests",
+      href: dashboardPath("admin", "all-blood-donation-requests"),
+      icon: Droplet,
+    },
+    { label: "Messages", href: dashboardPath("admin", "messages"), icon: MessageSquare },
+    { label: "Reports", href: dashboardPath("admin", "reports"), icon: Flag },
+    { label: "Profile", href: dashboardPath("admin", "profile"), icon: UserRound },
+  ],
+  volunteers: [
+    { label: "Dashboard", href: DASHBOARD_HOME_PATHS.volunteer, icon: LayoutDashboard },
+    {
+      label: "All Blood Requests",
+      href: dashboardPath("volunteer", "all-blood-donation-requests"),
+      icon: Droplet,
+    },
+    {
+      label: "Camp Announcements",
+      href: dashboardPath("volunteer", "blood-camp-announcements"),
+      icon: Megaphone,
+    },
+    {
+      label: "Important Notices",
+      href: dashboardPath("volunteer", "important-announcements"),
+      icon: Bell,
+    },
+    { label: "Messages", href: dashboardPath("volunteer", "messages"), icon: MessageSquare },
+    { label: "Reports", href: dashboardPath("volunteer", "reports"), icon: Flag },
+    { label: "Profile", href: dashboardPath("volunteer", "profile"), icon: UserRound },
+  ],
+  donors: [
+    { label: "Dashboard", href: DASHBOARD_HOME_PATHS.donor, icon: LayoutDashboard },
+    {
+      label: "My Donation Requests",
+      href: dashboardPath("donor", "my-donation-requests"),
+      icon: Droplet,
+    },
+    { label: "My Donations", href: dashboardPath("donor", "my-donations"), icon: HeartHandshake },
+    {
+      label: "Create Request",
+      href: dashboardPath("donor", "create-donation-request"),
+      icon: PlusCircle,
+    },
+    { label: "Blood Camps", href: dashboardPath("donor", "blood-camps"), icon: Megaphone },
+    {
+      label: "Important Notices",
+      href: dashboardPath("donor", "important-announcements"),
+      icon: Bell,
+    },
+    { label: "Messages", href: dashboardPath("donor", "messages"), icon: MessageSquare },
+    { label: "Reports", href: dashboardPath("donor", "reports"), icon: Flag },
+    { label: "Profile", href: dashboardPath("donor", "profile"), icon: UserRound },
+  ],
+};
+
+export function getDashboardNavigation(role: UserRole): NavItem[] {
+  return MENU_BY_ROLE[role];
+}
+
+export function isDashboardNavActive(pathname: string, href: string): boolean {
+  const isHome = Object.values(DASHBOARD_HOME_PATHS).includes(href);
+  return isHome
+    ? pathname === href
+    : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+type SidebarContentProps = {
+  role: UserRole;
+  user?: SessionUser;
+  pathname: string;
+  onNavigate?: () => void;
+  onClose?: () => void;
+};
+
+export function DashboardSidebarContent({
+  role,
+  user,
+  pathname,
+  onNavigate,
+  onClose,
+}: SidebarContentProps) {
+  const { requestSignOut } = useSignOutConfirm();
+  const items = MENU_BY_ROLE[role];
+  const displayName = user?.name?.trim() || "PulseAid user";
+  const roleLabel = ROLE_LABELS[role];
+
+  return (
+    <div className="flex h-full flex-col justify-between">
+      <div className="flex flex-col gap-5 p-5">
+        <div className="flex items-center justify-between gap-2">
+          <Link href="/" onClick={onNavigate} className="flex items-center gap-2.5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+              <Droplet className="size-5" fill="currentColor" aria-hidden="true" />
+            </span>
+            <span className="flex flex-col leading-tight">
+              <span className="font-heading text-lg font-bold text-foreground">PulseAid</span>
+              <span className="text-[11px] font-medium text-on-surface-variant">
+                {PORTAL_LABELS[role]}
+              </span>
+            </span>
+          </Link>
+
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close navigation menu"
+              className="grid size-9 place-items-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-low hover:text-foreground lg:hidden"
+            >
+              <X className="size-[18px]" strokeWidth={2} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        <Link
+          href={dashboardPath(role, "profile")}
+          onClick={onNavigate}
+          className="group flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-low p-2.5 transition-colors hover:border-primary/40"
+        >
+          <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary text-xs font-bold text-primary-foreground">
+            {user?.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={user.image} alt={displayName} className="size-full object-cover" />
+            ) : (
+              getInitials(displayName)
+            )}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold text-foreground">
+              {displayName}
+            </span>
+            <span className="block truncate text-[11px] font-medium text-primary">
+              {roleLabel}
+              {user?.email ? (
+                <span className="font-sans text-on-surface-variant"> · {user.email}</span>
+              ) : null}
+            </span>
+          </span>
+          <ChevronRight
+            className="size-4 shrink-0 text-on-surface-variant transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+            aria-hidden="true"
+          />
+        </Link>
+
+        <div>
+          <p className="mb-1.5 px-3 text-[10px] font-bold tracking-[0.14em] text-on-surface-variant uppercase">
+            Menu
+          </p>
+          <nav
+            aria-label={`${PORTAL_LABELS[role]} navigation`}
+            className="flex flex-col gap-1"
+          >
+            {items.map((item) => {
+              const Icon = item.icon;
+              const active = isDashboardNavActive(pathname, item.href);
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                    active
+                      ? "bg-surface-low font-semibold text-primary"
+                      : "text-on-surface-variant hover:bg-surface-low hover:text-foreground",
+                  )}
+                >
+                  <Icon
+                    className="size-[18px] shrink-0"
+                    strokeWidth={active ? 2.2 : 1.8}
+                    fill={active ? "currentColor" : "none"}
+                    aria-hidden="true"
+                  />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-1.5 border-t border-outline-variant p-5">
+        <Link
+          href="/"
+          onClick={onNavigate}
+          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-on-surface-variant transition-colors hover:bg-surface-low hover:text-foreground"
+        >
+          <ArrowLeft className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
+          Back to Public Site
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => {
+            onNavigate?.();
+            requestSignOut();
+          }}
+          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-on-surface-variant transition-colors hover:bg-danger/10 hover:text-danger"
+        >
+          <LogOut className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
+          Log out
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function DashboardSidebar() {
+  const pathname = usePathname();
+  const { data: session } = authClient.useSession();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const user = session?.user as (SessionUser & { id?: string }) | undefined;
+  const role =
+    normalizeRole(user?.role) ?? getDashboardRoleFromPath(pathname) ?? "donor";
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMobileOpen(false);
+  }, [pathname]);
+
+  return (
+    <>
+      <aside className="hidden w-[260px] shrink-0 border-r border-outline-variant bg-surface-lowest lg:block">
+        <div className="sticky top-0 h-svh">
+          <DashboardSidebarContent
+            role={role}
+            user={user}
+            pathname={pathname}
+          />
+        </div>
+      </aside>
+
+      <button
+        type="button"
+        onClick={() => setMobileOpen(true)}
+        aria-label="Open navigation menu"
+        className="fixed top-4 left-4 z-40 grid size-11 place-items-center rounded-xl border border-outline-variant bg-surface-lowest text-foreground shadow-sm transition-colors hover:bg-surface-low lg:hidden"
+      >
+        <Menu className="size-5" strokeWidth={2} aria-hidden="true" />
+      </button>
+
+      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+        <SheetContent
+          side="left"
+          showCloseButton={false}
+          className="w-[280px] max-w-[85vw] gap-0 border-outline-variant bg-surface-lowest p-0"
+        >
+          <SheetTitle className="sr-only">Dashboard navigation</SheetTitle>
+          <SheetDescription className="sr-only">
+            Role-based navigation links for your PulseAid dashboard.
+          </SheetDescription>
+          <DashboardSidebarContent
+            role={role}
+            user={user}
+            pathname={pathname}
+            onNavigate={() => setMobileOpen(false)}
+            onClose={() => setMobileOpen(false)}
+          />
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}
