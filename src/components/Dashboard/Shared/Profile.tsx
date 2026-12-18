@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
+import { PersonalDetailsCard } from "./PersonalDetailsCard";
 import {
   dashboardCardClass,
   dashboardInputClass,
@@ -453,6 +454,8 @@ export function ProfilePage() {
       ) : (
         <ErrorState message="Profile data was empty." onRetry={query.refetch} />
       )}
+
+      <PersonalDetailsCard />
     </>
   );
 }
