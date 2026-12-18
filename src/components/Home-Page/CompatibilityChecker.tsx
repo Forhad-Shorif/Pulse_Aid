@@ -1,0 +1,310 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowRight, CheckCircle2, ClipboardCheck, Info, Search } from "lucide-react";
+import { useState } from "react";
+
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
+type BloodGroup = (typeof BLOOD_GROUPS)[number];
+
+// Reviewed ABO/Rh red-cell compatibility map used for the public education tool.
+// Final transfusion compatibility always depends on hospital cross-matching.
+const CAN_DONATE_TO: Record<BloodGroup, BloodGroup[]> = {
+  "O-": ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"],
+  "O+": ["O+", "A+", "B+", "AB+"],
+  "A-": ["A+", "A-", "AB+", "AB-"],
+  "A+": ["A+", "AB+"],
+  "B-": ["B+", "B-", "AB+", "AB-"],
+  "B+": ["B+", "AB+"],
+  "AB-": ["AB+", "AB-"],
+  "AB+": ["AB+"],
+};
+
+const CAN_RECEIVE_FROM: Record<BloodGroup, BloodGroup[]> = Object.fromEntries(
+  BLOOD_GROUPS.map((group) => [
+    group,
+    BLOOD_GROUPS.filter((donor) => CAN_DONATE_TO[donor].includes(group)),
+  ]),
+) as Record<BloodGroup, BloodGroup[]>;
+
+const ORDER: BloodGroup[] = ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"];
+
+const sortGroups = (groups: BloodGroup[]) =>
+  ORDER.filter((group) => groups.includes(group)).join(", ");
+
+const inputClass =
+  "h-10 w-full rounded-lg border border-outline-variant bg-surface-lowest px-2.5 font-mono text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15";
+
+// What: interactive blood compatibility selector + informational eligibility check.
+// Why: mirrors the Figma home section while keeping medical guidance non-definitive.
+// How: local state picks a blood group and shows red-cell compatibility; the
+// eligibility form only displays general guidance and always refers users to
+// hospital screening for the final decision.
+export function CompatibilityChecker() {
+  const [selectedGroup, setSelectedGroup] = useState<BloodGroup>("O+");
+  const [age, setAge] = useState("25");
+  const [weight, setWeight] = useState("62");
+  const [daysSinceLast, setDaysSinceLast] = useState("120");
+  const [checkResult, setCheckResult] = useState<{
+    tone: "ok" | "caution";
+    text: string;
+  } | null>(null);
+
+  function handleEligibilityCheck(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const ageNumber = Number(age);
+    const weightNumber = Number(weight);
+    const daysNumber = Number(daysSinceLast);
+
+    if (
+      !Number.isFinite(ageNumber) ||
+      !Number.isFinite(weightNumber) ||
+      !Number.isFinite(daysNumber) ||
+      ageNumber <= 0 ||
+      weightNumber <= 0 ||
+      daysNumber < 0
+    ) {
+      setCheckResult({
+        tone: "caution",
+        text: "Please enter valid numbers before checking general guidance.",
+      });
+      return;
+    }
+
+    const withinCommonRanges =
+      ageNumber >= 18 && ageNumber <= 60 && weightNumber >= 50 && daysNumber >= 90;
+
+    setCheckResult(
+      withinCommonRanges
+        ? {
+            tone: "ok",
+            text: "Your entries fall within common voluntary donor guidance. Final eligibility is always confirmed by the hospital blood bank screening.",
+          }
+        : {
+            tone: "caution",
+            text: "One or more entries are outside common voluntary donor guidance. Please speak with a qualified healthcare professional or hospital blood bank before donating.",
+          },
+    );
+  }
+
+  return (
+    <section
+      id="compatibility"
+      className="border-y border-outline-variant bg-surface-low"
+    >
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-12 lg:gap-10">
+        <div className="flex flex-col gap-4 lg:col-span-5">
+          <h2 className="font-heading text-3xl font-bold tracking-tight text-foreground md:text-[32px] md:leading-10">
+            Check blood compatibility before you donate
+          </h2>
+          <p className="text-sm leading-relaxed text-on-surface-variant md:text-base">
+            Select your blood group to instantly see which patients you can help
+            and which donors can support you in an emergency.
+          </p>
+
+          {/* Informational eligibility check */}
+          <div className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-5">
+            <div className="flex items-center gap-2">
+              <ClipboardCheck className="size-5 text-primary" aria-hidden="true" />
+              <h3 className="font-heading text-base font-semibold text-foreground">
+                Can I Donate Today? (30s Check)
+              </h3>
+            </div>
+
+            <form
+              onSubmit={handleEligibilityCheck}
+              className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-3"
+            >
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[11px] font-semibold text-on-surface-variant">
+                  Age (yrs)
+                </span>
+                <input
+                  type="number"
+                  min={10}
+                  max={90}
+                  required
+                  value={age}
+                  onChange={(event) => setAge(event.target.value)}
+                  className={inputClass}
+                />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[11px] font-semibold text-on-surface-variant">
+                  Weight (kg)
+                </span>
+                <input
+                  type="number"
+                  min={20}
+                  max={200}
+                  required
+                  value={weight}
+                  onChange={(event) => setWeight(event.target.value)}
+                  className={inputClass}
+                />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[11px] font-semibold text-on-surface-variant">
+                  Days Since Last
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  max={999}
+                  required
+                  value={daysSinceLast}
+                  onChange={(event) => setDaysSinceLast(event.target.value)}
+                  className={inputClass}
+                />
+              </label>
+              <button
+                type="submit"
+                className="mt-1 inline-flex h-10 items-center justify-center rounded-lg border border-outline-variant bg-surface-low px-4 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:bg-surface-container sm:col-span-3"
+              >
+                Check General Guidance
+              </button>
+            </form>
+
+            {checkResult && (
+              <div
+                role="status"
+                aria-live="polite"
+                className={
+                  checkResult.tone === "ok"
+                    ? "flex items-start gap-2 rounded-lg bg-success-container p-3 text-xs leading-relaxed text-on-success-container"
+                    : "flex items-start gap-2 rounded-lg bg-warning-container p-3 text-xs leading-relaxed text-on-warning-container"
+                }
+              >
+                {checkResult.tone === "ok" ? (
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>{checkResult.text}</span>
+              </div>
+            )}
+
+            <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-on-surface-variant">
+              <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+              Informational only — this is not medical clearance. Hospital blood
+              bank screening decides final eligibility.
+            </p>
+          </div>
+        </div>
+
+        {/* Compatibility matrix card */}
+        <div className="flex h-full flex-col justify-between gap-6 rounded-2xl border border-outline-variant bg-surface-lowest p-5 sm:p-7 lg:col-span-7">
+          <div className="flex flex-col gap-5">
+            <div>
+              <p className="mb-3 text-xs font-semibold text-on-surface-variant">
+                Select blood group
+              </p>
+              <div
+                role="radiogroup"
+                aria-label="Blood group compatibility selector"
+                className="grid grid-cols-4 gap-2 sm:grid-cols-8"
+              >
+                {BLOOD_GROUPS.map((group) => {
+                  const active = selectedGroup === group;
+                  return (
+                    <button
+                      key={group}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setSelectedGroup(group)}
+                      className={
+                        active
+                          ? "rounded-lg border border-primary bg-primary py-2.5 font-mono text-sm font-semibold text-primary-foreground transition-colors"
+                          : "rounded-lg border border-outline-variant py-2.5 font-mono text-sm font-semibold text-foreground transition-colors hover:border-primary hover:bg-surface-low"
+                      }
+                    >
+                      {group}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 border-t border-outline-variant pt-5 sm:grid-cols-2">
+              <div className="rounded-lg bg-surface-low p-4">
+                <p className="mb-1.5 text-xs font-semibold text-on-surface-variant">
+                  Can Donate To
+                </p>
+                <p className="font-mono text-base font-semibold text-primary">
+                  {sortGroups(CAN_DONATE_TO[selectedGroup])}
+                </p>
+              </div>
+              <div className="rounded-lg bg-surface-low p-4">
+                <p className="mb-1.5 text-xs font-semibold text-on-surface-variant">
+                  Can Receive From
+                </p>
+                <p className="font-mono text-base font-semibold text-info">
+                  {sortGroups(CAN_RECEIVE_FROM[selectedGroup])}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-4 border-t border-outline-variant pt-5">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <div className="flex flex-col gap-0.5 rounded-lg border border-outline-variant bg-surface-lowest p-3">
+                <span className="font-mono text-sm font-semibold text-primary">
+                  1 Unit
+                </span>
+                <span className="text-xs text-on-surface-variant">
+                  Can help up to 3 patients
+                </span>
+              </div>
+              <div className="flex flex-col gap-0.5 rounded-lg border border-outline-variant bg-surface-lowest p-3">
+                <span className="font-mono text-sm font-semibold text-foreground">
+                  90 Days
+                </span>
+                <span className="text-xs text-on-surface-variant">
+                  Common recovery interval
+                </span>
+              </div>
+              <div className="flex flex-col gap-0.5 rounded-lg border border-outline-variant bg-surface-lowest p-3">
+                <span className="font-mono text-sm font-semibold text-info">
+                  8–10 min
+                </span>
+                <span className="text-xs text-on-surface-variant">
+                  Typical blood draw time
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-outline-variant bg-surface-low px-2.5 py-1 text-[11px] font-medium text-foreground">
+                  <strong className="font-mono text-primary">O-</strong> Universal Donor
+                </span>
+                <span className="rounded-full border border-outline-variant bg-surface-low px-2.5 py-1 text-[11px] font-medium text-foreground">
+                  <strong className="font-mono text-info">AB+</strong> Universal Recipient
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/services/blood-compatibility"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                >
+                  Full Chart
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/search-donors"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                >
+                  <Search className="size-3.5" aria-hidden="true" />
+                  Find Donors
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

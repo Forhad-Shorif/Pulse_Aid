@@ -1,0 +1,282 @@
+"use client";
+
+import Link from "next/link";
+import {
+  Activity,
+  ArrowRight,
+  CalendarClock,
+  Droplet,
+  MapPin,
+  RefreshCw,
+  Search,
+} from "lucide-react";
+import { useMemo } from "react";
+
+import { useApiQuery } from "@/hooks/useApiQuery";
+import { getAllRequests } from "@/lib/api/dashboard";
+
+// Formats backend dates for request cards without assuming a fixed raw shape.
+function formatDateLabel(value: string): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value.slice(0, 10);
+
+  try {
+    return new Intl.DateTimeFormat("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Dhaka",
+    }).format(date);
+  } catch {
+    return value.slice(0, 10);
+  }
+}
+
+function formatScheduleLabel(date: string, time: string): string {
+  return [formatDateLabel(date), time ? time.slice(0, 5) : ""]
+    .filter(Boolean)
+    .join(" • ") || "Schedule not set";
+}
+
+function locationLabel(district: string, upazila: string): string {
+  return [district, upazila].filter(Boolean).join(", ") || "Location not shared";
+}
+
+// Skeleton card used while pending requests load.
+function RequestCardSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-5"
+    >
+      <div className="flex animate-pulse flex-col gap-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-1 flex-col gap-2">
+            <span className="h-4 w-2/3 rounded bg-surface-container" />
+            <span className="h-3 w-1/2 rounded bg-surface-low" />
+          </div>
+          <span className="h-7 w-12 rounded-full bg-surface-container" />
+        </div>
+        <span className="h-3 w-3/4 rounded bg-surface-low" />
+        <span className="h-3 w-1/2 rounded bg-surface-low" />
+      </div>
+      <div className="flex items-center justify-between gap-3 border-t border-outline-variant pt-4">
+        <span className="h-6 w-20 rounded-full bg-surface-low" />
+        <span className="h-8 w-24 rounded-lg bg-surface-container" />
+      </div>
+    </div>
+  );
+}
+
+// What: featured urgent blood request preview from the latest Figma home page.
+// Why: shows real verified pending requests and a live need pulse instead of fake cards.
+// How: fetches `/requests?status=pending&limit=3` via the shared query hook and
+// renders loading, error/retry, empty, and data states with safe public fields only.
+export function UrgentRequests() {
+  const query = useApiQuery("home:urgent-requests", (signal) =>
+    getAllRequests({ status: "pending", page: 1, limit: 3 }, signal),
+  );
+
+  const items = useMemo(() => query.data?.items ?? [], [query.data]);
+
+  // Build the live pulse from the fetched pending requests, never from samples.
+  const pulse = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of items) {
+      const group = item.bloodGroup || "Unknown";
+      counts.set(group, (counts.get(group) ?? 0) + 1);
+    }
+    return Array.from(counts.entries()).map(([group, count]) => ({
+      group,
+      count,
+    }));
+  }, [items]);
+
+  return (
+    <section
+      id="requests"
+      className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16"
+    >
+      <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <h2 className="mb-1.5 font-heading text-3xl font-bold tracking-tight text-foreground sm:text-[32px] sm:leading-10">
+            Urgent blood requests
+          </h2>
+          <p className="text-sm text-on-surface-variant md:text-base">
+            Verified pending requests from hospitals that need immediate donor
+            support.
+          </p>
+        </div>
+        <Link
+          href="/donation-requests"
+          className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-primary hover:underline md:self-auto"
+        >
+          View all pending requests
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      </div>
+
+      {/* Live Blood Need Pulse derived from fetched pending requests */}
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-4">
+        <div className="flex items-center gap-2.5">
+          <Activity className="size-5 text-primary" aria-hidden="true" />
+          <h3 className="text-sm font-semibold text-foreground">
+            Live Blood Need Pulse
+          </h3>
+        </div>
+
+        {query.isLoading ? (
+          <div className="flex flex-wrap items-center gap-2" aria-hidden="true">
+            {[0, 1, 2].map((item) => (
+              <span
+                key={item}
+                className="h-6 w-20 animate-pulse rounded-full bg-surface-container"
+              />
+            ))}
+          </div>
+        ) : pulse.length > 0 ? (
+          <ul
+            aria-label="Pending requests by blood group"
+            className="flex flex-wrap items-center gap-2"
+          >
+            {pulse.slice(0, 5).map((entry) => (
+              <li
+                key={entry.group}
+                className="inline-flex items-center gap-1.5 rounded-full bg-warning-container px-3 py-1 font-mono text-[11px] font-medium text-on-warning-container"
+              >
+                <strong>{entry.group}</strong>
+                <span>
+                  {entry.count} pending {entry.count === 1 ? "request" : "requests"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-xs text-on-surface-variant">
+            {query.error
+              ? "Live pulse unavailable right now."
+              : "No pending request pulse right now."}
+          </p>
+        )}
+      </div>
+
+      {query.isLoading ? (
+        <div
+          aria-label="Loading urgent blood requests"
+          aria-busy="true"
+          className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-3"
+        >
+          <RequestCardSkeleton />
+          <RequestCardSkeleton />
+          <RequestCardSkeleton />
+        </div>
+      ) : query.error ? (
+        <div
+          role="alert"
+          className="flex flex-col items-center gap-3 rounded-2xl border border-danger/25 bg-danger/5 px-6 py-10 text-center"
+        >
+          <span className="grid size-12 place-items-center rounded-full bg-danger/10 text-danger">
+            <RefreshCw className="size-5" aria-hidden="true" />
+          </span>
+          <div className="max-w-md">
+            <h3 className="font-heading text-lg font-bold text-foreground">
+              Could not load urgent requests
+            </h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-on-surface-variant">
+              {query.error}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={query.refetch}
+            className="pulse-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold"
+          >
+            <RefreshCw className="size-4" aria-hidden="true" />
+            Try Again
+          </button>
+        </div>
+      ) : items.length === 0 ? (
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-outline-variant bg-surface-lowest px-6 py-12 text-center">
+          <span className="grid size-12 place-items-center rounded-full bg-surface-container text-primary">
+            <Droplet className="size-5" fill="currentColor" aria-hidden="true" />
+          </span>
+          <div className="max-w-md">
+            <h3 className="font-heading text-lg font-bold text-foreground">
+              No urgent requests listed right now
+            </h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-on-surface-variant">
+              New verified hospital requests will appear here as soon as they
+              are posted. You can still search available donors by blood group
+              and district.
+            </p>
+          </div>
+          <Link
+            href="/search-donors"
+            className="pulse-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold"
+          >
+            <Search className="size-4" aria-hidden="true" />
+            Search Donors
+          </Link>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-3">
+          {items.map((request) => (
+            <article
+              key={request.id}
+              className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-5 transition-colors hover:border-primary/40"
+            >
+              <div className="flex flex-col gap-4">
+                <header className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="truncate font-heading text-base font-bold text-foreground">
+                      {request.recipientName || "Blood request"}
+                    </h3>
+                    <p className="mt-0.5 truncate text-xs text-on-surface-variant">
+                      {request.hospitalName || "Hospital not specified"}
+                    </p>
+                  </div>
+                  {request.bloodGroup && (
+                    <span className="shrink-0 rounded-full border border-outline-variant bg-surface-low px-3 py-1 font-mono text-[11px] font-semibold text-primary">
+                      {request.bloodGroup}
+                    </span>
+                  )}
+                </header>
+
+                <div className="flex flex-col gap-1.5 text-sm text-on-surface-variant">
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="size-4 shrink-0" aria-hidden="true" />
+                    {locationLabel(request.district, request.upazila)}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums">
+                    <CalendarClock
+                      className="size-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    {formatScheduleLabel(
+                      request.donationDate,
+                      request.donationTime,
+                    )}
+                  </span>
+                </div>
+              </div>
+
+              <footer className="flex items-center justify-between gap-3 border-t border-outline-variant pt-4">
+                <span className="inline-flex items-center rounded-full bg-warning-container px-2.5 py-0.5 text-[11px] font-semibold text-on-warning-container">
+                  {request.status === "pending" ? "Pending" : request.status}
+                </span>
+                <Link
+                  href={`/donation-requests/${encodeURIComponent(request.id)}`}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-surface-low px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                >
+                  View Details
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </footer>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
