@@ -15,7 +15,7 @@ import { authClient } from "@/lib/auth/client";
 import type { SessionUser } from "@/lib/constants/roles";
 
 import { BloodAvailabilitySection } from "./Blood-Availability";
-import { dashboardPath } from "../Shared/DashboardNavItems";
+import { dashboardPath } from "@/app/components/Dashboard-SideBar";
 
 const cardClass =
   "rounded-xl border border-outline-variant bg-surface-lowest p-4 transition-colors";

@@ -18,7 +18,7 @@ import {
   type UserRole,
 } from "@/lib/constants/roles";
 
-import { dashboardPath } from "./DashboardNavItems";
+import { dashboardPath } from "@/app/components/Dashboard-SideBar";
 
 const cardClass =
   "rounded-xl border border-outline-variant bg-surface-lowest p-4 transition-colors";

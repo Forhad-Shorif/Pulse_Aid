@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { authClient } from "@/lib/auth/client";
 import { normalizeRole } from "@/lib/constants/roles";
 
-import { DASHBOARD_HOME_PATHS } from "./DashboardNavItems";
+import { DASHBOARD_HOME_PATHS } from "@/app/components/Dashboard-SideBar";
 import { LoadingPanel } from "./DashboardUi";
 
 // What: role-aware entry resolver for the shared `/dashboard` URL.
