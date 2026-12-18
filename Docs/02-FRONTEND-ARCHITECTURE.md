@@ -111,8 +111,6 @@ src/
 │   │   ├── Shared/
 │   │   │   ├── DashboardEntry.tsx
 │   │   │   ├── DashboardShell.tsx
-│   │   │   ├── DashboardSidebar.tsx
-│   │   │   ├── DashboardNavItems.tsx
 │   │   │   ├── DashboardContent.tsx
 │   │   │   ├── DashboardUi.tsx
 │   │   │   ├── StaffOverview.tsx
