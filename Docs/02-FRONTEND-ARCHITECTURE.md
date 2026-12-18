@@ -120,7 +120,8 @@ src/
 │   │   │   ├── Announcements.tsx
 │   │   │   ├── Messages.tsx
 │   │   │   ├── Reports.tsx
-│   │   │   └── Profile.tsx
+│   │   │   ├── Profile.tsx
+│   │   │   └── PersonalDetailsCard.tsx
 │   │   ├── Admin/
 │   │   │   ├── Over-View.tsx
 │   │   │   ├── All-Users.tsx
@@ -136,6 +137,7 @@ src/
 │   │       ├── Create-Donation-Request.tsx
 │   │       ├── My-Donations.tsx
 │   │       ├── Blood-Camps.tsx
+│   │       ├── Blood-Availability.tsx
 │   │       └── Important-Announcements.tsx
 │   ├── Sheare_Page/
 │   ├── Service/
