@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth/client";
 import { getInitials, normalizeRole, ROLE_LABELS } from "@/lib/constants/roles";
-import { dashboardPath } from "@/components/Dashboard/Shared/DashboardNavItems";
+import { dashboardPath } from "@/app/components/Dashboard-SideBar";
 
 // What: logged-in avatar + dropdown used by the public navbar.
 // Why: keeps profile/dashboard/logout actions consistent on every public page.

@@ -6,7 +6,6 @@ import {
   type UserRole,
 } from "@/lib/constants/roles";
 
-import { DASHBOARD_HOME_PATHS } from "./DashboardNavItems";
 import { AccessDenied, LoadingPanel } from "./DashboardUi";
 
 // What: UI-only role gate for each role-scoped dashboard layout.
@@ -61,5 +60,3 @@ export function DashboardContent({
     </main>
   );
 }
-
-export { DASHBOARD_HOME_PATHS };
