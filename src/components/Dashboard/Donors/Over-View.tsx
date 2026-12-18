@@ -14,6 +14,7 @@ import {
 import { authClient } from "@/lib/auth/client";
 import type { SessionUser } from "@/lib/constants/roles";
 
+import { BloodAvailabilitySection } from "./Blood-Availability";
 import { dashboardPath } from "../Shared/DashboardNavItems";
 
 const cardClass =
@@ -232,30 +233,7 @@ export function DonorsOverview() {
         </div>
       </section>
 
-      {/* Blood availability posts */}
-      <section className="flex flex-col gap-4 border-t border-outline-variant pt-6">
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <h2 className="font-heading text-xl font-bold text-foreground">
-              My Blood Availability Posts
-            </h2>
-            <p className="mt-0.5 text-xs text-on-surface-variant">
-              Let nearby patients find your area and contact you directly by phone or email
-            </p>
-          </div>
-          <Link
-            href={donationsHref}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:self-auto"
-          >
-            <PlusCircle className="size-4" aria-hidden="true" />
-            Post I Can Donate
-          </Link>
-        </div>
-        <div className="rounded-xl border border-outline-variant bg-surface-lowest p-5 text-sm text-on-surface-variant">
-          No availability posts yet. Share your area and availability window from
-          your donations page when you are ready to donate.
-        </div>
-      </section>
+      <BloodAvailabilitySection />
     </>
   );
 }
