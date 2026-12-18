@@ -1,0 +1,352 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-instrument-sans);
+  --font-mono: var(--font-spline-mono);
+  --font-heading: var(--font-mulish);
+  --color-surface-lowest: var(--surface-lowest);
+  --color-surface-low: var(--surface-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-success: var(--success);
+  --color-on-success: var(--on-success);
+  --color-success-container: var(--success-container);
+  --color-on-success-container: var(--on-success-container);
+  --color-warning: var(--warning);
+  --color-on-warning: var(--on-warning);
+  --color-warning-container: var(--warning-container);
+  --color-on-warning-container: var(--on-warning-container);
+  --color-info: var(--info);
+  --color-on-info: var(--on-info);
+  --color-info-container: var(--info-container);
+  --color-on-info-container: var(--on-info-container);
+  --color-inverse-surface: var(--inverse-surface);
+  --color-inverse-on-surface: var(--inverse-on-surface);
+  --color-inverse-primary: var(--inverse-primary);
+  --color-inverse-outline: var(--inverse-outline);
+  --color-danger: var(--danger);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #fff8f7;
+  --foreground: #271816;
+  --card: #ffffff;
+  --card-foreground: #271816;
+  --popover: #ffffff;
+  --popover-foreground: #271816;
+  --primary: #93000b;
+  --primary-foreground: #ffffff;
+  --secondary: #ffe9e6;
+  --secondary-foreground: #271816;
+  --muted: #fff0ee;
+  --muted-foreground: #5b403d;
+  --accent: #ffe9e6;
+  --accent-foreground: #271816;
+  --destructive: #ba1a1a;
+  --border: #e4beb9;
+  --input: #e4beb9;
+  --ring: #93000b;
+  --chart-1: #93000b;
+  --chart-2: #b91c1c;
+  --chart-3: #ff897d;
+  --chart-4: #0061a6;
+  --chart-5: #15803d;
+  --radius: 0.625rem;
+  --sidebar: #fff0ee;
+  --sidebar-foreground: #271816;
+  --sidebar-primary: #93000b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ffe9e6;
+  --sidebar-accent-foreground: #271816;
+  --sidebar-border: #e4beb9;
+  --sidebar-ring: #93000b;
+
+  /* PulseAid custom surfaces */
+  --surface-lowest: #ffffff;
+  --surface-low: #fff0ee;
+  --surface-container: #ffe9e6;
+  --surface-container-high: #ffe2de;
+  --surface-container-highest: #f9dcd8;
+  --on-surface-variant: #5b403d;
+  --outline: #8f6f6c;
+  --outline-variant: #e4beb9;
+  --success: #15803d;
+  --on-success: #ffffff;
+  --success-container: #dcfce7;
+  --on-success-container: #14532d;
+  --warning: #b45309;
+  --on-warning: #ffffff;
+  --warning-container: #fef3c7;
+  --on-warning-container: #78350f;
+  --info: #0369a1;
+  --on-info: #ffffff;
+  --info-container: #e0f2fe;
+  --on-info-container: #0c4a6e;
+  --inverse-surface: #3e2c2a;
+  --inverse-on-surface: #ffedea;
+  --inverse-primary: #ffb4ab;
+  --inverse-outline: #8f6f6c;
+  --danger: #ba1a1a;
+}
+
+.dark {
+  --background: #1e100e;
+  --foreground: #f9dcd8;
+  --card: #2c1c1a;
+  --card-foreground: #f9dcd8;
+  --popover: #2c1c1a;
+  --popover-foreground: #f9dcd8;
+  --primary: #ffb4ab;
+  --primary-foreground: #690005;
+  --secondary: #802822;
+  --secondary-foreground: #ff9a8e;
+  --muted: #372624;
+  --muted-foreground: #e4beb9;
+  --accent: #43302e;
+  --accent-foreground: #f9dcd8;
+  --destructive: #ffb4ab;
+  --border: #5b403d;
+  --input: #5b403d;
+  --ring: #ffb4ab;
+  --chart-1: #ffb4ab;
+  --chart-2: #ff897d;
+  --chart-3: #a0caff;
+  --chart-4: #dcfce7;
+  --chart-5: #f9dcd8;
+  --sidebar: #271816;
+  --sidebar-foreground: #f9dcd8;
+  --sidebar-primary: #ffb4ab;
+  --sidebar-primary-foreground: #690005;
+  --sidebar-accent: #372624;
+  --sidebar-accent-foreground: #f9dcd8;
+  --sidebar-border: #5b403d;
+  --sidebar-ring: #ffb4ab;
+
+  /* PulseAid custom surfaces */
+  --surface-lowest: #180a09;
+  --surface-low: #271816;
+  --surface-container: #2c1c1a;
+  --surface-container-high: #372624;
+  --surface-container-highest: #43302e;
+  --on-surface-variant: #e4beb9;
+  --outline: #ab8985;
+  --outline-variant: #5b403d;
+  --success: #86efac;
+  --on-success: #052e16;
+  --success-container: #14532d;
+  --on-success-container: #dcfce7;
+  --warning: #fbbf24;
+  --on-warning: #451a03;
+  --warning-container: #422006;
+  --on-warning-container: #fde68a;
+  --info: #38bdf8;
+  --on-info: #082f49;
+  --info-container: #0c3b55;
+  --on-info-container: #bae6fd;
+  --inverse-surface: #140b0a;
+  --inverse-on-surface: #f9dcd8;
+  --inverse-primary: #ffb4ab;
+  --inverse-outline: #5b403d;
+  --danger: #ffb4ab;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Custom rainbow border button — hover korle border ghure, active e border mota hoy */
+.rainbow-button {
+  --rainbow-radius: 15px;
+  --rainbow-border: 4px;
+  appearance: none;
+  position: relative;
+  padding: 1em 2em;
+  border: 0;
+  border-radius: var(--rainbow-radius);
+  background-color: #212121;
+  font-family: "Roboto", Arial, "Segoe UI", sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  color: #fff;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.rainbow-button::after {
+  --m-i: linear-gradient(#000, #000);
+  --m-o: content-box, padding-box;
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: var(--rainbow-border);
+  border-radius: var(--rainbow-radius);
+  background-image: conic-gradient(
+    #488cfb,
+    #29dbbc,
+    #ddf505,
+    #ff9f0e,
+    #e440bb,
+    #655adc,
+    #488cfb
+  );
+  mask-image: var(--m-i), var(--m-i);
+  mask-origin: var(--m-o);
+  mask-clip: var(--m-o);
+  mask-composite: exclude;
+  -webkit-mask-image: var(--m-i), var(--m-i);
+  -webkit-mask-origin: var(--m-o);
+  -webkit-mask-clip: var(--m-o);
+  -webkit-mask-composite: destination-out;
+  transition: filter 0.2s ease;
+  animation: rainbow-rotate linear 500ms infinite;
+  animation-play-state: paused;
+  pointer-events: none;
+}
+
+.rainbow-button:hover::after,
+.rainbow-button:focus-visible::after {
+  animation-play-state: running;
+}
+
+.rainbow-button:active {
+  --rainbow-border: 5px;
+}
+
+.rainbow-button,
+.rainbow-button::after {
+  box-sizing: border-box;
+}
+
+@keyframes rainbow-rotate {
+  to {
+    filter: hue-rotate(1turn);
+  }
+}
+
+/* PulseAid primary action button — Figma er moto red fill + hover e rainbow ring */
+.pulse-btn {
+  --pulse-radius: 12px;
+  --pulse-border: 2.5px;
+  appearance: none;
+  position: relative;
+  border: 0;
+  border-radius: var(--pulse-radius);
+  background-color: #93000b;
+  color: #ffffff;
+  cursor: pointer;
+  z-index: 1;
+  transition:
+    transform 150ms ease,
+    box-shadow 250ms ease,
+    background-color 200ms ease,
+    opacity 200ms ease;
+}
+
+.pulse-btn::after {
+  --m-i: linear-gradient(#000, #000);
+  --m-o: content-box, padding-box;
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: var(--pulse-border);
+  border-radius: var(--pulse-radius);
+  background-image: conic-gradient(
+    #488cfb,
+    #29dbbc,
+    #ddf505,
+    #ff9f0e,
+    #e440bb,
+    #655adc,
+    #488cfb
+  );
+  mask-image: var(--m-i), var(--m-i);
+  mask-origin: var(--m-o);
+  mask-clip: var(--m-o);
+  mask-composite: exclude;
+  -webkit-mask-image: var(--m-i), var(--m-i);
+  -webkit-mask-origin: var(--m-o);
+  -webkit-mask-clip: var(--m-o);
+  -webkit-mask-composite: destination-out;
+  opacity: 0.9;
+  transition: opacity 250ms ease;
+  animation: rainbow-rotate linear 1.2s infinite;
+  animation-play-state: paused;
+  pointer-events: none;
+}
+
+.pulse-btn:hover:not(:disabled),
+.pulse-btn:focus-visible {
+  background-color: #b91c1c;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px -6px rgb(147 0 11 / 35%);
+}
+
+.pulse-btn:hover:not(:disabled)::after,
+.pulse-btn:focus-visible::after {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+.pulse-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.pulse-btn,
+.pulse-btn::after {
+  box-sizing: border-box;
+}
