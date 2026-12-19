@@ -25,12 +25,10 @@ import { ApiError } from "@/lib/api/client";
 import {
   getApprovedReviews,
   submitReview,
-  type ReviewDTO,
-  type ReviewRole,
 } from "@/lib/api/dashboard";
+import { BLOOD_GROUPS } from "@/lib/constants/blood";
+import type { Review, ReviewRole } from "@/lib/types/review";
 import { cn } from "@/lib/utils";
-
-const BLOOD_GROUPS = ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"];
 
 const ROLE_META: Record<
   ReviewRole,
@@ -151,7 +149,7 @@ function ReviewCardSkeleton() {
   );
 }
 
-function ReviewCard({ review }: { review: ReviewDTO }) {
+function ReviewCard({ review }: { review: Review }) {
   const meta = ROLE_META[review.role];
   const dateLabel = formatReviewDate(review.createdAt);
 

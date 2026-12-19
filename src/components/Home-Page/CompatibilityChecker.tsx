@@ -4,33 +4,13 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, ClipboardCheck, Info, Search } from "lucide-react";
 import { useState } from "react";
 
-const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
-type BloodGroup = (typeof BLOOD_GROUPS)[number];
-
-// Reviewed ABO/Rh red-cell compatibility map used for the public education tool.
-// Final transfusion compatibility always depends on hospital cross-matching.
-const CAN_DONATE_TO: Record<BloodGroup, BloodGroup[]> = {
-  "O-": ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"],
-  "O+": ["O+", "A+", "B+", "AB+"],
-  "A-": ["A+", "A-", "AB+", "AB-"],
-  "A+": ["A+", "AB+"],
-  "B-": ["B+", "B-", "AB+", "AB-"],
-  "B+": ["B+", "AB+"],
-  "AB-": ["AB+", "AB-"],
-  "AB+": ["AB+"],
-};
-
-const CAN_RECEIVE_FROM: Record<BloodGroup, BloodGroup[]> = Object.fromEntries(
-  BLOOD_GROUPS.map((group) => [
-    group,
-    BLOOD_GROUPS.filter((donor) => CAN_DONATE_TO[donor].includes(group)),
-  ]),
-) as Record<BloodGroup, BloodGroup[]>;
-
-const ORDER: BloodGroup[] = ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"];
-
-const sortGroups = (groups: BloodGroup[]) =>
-  ORDER.filter((group) => groups.includes(group)).join(", ");
+import {
+  BLOOD_GROUPS,
+  CAN_DONATE_TO,
+  CAN_RECEIVE_FROM,
+  formatCompatibilityGroups,
+} from "@/lib/constants/blood";
+import type { BloodGroup } from "@/lib/types/blood-group";
 
 const inputClass =
   "h-10 w-full rounded-lg border border-outline-variant bg-surface-lowest px-2.5 font-mono text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15";
@@ -233,7 +213,7 @@ export function CompatibilityChecker() {
                   Can Donate To
                 </p>
                 <p className="font-mono text-base font-semibold text-primary">
-                  {sortGroups(CAN_DONATE_TO[selectedGroup])}
+                  {formatCompatibilityGroups(CAN_DONATE_TO[selectedGroup])}
                 </p>
               </div>
               <div className="rounded-lg bg-surface-low p-4">
@@ -241,7 +221,7 @@ export function CompatibilityChecker() {
                   Can Receive From
                 </p>
                 <p className="font-mono text-base font-semibold text-info">
-                  {sortGroups(CAN_RECEIVE_FROM[selectedGroup])}
+                  {formatCompatibilityGroups(CAN_RECEIVE_FROM[selectedGroup])}
                 </p>
               </div>
             </div>
