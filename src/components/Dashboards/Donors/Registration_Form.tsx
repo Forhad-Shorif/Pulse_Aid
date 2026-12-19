@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, ChevronDown, ImagePlus, UserRound } from "lucide-react";
 
 import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
+import { uploadAvatar } from "@/features/auth/uploads";
 import { authClient } from "@/lib/auth/client";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
 import { getDistrictById, getDistrictByName } from "@/lib/constants/districts";
@@ -29,6 +30,7 @@ export function RegisterForm() {
   const [upazilaId, setUpazilaId] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState<{
@@ -56,15 +58,20 @@ export function RegisterForm() {
   const districtLabel = getDistrictById(districtId)?.name ?? "District";
   const upazilaLabel = getUpazilaById(upazilaId)?.name ?? "Upazila";
 
-  // Keep the live preview in sync with the chosen image file.
+  // Validates the chosen image locally and keeps it for the backend ImageBB
+  // upload that runs right after the account is created.
   function handleAvatarChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
     const maxSize = 2 * 1024 * 1024;
 
-    if (!file.type.startsWith("image/")) {
-      setMessage({ text: "Please choose a valid image file.", tone: "error" });
+    if (!allowedTypes.includes(file.type)) {
+      setMessage({
+        text: "Only JPG, PNG or WebP images are allowed.",
+        tone: "error",
+      });
       return;
     }
 
@@ -76,6 +83,7 @@ export function RegisterForm() {
       return;
     }
 
+    setAvatarFile(file);
     setAvatarUrl(URL.createObjectURL(file));
     setMessage(null);
   }
@@ -152,6 +160,16 @@ export function RegisterForm() {
       });
       setIsSubmitting(false);
       return;
+    }
+
+    // Avatar is optional: the account already exists, so a failed upload only
+    // means the donor keeps the default initials until the profile is edited.
+    if (avatarFile) {
+      try {
+        await uploadAvatar(avatarFile);
+      } catch {
+        // Intentionally ignored; registration continues without an avatar.
+      }
     }
 
     setMessage({
@@ -283,7 +301,7 @@ export function RegisterForm() {
                 <input
                   name="avatar"
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp"
                   onChange={handleAvatarChange}
                   className={`${inputClass} py-2 pl-10 text-xs text-on-surface-variant file:mr-3 file:rounded-md file:border-0 file:bg-surface-low file:px-3 file:py-1 file:text-xs file:font-semibold file:text-primary`}
                 />
