@@ -20,6 +20,7 @@ import {
   LoadingPanel,
   PageHeader,
 } from "@/components/Dashboards/DashboardUi";
+import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { ApiError } from "@/lib/api/client";
 import {
@@ -27,7 +28,15 @@ import {
   updateProfile,
 } from "@/lib/api/dashboard";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
-import { BD_DISTRICTS } from "@/lib/constants/districts";
+import {
+  getDistrictById,
+  getDistrictByName,
+} from "@/lib/constants/districts";
+import {
+  getUpazilaById,
+  getUpazilaByName,
+  isValidUpazilaForDistrict,
+} from "@/lib/constants/upazilas";
 import { getInitials } from "@/lib/constants/roles";
 import type { UserProfile } from "@/lib/types/user-profile";
 
@@ -37,8 +46,8 @@ type ProfileFormState = {
   lastDonationDate: string;
   phone: string;
   donorAvailability: string;
-  district: string;
-  upazila: string;
+  districtId: string;
+  upazilaId: string;
   avatarUrl: string;
 };
 
@@ -68,16 +77,28 @@ function Field({
   );
 }
 
-const toFormState = (profile: UserProfile): ProfileFormState => ({
-  name: profile.name,
-  bloodGroup: profile.bloodGroup || "A+",
-  lastDonationDate: profile.lastDonationDate ? profile.lastDonationDate.slice(0, 10) : "",
-  phone: profile.phone,
-  donorAvailability: profile.donorAvailability,
-  district: profile.district || "Dhaka",
-  upazila: profile.upazila,
-  avatarUrl: profile.avatarUrl,
-});
+// Converts saved display names back to stable ids for the dependent selects.
+const toFormState = (profile: UserProfile): ProfileFormState => {
+  const savedDistrict = profile.district
+    ? getDistrictByName(profile.district)
+    : undefined;
+  const district = savedDistrict ?? getDistrictByName("Dhaka");
+  const upazila = profile.upazila
+    ? getUpazilaByName(profile.upazila, district?.id)
+    : undefined;
+  return {
+    name: profile.name,
+    bloodGroup: profile.bloodGroup || "A+",
+    lastDonationDate: profile.lastDonationDate
+      ? profile.lastDonationDate.slice(0, 10)
+      : "",
+    phone: profile.phone,
+    donorAvailability: profile.donorAvailability,
+    districtId: district?.id ?? "",
+    upazilaId: upazila?.id ?? "",
+    avatarUrl: profile.avatarUrl,
+  };
+};
 
 // Controlled edit form. Parent keys it by profile identity so fresh API data
 // always initializes the fields without syncing props into state via effects.
@@ -114,7 +135,10 @@ function ProfileForm({
     if (form.phone.trim() && !/^[0-9+\-\s]{7,20}$/.test(form.phone.trim())) {
       return "Please enter a valid phone number.";
     }
-    if (!form.district) return "Please select your district.";
+    if (!form.districtId) return "Please select your district.";
+    if (!isValidUpazilaForDistrict(form.districtId, form.upazilaId)) {
+      return "Please select a valid upazila for your district.";
+    }
     if (
       form.lastDonationDate &&
       new Date(form.lastDonationDate).getTime() > Date.now()
@@ -144,8 +168,8 @@ function ProfileForm({
         lastDonationDate: form.lastDonationDate,
         phone: form.phone.trim(),
         donorAvailability: form.donorAvailability.trim(),
-        district: form.district,
-        upazila: form.upazila.trim(),
+        district: getDistrictById(form.districtId)?.name ?? "",
+        upazila: getUpazilaById(form.upazilaId)?.name ?? "",
         avatarUrl: form.avatarUrl.trim(),
       });
       setIsEditing(false);
@@ -360,26 +384,24 @@ function ProfileForm({
             </Field>
 
             <Field label="District">
-              <select
-                value={form.district}
-                onChange={(event) => setField("district", event.target.value)}
+              <DistrictSelect
+                value={form.districtId}
+                onChange={(nextDistrictId) => {
+                  setField("districtId", nextDistrictId);
+                  setField("upazilaId", "");
+                }}
+                placeholder="Select district"
                 className={dashboardSelectClass}
-              >
-                {BD_DISTRICTS.map((district) => (
-                  <option key={district} value={district}>
-                    {district}
-                  </option>
-                ))}
-              </select>
+              />
             </Field>
 
             <Field label="Upazila">
-              <input
-                type="text"
-                placeholder="e.g., Dhanmondi"
-                value={form.upazila}
-                onChange={(event) => setField("upazila", event.target.value)}
-                className={dashboardInputClass}
+              <UpazilaSelect
+                districtId={form.districtId}
+                value={form.upazilaId}
+                onChange={(nextUpazilaId) => setField("upazilaId", nextUpazilaId)}
+                placeholder="Select upazila"
+                className={dashboardSelectClass}
               />
             </Field>
 
