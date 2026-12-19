@@ -2,8 +2,6 @@
 // request form. Rows stay in source id order; each upazila keeps its parent
 // district_id plus English and Bangla names.
 
-import { DISTRICTS } from "@/lib/constants/districts";
-
 export type Upazila = {
   id: string;
   district_id: string;
@@ -555,18 +553,4 @@ export function isValidUpazilaForDistrict(
 ): boolean {
   const upazila = getUpazilaById(upazilaId);
   return Boolean(upazila && upazila.district_id === districtId);
-}
-
-// Backward-compatible name map for existing forms that select by district name.
-export const UPAZILAS_BY_DISTRICT: Record<string, readonly string[]> =
-  DISTRICTS.reduce<Record<string, readonly string[]>>((lookup, district) => {
-    lookup[district.name] = getUpazilasByDistrictId(district.id).map(
-      (upazila) => upazila.name,
-    );
-    return lookup;
-  }, {});
-
-// Returns upazila names for a district name (legacy helper used by old forms).
-export function getUpazilaNames(district: string): readonly string[] {
-  return UPAZILAS_BY_DISTRICT[district] ?? [];
 }

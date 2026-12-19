@@ -76,9 +76,6 @@ export const DISTRICTS: readonly District[] = [
   { id: "64", division_id: "8", name: "Netrakona", bn_name: "নেত্রকোণা" },
 ];
 
-// Label-only list kept for existing selects that only need district names.
-export const BD_DISTRICTS = DISTRICTS.map((district) => district.name);
-
 // Indexed once so repeated lookups in filters and edit forms stay O(1).
 const DISTRICT_BY_ID = new Map(
   DISTRICTS.map((district) => [district.id, district] as const),

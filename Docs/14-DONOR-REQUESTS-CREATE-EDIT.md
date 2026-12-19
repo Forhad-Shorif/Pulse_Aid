@@ -13,6 +13,7 @@ Fields: Requester Name/Email (read-only from profile), Recipient Name, Blood Gro
 - Blocked user create করতে পারবে না।
 - Date/time local Bangladesh input; API ISO UTC conversion helper ব্যবহার।
 - Past date/invalid time client UX validation + backend validation।
+- District/upazila shared `DistrictSelect`/`UpazilaSelect` এর id-based; selected upazila selected district-এর হতে হবে, invalid pair client-side validate হয়, API payload-এ display name map হয়।
 
 ## 3. Edit
 
