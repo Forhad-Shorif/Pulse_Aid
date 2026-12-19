@@ -37,6 +37,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { ApiError } from "@/lib/api/client";
 import {
@@ -45,7 +46,15 @@ import {
   getMyCamps,
   updateBloodCamp,
 } from "@/lib/api/dashboard";
-import { BD_DISTRICTS } from "@/lib/constants/districts";
+import {
+  getDistrictById,
+  getDistrictByName,
+} from "@/lib/constants/districts";
+import {
+  getUpazilaById,
+  getUpazilaByName,
+  isValidUpazilaForDistrict,
+} from "@/lib/constants/upazilas";
 import type { BloodCamp } from "@/lib/types/blood-camp";
 
 type CampTab = "all" | "upcoming" | "completed";
@@ -65,10 +74,10 @@ const PRIORITY_GROUPS = [
 
 type CampFormState = {
   title: string;
-  district: string;
+  districtId: string;
   priorityGroup: string;
   venue: string;
-  upazila: string;
+  upazilaId: string;
   date: string;
   startTime: string;
   endTime: string;
@@ -76,12 +85,19 @@ type CampFormState = {
 };
 
 function initialCampForm(camp: BloodCamp | null): CampFormState {
+  const savedDistrict = camp?.district
+    ? getDistrictByName(camp.district)
+    : undefined;
+  const district = savedDistrict ?? getDistrictByName("Dhaka");
+  const upazila = camp?.upazila
+    ? getUpazilaByName(camp.upazila, district?.id)
+    : undefined;
   return {
     title: camp?.title ?? "",
-    district: camp?.district || "Dhaka",
+    districtId: district?.id ?? "",
     priorityGroup: camp?.targetGroups || PRIORITY_GROUPS[0],
     venue: camp?.venue ?? "",
-    upazila: camp?.upazila ?? "",
+    upazilaId: upazila?.id ?? "",
     date: camp?.date ? camp.date.slice(0, 10) : "",
     startTime: camp?.startTime?.slice(0, 5) ?? "",
     endTime: camp?.endTime?.slice(0, 5) ?? "",
@@ -124,6 +140,10 @@ function CampFormDialog({
       setError("Please enter the hospital or venue.");
       return;
     }
+    if (!isValidUpazilaForDistrict(form.districtId, form.upazilaId)) {
+      setError("Please select a valid district and upazila.");
+      return;
+    }
     if (!form.date) {
       setError("Please select the camp date.");
       return;
@@ -145,10 +165,10 @@ function CampFormDialog({
     setError(null);
     const body = {
       title: form.title.trim(),
-      district: form.district,
+      district: getDistrictById(form.districtId)?.name ?? "",
       targetGroups: form.priorityGroup,
       venue: form.venue.trim(),
-      upazila: form.upazila.trim(),
+      upazila: getUpazilaById(form.upazilaId)?.name ?? "",
       date: form.date,
       startTime: form.startTime,
       endTime: form.endTime,
@@ -211,17 +231,15 @@ function CampFormDialog({
 
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-foreground">District</span>
-              <select
-                value={form.district}
-                onChange={(event) => setField("district", event.target.value)}
+              <DistrictSelect
+                value={form.districtId}
+                onChange={(nextDistrictId) => {
+                  setField("districtId", nextDistrictId);
+                  setField("upazilaId", "");
+                }}
+                placeholder="Select district"
                 className={dashboardSelectClass}
-              >
-                {BD_DISTRICTS.map((district) => (
-                  <option key={district} value={district}>
-                    {district}
-                  </option>
-                ))}
-              </select>
+              />
             </label>
 
             <label className="flex flex-col gap-1.5">
@@ -256,12 +274,12 @@ function CampFormDialog({
 
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-foreground">Upazila</span>
-              <input
-                type="text"
-                value={form.upazila}
-                onChange={(event) => setField("upazila", event.target.value)}
-                placeholder="e.g., Panchlaish"
-                className={dashboardInputClass}
+              <UpazilaSelect
+                districtId={form.districtId}
+                value={form.upazilaId}
+                onChange={(nextUpazilaId) => setField("upazilaId", nextUpazilaId)}
+                placeholder="Select upazila"
+                className={dashboardSelectClass}
               />
             </label>
 
