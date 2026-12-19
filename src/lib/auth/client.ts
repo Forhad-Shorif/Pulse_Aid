@@ -11,14 +11,17 @@ export const authClient = createAuthClient({
   fetchOptions: {
     credentials: "include",
   },
-  // Backend er sign-up e bloodGroup/district/upazila required, tai client type e
-  // oi fields declare kora hoy jate form gulo type-safe vabe pathate pare.
+  // Backend er Better Auth user e thaka additional fields declare kora hoy,
+  // jate signup input ar `useSession()` duitai type-safe thake.
   plugins: [
     inferAdditionalFields({
       user: {
         bloodGroup: { type: "string", required: true, input: true },
         district: { type: "string", required: true, input: true },
         upazila: { type: "string", required: true, input: true },
+        role: { type: "string", input: false },
+        status: { type: "string", input: false },
+        phone: { type: "string", required: false, input: true },
       },
     }),
   ],
