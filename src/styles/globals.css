@@ -135,65 +135,91 @@
   --danger: #ba1a1a;
 }
 
+/* Deep plum-noir dark theme — layered aubergine surfaces, warm coral-rose
+   accents, and soft ambient light so dark mode never reads as flat/pure black. */
 .dark {
-  --background: #1e100e;
-  --foreground: #f9dcd8;
-  --card: #2c1c1a;
-  --card-foreground: #f9dcd8;
-  --popover: #2c1c1a;
-  --popover-foreground: #f9dcd8;
-  --primary: #ffb4ab;
-  --primary-foreground: #690005;
-  --secondary: #802822;
-  --secondary-foreground: #ff9a8e;
-  --muted: #372624;
-  --muted-foreground: #e4beb9;
-  --accent: #43302e;
-  --accent-foreground: #f9dcd8;
-  --destructive: #ffb4ab;
-  --border: #5b403d;
-  --input: #5b403d;
-  --ring: #ffb4ab;
-  --chart-1: #ffb4ab;
-  --chart-2: #ff897d;
-  --chart-3: #a0caff;
-  --chart-4: #dcfce7;
-  --chart-5: #f9dcd8;
-  --sidebar: #271816;
-  --sidebar-foreground: #f9dcd8;
-  --sidebar-primary: #ffb4ab;
-  --sidebar-primary-foreground: #690005;
-  --sidebar-accent: #372624;
-  --sidebar-accent-foreground: #f9dcd8;
-  --sidebar-border: #5b403d;
-  --sidebar-ring: #ffb4ab;
+  color-scheme: dark;
+  --background: #1c1524;
+  --foreground: #f8eff5;
+  --card: #241b2e;
+  --card-foreground: #f8eff5;
+  --popover: #281e34;
+  --popover-foreground: #f8eff5;
+  --primary: #ff9a8d;
+  --primary-foreground: #36060f;
+  --primary-hover: color-mix(in srgb, var(--primary) 82%, #4a0a17);
+  --secondary: #382a43;
+  --secondary-foreground: #f8eff5;
+  --muted: #2b2136;
+  --muted-foreground: #d9c8df;
+  --accent: #40304f;
+  --accent-foreground: #f8eff5;
+  --destructive: #ff8f8a;
+  --border: #523f63;
+  --input: #523f63;
+  --ring: #ff9a8d;
+  --chart-1: #ff9a8d;
+  --chart-2: #ffbe7d;
+  --chart-3: #7cc7ff;
+  --chart-4: #7fe0b0;
+  --chart-5: #d7a8ff;
+  --sidebar: #21182b;
+  --sidebar-foreground: #f8eff5;
+  --sidebar-primary: #ff9a8d;
+  --sidebar-primary-foreground: #36060f;
+  --sidebar-accent: #362842;
+  --sidebar-accent-foreground: #f8eff5;
+  --sidebar-border: #4c3a5c;
+  --sidebar-ring: #ff9a8d;
 
   /* PulseAid custom surfaces */
-  --surface-lowest: #180a09;
-  --surface-low: #271816;
-  --surface-container: #2c1c1a;
-  --surface-container-high: #372624;
-  --surface-container-highest: #43302e;
-  --on-surface-variant: #e4beb9;
-  --outline: #ab8985;
-  --outline-variant: #5b403d;
-  --success: #86efac;
-  --on-success: #052e16;
-  --success-container: #14532d;
-  --on-success-container: #dcfce7;
-  --warning: #fbbf24;
-  --on-warning: #451a03;
-  --warning-container: #422006;
-  --on-warning-container: #fde68a;
-  --info: #38bdf8;
-  --on-info: #082f49;
-  --info-container: #0c3b55;
-  --on-info-container: #bae6fd;
-  --inverse-surface: #140b0a;
-  --inverse-on-surface: #f9dcd8;
-  --inverse-primary: #ffb4ab;
-  --inverse-outline: #5b403d;
-  --danger: #ffb4ab;
+  --surface-lowest: #241b2e;
+  --surface-low: #2c2237;
+  --surface-container: #352942;
+  --surface-container-high: #3f304e;
+  --surface-container-highest: #4b395c;
+  --on-surface-variant: #d9c8df;
+  --outline: #b09ac0;
+  --outline-variant: #4f3c60;
+  --success: #7fe0b0;
+  --on-success: #062e1c;
+  --success-container: #173d2d;
+  --on-success-container: #c9f9df;
+  --warning: #ffc773;
+  --on-warning: #3f2700;
+  --warning-container: #453213;
+  --on-warning-container: #ffe4b5;
+  --info: #7cc7ff;
+  --on-info: #052b45;
+  --info-container: #123650;
+  --on-info-container: #c6e9ff;
+  --inverse-surface: #281e34;
+  --inverse-on-surface: #f8eff5;
+  --inverse-primary: #ffb3a8;
+  --inverse-outline: #756287;
+  --danger: #ff9a90;
+  scrollbar-color: #5a456d #21182b;
+}
+
+/* Ambient plum/rose glow on the canvas so every route feels layered in dark mode. */
+.dark body {
+  background-image:
+    radial-gradient(1100px 640px at 8% -8%, rgba(255, 138, 130, 0.14), transparent 62%),
+    radial-gradient(900px 560px at 96% 4%, rgba(178, 108, 255, 0.15), transparent 64%),
+    radial-gradient(1000px 700px at 55% 108%, rgba(255, 176, 129, 0.09), transparent 62%);
+  background-attachment: fixed;
+}
+
+/* Footer uses inverse tokens; a soft plum glow keeps it rich instead of black. */
+.dark footer {
+  background-image:
+    radial-gradient(900px 340px at 12% 0%, rgba(255, 154, 141, 0.13), transparent 66%),
+    radial-gradient(760px 320px at 92% 100%, rgba(170, 112, 255, 0.14), transparent 68%);
+}
+
+.dark ::selection {
+  background: color-mix(in srgb, var(--primary) 38%, transparent);
+  color: #fff7f4;
 }
 
 @layer base {
@@ -285,8 +311,8 @@
   position: relative;
   border: 0;
   border-radius: var(--pulse-radius);
-  background-color: #93000b;
-  color: #ffffff;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
   cursor: pointer;
   z-index: 1;
   transition:
@@ -330,9 +356,14 @@
 
 .pulse-btn:hover:not(:disabled),
 .pulse-btn:focus-visible {
-  background-color: #b91c1c;
+  background-color: var(--primary-hover, color-mix(in srgb, var(--primary) 86%, #000000));
   transform: translateY(-1px);
-  box-shadow: 0 8px 24px -6px rgb(147 0 11 / 35%);
+  box-shadow: 0 8px 24px -6px color-mix(in srgb, var(--primary) 40%, transparent);
+}
+
+/* Soft rose glow on primary actions so dark mode feels lit, not flat. */
+.dark .pulse-btn {
+  box-shadow: 0 10px 28px -12px color-mix(in srgb, var(--primary) 65%, transparent);
 }
 
 .pulse-btn:hover:not(:disabled)::after,

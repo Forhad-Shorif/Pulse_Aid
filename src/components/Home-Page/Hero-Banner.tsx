@@ -22,7 +22,7 @@ const IMPACT_STATS = [
 // until the backend exposes a safe public aggregate endpoint.
 export function HeroBanner() {
   return (
-    <section className="border-b border-outline-variant bg-surface-lowest">
+    <section className="border-b border-outline-variant bg-surface-lowest dark:bg-linear-to-br dark:from-surface-lowest dark:via-background dark:to-surface-low">
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 md:py-16 lg:grid-cols-12 lg:gap-10">
         <div className="flex flex-col gap-5 lg:col-span-6">
           <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3 py-1 text-[11px] font-semibold text-foreground">
