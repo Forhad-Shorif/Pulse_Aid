@@ -19,8 +19,9 @@ import { useMemo, useRef, useState } from "react";
 
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { getAllRequests } from "@/lib/api/dashboard";
+import { DistrictSelect } from "@/components/shared/LocationSelects";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
-import { BD_DISTRICTS } from "@/lib/constants/districts";
+import { getDistrictName } from "@/lib/constants/districts";
 import type { BloodGroup } from "@/lib/types/blood-group";
 import type { BloodRequest } from "@/lib/types/blood-request";
 import { copyToClipboard } from "@/lib/utils/clipboard";
@@ -120,7 +121,9 @@ export function DonationRequestsDirectory() {
       {
         status: "pending",
         bloodGroup: bloodGroup === "all" ? undefined : bloodGroup,
-        district: district === "all" ? undefined : district,
+        // API query params still use the display name; the select state stays
+        // on the stable district id.
+        district: district === "all" ? undefined : getDistrictName(district),
         page,
         limit: PAGE_LIMIT,
       },
@@ -202,19 +205,14 @@ export function DonationRequestsDirectory() {
                 ))}
               </select>
 
-              <select
-                aria-label="Filter by district"
+              <DistrictSelect
                 value={district}
-                onChange={(event) => changeDistrict(event.target.value)}
+                onChange={changeDistrict}
+                includeAll
+                allLabel="All Districts"
+                ariaLabel="Filter by district"
                 className={selectClass}
-              >
-                <option value="all">All Districts</option>
-                {BD_DISTRICTS.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
 
             {/* Cards / Table view switch */}
