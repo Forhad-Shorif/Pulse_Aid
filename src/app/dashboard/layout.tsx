@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { DashboardShell } from "@/components/Dashboard/Shared/DashboardShell";
+import { DashboardShell } from "@/components/Dashboards/DashboardShell";
 
 export const metadata: Metadata = {
   title: "Dashboard · PulseAid",

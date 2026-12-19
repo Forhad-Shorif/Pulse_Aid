@@ -1,4 +1,4 @@
-import { DashboardRoleGate } from "@/components/Dashboard/Shared/DashboardContent";
+import { DashboardRoleGate } from "@/components/Dashboards/DashboardContent";
 
 // Admin portal layout: shell comes from `/dashboard/layout.tsx`, this gate
 // keeps the admin routes limited to the admin role while backend enforces access.

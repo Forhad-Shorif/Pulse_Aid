@@ -1,4 +1,4 @@
-import { VolunteersImportantAnnouncements } from "@/components/Dashboard/Volunteers/Important-Announcements";
+import { VolunteersImportantAnnouncements } from "@/components/Dashboards/Volunteers/Important-Announcements";
 
 export default function VolunteersImportantAnnouncementsRoute() {
   return <VolunteersImportantAnnouncements />;

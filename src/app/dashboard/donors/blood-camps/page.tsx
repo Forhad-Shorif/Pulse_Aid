@@ -1,4 +1,4 @@
-import { BloodCampsPage } from "@/components/Dashboard/Donors/Blood-Camps";
+import { BloodCampsPage } from "@/components/Dashboards/Donors/Blood-Camps";
 
 export default function DonorsBloodCampsRoute() {
   return <BloodCampsPage />;

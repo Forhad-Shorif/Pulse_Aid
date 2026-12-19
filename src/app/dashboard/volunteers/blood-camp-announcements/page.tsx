@@ -1,4 +1,4 @@
-import { CampAnnouncementsPage } from "@/components/Dashboard/Volunteers/Camp-Announcements";
+import { CampAnnouncementsPage } from "@/components/Dashboards/Volunteers/Camp-Announcements";
 
 export default function VolunteersBloodCampAnnouncementsRoute() {
   return <CampAnnouncementsPage />;

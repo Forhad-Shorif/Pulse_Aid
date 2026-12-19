@@ -1,4 +1,4 @@
-import { ReportsPage } from "@/components/Dashboard/Shared/Reports";
+import { ReportsPage } from "@/components/Dashboards/Sheare/Reports";
 
 export default function AdminReportsRoute() {
   return <ReportsPage />;

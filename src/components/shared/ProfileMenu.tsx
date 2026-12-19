@@ -47,6 +47,7 @@ export function ProfileMenu() {
   const name = user.name?.trim() || "PulseAid user";
   const role = normalizeRole(user.role);
   const roleLabel = role ? ROLE_LABELS[role] : "Member";
+  const dashboardRole = role ?? "donor";
 
   return (
     <DropdownMenu>
@@ -99,7 +100,7 @@ export function ProfileMenu() {
           <DropdownMenuSeparator className="bg-outline-variant" />
 
           <DropdownMenuItem
-            render={<Link href={role ? dashboardPath(role, "profile") : "/dashboard"} />}
+            render={<Link href={dashboardPath(dashboardRole, "profile")} />}
             className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-semibold text-foreground focus:bg-surface-low focus:text-primary"
           >
             <CircleUserRound size={16} strokeWidth={1.9} aria-hidden="true" />
@@ -107,7 +108,7 @@ export function ProfileMenu() {
           </DropdownMenuItem>
 
           <DropdownMenuItem
-            render={<Link href={role ? dashboardPath(role) : "/dashboard"} />}
+            render={<Link href={dashboardPath(dashboardRole)} />}
             className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-semibold text-foreground focus:bg-surface-low focus:text-primary"
           >
             <LayoutDashboard size={16} strokeWidth={1.9} aria-hidden="true" />
