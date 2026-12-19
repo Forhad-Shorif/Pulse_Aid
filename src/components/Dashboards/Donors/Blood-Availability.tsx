@@ -24,8 +24,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
-import { BD_DISTRICTS } from "@/lib/constants/districts";
+import {
+  getDistrictById,
+  getDistrictByName,
+} from "@/lib/constants/districts";
+import {
+  getUpazilaById,
+  isValidUpazilaForDistrict,
+} from "@/lib/constants/upazilas";
 
 import {
   ConfirmDialog,
@@ -37,10 +45,14 @@ import {
   StatusBadge,
 } from "@/components/Dashboards/DashboardUi";
 
+const DEFAULT_DISTRICT_ID = getDistrictByName("Dhaka")?.id ?? "";
+
 type AvailabilityPost = {
   id: string;
   bloodGroup: string;
   availableTime: string;
+  districtId: string;
+  upazilaId: string;
   district: string;
   upazila: string;
   area: string;
@@ -50,13 +62,16 @@ type AvailabilityPost = {
   active: boolean;
 };
 
-type AvailabilityFormValues = Omit<AvailabilityPost, "id" | "active">;
+type AvailabilityFormValues = Omit<
+  AvailabilityPost,
+  "id" | "active" | "district" | "upazila"
+>;
 
 const EMPTY_FORM: AvailabilityFormValues = {
   bloodGroup: "O+",
   availableTime: "",
-  district: "Dhaka",
-  upazila: "",
+  districtId: DEFAULT_DISTRICT_ID,
+  upazilaId: "",
   area: "",
   phone: "",
   email: "",
@@ -101,6 +116,16 @@ function AvailabilityForm({
     setForm((previous) => ({ ...previous, [key]: value }));
   }
 
+  // A new district invalidates the previous upazila id, so reset it before the
+  // user picks from the newly filtered upazila list.
+  function handleDistrictChange(nextDistrictId: string) {
+    setForm((previous) => ({
+      ...previous,
+      districtId: nextDistrictId,
+      upazilaId: "",
+    }));
+  }
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -108,8 +133,8 @@ function AvailabilityForm({
       setError("Please enter when you are available.");
       return;
     }
-    if (!form.upazila.trim()) {
-      setError("Please enter your upazila or thana.");
+    if (!isValidUpazilaForDistrict(form.districtId, form.upazilaId)) {
+      setError("Please select a valid district and upazila.");
       return;
     }
     if (!form.area.trim()) {
@@ -128,15 +153,19 @@ function AvailabilityForm({
     const payload: AvailabilityFormValues = {
       bloodGroup: form.bloodGroup,
       availableTime: form.availableTime.trim(),
-      district: form.district,
-      upazila: form.upazila.trim(),
+      districtId: form.districtId,
+      upazilaId: form.upazilaId,
       area: form.area.trim(),
       phone: form.phone.trim(),
       email: form.email.trim(),
       note: form.note.trim(),
     };
 
-    console.log("[PulseAid][BloodAvailability] submit", payload);
+    console.log("[PulseAid][BloodAvailability] submit", {
+      ...payload,
+      district: getDistrictById(form.districtId)?.name ?? "",
+      upazila: getUpazilaById(form.upazilaId)?.name ?? "",
+    });
     onSave(payload);
   }
 
@@ -177,26 +206,20 @@ function AvailabilityForm({
         </Field>
 
         <Field label="District">
-          <select
-            value={form.district}
-            onChange={(event) => setField("district", event.target.value)}
+          <DistrictSelect
+            value={form.districtId}
+            onChange={handleDistrictChange}
             className={dashboardSelectClass}
-          >
-            {BD_DISTRICTS.map((district) => (
-              <option key={district} value={district}>
-                {district}
-              </option>
-            ))}
-          </select>
+          />
         </Field>
 
         <Field label="Upazila / Thana">
-          <input
-            type="text"
-            placeholder="e.g. Dhanmondi"
-            value={form.upazila}
-            onChange={(event) => setField("upazila", event.target.value)}
-            className={dashboardInputClass}
+          <UpazilaSelect
+            districtId={form.districtId}
+            value={form.upazilaId}
+            onChange={(nextUpazilaId) => setField("upazilaId", nextUpazilaId)}
+            placeholder="Select upazila"
+            className={dashboardSelectClass}
           />
         </Field>
 
@@ -295,10 +318,15 @@ export function BloodAvailabilitySection() {
   }
 
   function handleSave(values: AvailabilityFormValues) {
+    const district = getDistrictById(values.districtId)?.name ?? "";
+    const upazila = getUpazilaById(values.upazilaId)?.name ?? "";
+
     if (editingPost) {
       setPosts((previous) =>
         previous.map((post) =>
-          post.id === editingPost.id ? { ...post, ...values } : post,
+          post.id === editingPost.id
+            ? { ...post, ...values, district, upazila }
+            : post,
         ),
       );
       setNotice("Availability post updated for this session.");
@@ -307,6 +335,8 @@ export function BloodAvailabilitySection() {
         {
           id: `availability-${Date.now()}`,
           ...values,
+          district,
+          upazila,
           active: true,
         },
         ...previous,
@@ -501,8 +531,8 @@ export function BloodAvailabilitySection() {
                 ? {
                     bloodGroup: editingPost.bloodGroup,
                     availableTime: editingPost.availableTime,
-                    district: editingPost.district,
-                    upazila: editingPost.upazila,
+                    districtId: editingPost.districtId,
+                    upazilaId: editingPost.upazilaId,
                     area: editingPost.area,
                     phone: editingPost.phone,
                     email: editingPost.email,
