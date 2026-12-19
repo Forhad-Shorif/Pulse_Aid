@@ -1,23 +1,7 @@
 import { API_BASE_URL } from "@/lib/api/config";
+import type { ApiFailure, ApiMeta, ApiSuccess } from "@/lib/types/api-response";
 
 // Backend envelope contract from Docs/06-API-CLIENT-AND-DATA-FLOW.md.
-export type ApiMeta = {
-  page?: number;
-  limit?: number;
-  total?: number;
-  nextCursor?: string | null;
-};
-
-export type ApiSuccess<T> = {
-  success: true;
-  data: T;
-  meta?: ApiMeta;
-};
-
-export type ApiFailure = {
-  success: false;
-  error: { code: string; message: string; details?: unknown };
-};
 
 // Normalized client error so feature components never parse raw backend payloads.
 export class ApiError extends Error {

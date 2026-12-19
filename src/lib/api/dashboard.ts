@@ -1,153 +1,27 @@
 import {
   apiFetch,
   apiFetchPage,
-  type ApiMeta,
 } from "@/lib/api/client";
+import type { AdminAnalytics } from "@/lib/types/admin-analytics";
+import type { AdminUser } from "@/lib/types/admin-user";
+import type { Announcement } from "@/lib/types/announcement";
+import type {
+  ApiMeta,
+  PagedResult,
+  PaginationMeta,
+} from "@/lib/types/api-response";
+import type { BloodCamp } from "@/lib/types/blood-camp";
+import type { BloodRequest, RequestStatus } from "@/lib/types/blood-request";
+import type { DonationRecord } from "@/lib/types/donation";
+import type { MessageThread } from "@/lib/types/message-thread";
+import type { ReportRecord } from "@/lib/types/report";
+import type { Review, ReviewRole } from "@/lib/types/review";
+import type { UserProfile } from "@/lib/types/user-profile";
 
 // Shared dashboard DTOs and thin request functions.
 // Endpoint families come from Docs/06; exact query/body fields stay mirrored
 // here so backend contract changes only touch this file. Every page reads the
 // normalized shapes below instead of raw backend records.
-
-export const BLOOD_GROUPS = [
-  "A+",
-  "A-",
-  "B+",
-  "B-",
-  "AB+",
-  "AB-",
-  "O+",
-  "O-",
-] as const;
-
-export type BloodGroup = (typeof BLOOD_GROUPS)[number];
-
-export const BD_DISTRICTS = [
-  "Bagerhat", "Bandarban", "Barguna", "Barishal", "Bhola", "Bogura",
-  "Brahmanbaria", "Chandpur", "Chapainawabganj", "Chattogram", "Chuadanga",
-  "Cox's Bazar", "Cumilla", "Dhaka", "Dinajpur", "Faridpur", "Feni",
-  "Gaibandha", "Gazipur", "Gopalganj", "Habiganj", "Jamalpur", "Jashore",
-  "Jhalokathi", "Jhenaidah", "Joypurhat", "Khagrachhari", "Khulna",
-  "Kishoreganj", "Kurigram", "Kushtia", "Lakshmipur", "Lalmonirhat",
-  "Madaripur", "Magura", "Manikganj", "Meherpur", "Moulvibazar", "Munshiganj",
-  "Mymensingh", "Naogaon", "Narail", "Narayanganj", "Narsingdi", "Natore",
-  "Netrokona", "Nilphamari", "Noakhali", "Pabna", "Panchagarh", "Patuakhali",
-  "Pirojpur", "Rajbari", "Rajshahi", "Rangamati", "Rangpur", "Satkhira",
-  "Shariatpur", "Sherpur", "Sirajganj", "Sunamganj", "Sylhet", "Tangail",
-  "Thakurgaon",
-] as const;
-
-export type RequestStatus = "pending" | "in_progress" | "done" | "canceled";
-
-export type ListMeta = { page: number; limit: number; total: number };
-export type Paged<T> = { items: T[]; meta: ListMeta };
-
-export type ProfileDTO = {
-  id: string;
-  name: string;
-  email: string;
-  bloodGroup: string;
-  lastDonationDate: string;
-  phone: string;
-  donorAvailability: string;
-  district: string;
-  upazila: string;
-  avatarUrl: string;
-  role: string;
-  isBlocked: boolean;
-};
-
-export type BloodRequestDTO = {
-  id: string;
-  recipientName: string;
-  requesterName: string;
-  requesterEmail: string;
-  bloodGroup: string;
-  district: string;
-  upazila: string;
-  hospitalName: string;
-  fullAddress: string;
-  donationDate: string;
-  donationTime: string;
-  requestMessage: string;
-  status: string;
-  donorName: string;
-  donorEmail: string;
-  donorPhone: string;
-  createdAt: string;
-};
-
-export type DonationDTO = {
-  id: string;
-  requestId: string;
-  recipientName: string;
-  hospitalName: string;
-  address: string;
-  requesterName: string;
-  donationDate: string;
-  donationTime: string;
-  bloodGroup: string;
-  status: string;
-};
-
-export type BloodCampDTO = {
-  id: string;
-  title: string;
-  district: string;
-  upazila: string;
-  venue: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  targetGroups: string;
-  instructions: string;
-  status: string;
-};
-
-export type AnnouncementDTO = {
-  id: string;
-  title: string;
-  category: string;
-  priority: string;
-  details: string;
-  publishedAt: string;
-  authorName: string;
-  status: string;
-};
-
-export type AdminUserDTO = {
-  id: string;
-  name: string;
-  email: string;
-  bloodGroup: string;
-  district: string;
-  upazila: string;
-  role: string;
-  status: string;
-};
-
-export type MessageThreadDTO = {
-  id: string;
-  subject: string;
-  updatedAt: string;
-  status: string;
-  messages: {
-    id: string;
-    senderName: string;
-    senderRole: string;
-    body: string;
-    createdAt: string;
-  }[];
-};
-
-export type ReportDTO = {
-  id: string;
-  reportedPerson: string;
-  issue: string;
-  reporterName: string;
-  status: string;
-  createdAt: string;
-};
 
 type RawRecord = Record<string, unknown>;
 
@@ -172,7 +46,7 @@ const pick = (record: RawRecord, ...keys: string[]): string => {
 const normalizeStatus = (value: string): string =>
   value.trim().toLowerCase().replace(/[\s-]+/g, "_");
 
-const toMeta = (meta: ApiMeta | undefined, count: number): ListMeta => {
+const toMeta = (meta: ApiMeta | undefined, count: number): PaginationMeta => {
   const page = Number(meta?.page);
   const limit = Number(meta?.limit);
   const total = Number(meta?.total);
@@ -189,11 +63,11 @@ const toMeta = (meta: ApiMeta | undefined, count: number): ListMeta => {
 // with top-level `meta`, or `data: { items: [...], meta }`.
 // Why: components should always receive one pagination shape.
 // How: unwraps array/items/results and maps fields through the adapter.
-function toPaged<T>(
+function toPagedResult<T>(
   payload: unknown,
   meta: ApiMeta | undefined,
   mapItem: (record: RawRecord) => T,
-): Paged<T> {
+): PagedResult<T> {
   const record = asRecord(payload);
   const rawItems = Array.isArray(payload)
     ? payload
@@ -223,7 +97,7 @@ function toPaged<T>(
 
 const getId = (record: RawRecord): string => pick(record, "id", "_id");
 
-const toBloodRequest = (raw: RawRecord): BloodRequestDTO => {
+const toBloodRequest = (raw: RawRecord): BloodRequest => {
   const donor = asRecord(raw.donor ?? raw.assignedDonor);
   const requester = asRecord(raw.requester);
 
@@ -248,7 +122,7 @@ const toBloodRequest = (raw: RawRecord): BloodRequestDTO => {
   };
 };
 
-const toDonation = (raw: RawRecord): DonationDTO => {
+const toDonation = (raw: RawRecord): DonationRecord => {
   const request = asRecord(raw.request ?? raw.donationRequest);
 
   return {
@@ -270,7 +144,7 @@ const toDonation = (raw: RawRecord): DonationDTO => {
   };
 };
 
-const toCamp = (raw: RawRecord): BloodCampDTO => {
+const toCamp = (raw: RawRecord): BloodCamp => {
   const groups = raw.targetGroups ?? raw.priorityGroups ?? raw.bloodGroups;
   const targetGroups = Array.isArray(groups)
     ? groups.map((group) => text(group)).filter(Boolean).join(", ")
@@ -291,7 +165,7 @@ const toCamp = (raw: RawRecord): BloodCampDTO => {
   };
 };
 
-const toAnnouncement = (raw: RawRecord): AnnouncementDTO => {
+const toAnnouncement = (raw: RawRecord): Announcement => {
   const author = asRecord(raw.author ?? raw.createdBy);
 
   return {
@@ -306,7 +180,7 @@ const toAnnouncement = (raw: RawRecord): AnnouncementDTO => {
   };
 };
 
-const toAdminUser = (raw: RawRecord): AdminUserDTO => ({
+const toAdminUser = (raw: RawRecord): AdminUser => ({
   id: getId(raw),
   name: pick(raw, "name", "fullName"),
   email: pick(raw, "email"),
@@ -317,7 +191,7 @@ const toAdminUser = (raw: RawRecord): AdminUserDTO => ({
   status: (pick(raw, "status", "accountStatus") || "active").toLowerCase(),
 });
 
-const toThread = (raw: RawRecord): MessageThreadDTO => {
+const toThread = (raw: RawRecord): MessageThread => {
   const rawMessages = Array.isArray(raw.messages)
     ? raw.messages
     : Array.isArray(raw.replies)
@@ -343,7 +217,7 @@ const toThread = (raw: RawRecord): MessageThreadDTO => {
   };
 };
 
-const toReport = (raw: RawRecord): ReportDTO => {
+const toReport = (raw: RawRecord): ReportRecord => {
   const reported = asRecord(raw.reportedPerson ?? raw.reportedUser);
   return {
     id: getId(raw),
@@ -358,7 +232,7 @@ const toReport = (raw: RawRecord): ReportDTO => {
   };
 };
 
-const toProfile = (raw: RawRecord): ProfileDTO => ({
+const toProfile = (raw: RawRecord): UserProfile => ({
   id: getId(raw),
   name: pick(raw, "name", "fullName"),
   email: pick(raw, "email"),
@@ -395,14 +269,14 @@ const signalOption = (signal: AbortSignal) => ({ signal });
 
 // ─── Profile ────────────────────────────────────────────────────────────────
 
-export async function getProfile(signal: AbortSignal): Promise<ProfileDTO> {
+export async function getProfile(signal: AbortSignal): Promise<UserProfile> {
   const data = await apiFetch<unknown>("/users/me/profile", signalOption(signal));
   return toProfile(asRecord(data));
 }
 
 export async function updateProfile(
   body: Record<string, string>,
-): Promise<ProfileDTO> {
+): Promise<UserProfile> {
   const data = await apiFetch<unknown>("/users/me/profile", {
     method: "PATCH",
     body,
@@ -415,6 +289,7 @@ export async function updateProfile(
 type RequestFilters = {
   status?: string;
   bloodGroup?: string;
+  district?: string;
   search?: string;
   page?: number;
   limit?: number;
@@ -423,23 +298,41 @@ type RequestFilters = {
 export async function getMyRequests(
   filters: RequestFilters,
   signal: AbortSignal,
-): Promise<Paged<BloodRequestDTO>> {
+): Promise<PagedResult<BloodRequest>> {
   const { data, meta } = await apiFetchPage<unknown>(
     withQuery("/requests/mine", { ...filters, limit: filters.limit ?? 8 }),
     signalOption(signal),
   );
-  return toPaged(data, meta, toBloodRequest);
+  return toPagedResult(data, meta, toBloodRequest);
 }
 
 export async function getAllRequests(
   filters: RequestFilters,
   signal: AbortSignal,
-): Promise<Paged<BloodRequestDTO>> {
+): Promise<PagedResult<BloodRequest>> {
   const { data, meta } = await apiFetchPage<unknown>(
     withQuery("/requests", { ...filters, limit: filters.limit ?? 8 }),
     signalOption(signal),
   );
-  return toPaged(data, meta, toBloodRequest);
+  return toPagedResult(data, meta, toBloodRequest);
+}
+
+// What: fetches one blood request by id for the public detail page.
+// Why: the list payload is paginated/limited and cannot reliably resolve a
+// shared deep link when the request is no longer on page 1.
+// How: calls the REST resource child `/requests/:id` and reuses the same
+// defensive DTO adapter as list items (accepts direct or `{ request }` data).
+export async function getRequestById(
+  requestId: string,
+  signal: AbortSignal,
+): Promise<BloodRequest> {
+  const data = await apiFetch<unknown>(
+    `/requests/${encodeURIComponent(requestId)}`,
+    signalOption(signal),
+  );
+  const raw = asRecord(data);
+  const record = raw.request ? asRecord(raw.request) : raw;
+  return toBloodRequest(record);
 }
 
 export async function createBloodRequest(body: Record<string, string>) {
@@ -477,12 +370,12 @@ export async function deleteBloodRequest(requestId: string) {
 export async function getMyDonations(
   filters: { status?: string; page?: number; limit?: number },
   signal: AbortSignal,
-): Promise<Paged<DonationDTO>> {
+): Promise<PagedResult<DonationRecord>> {
   const { data, meta } = await apiFetchPage<unknown>(
     withQuery("/donations/mine", { ...filters, limit: filters.limit ?? 8 }),
     signalOption(signal),
   );
-  return toPaged(data, meta, toDonation);
+  return toPagedResult(data, meta, toDonation);
 }
 
 export async function cancelDonationCommitment(donationId: string) {
@@ -496,23 +389,23 @@ export async function cancelDonationCommitment(donationId: string) {
 
 export async function getPublishedCamps(
   signal: AbortSignal,
-): Promise<BloodCampDTO[]> {
+): Promise<BloodCamp[]> {
   const { data } = await apiFetchPage<unknown>(
     "/blood-camps",
     signalOption(signal),
   );
-  return toPaged(data, undefined, toCamp).items;
+  return toPagedResult(data, undefined, toCamp).items;
 }
 
 export async function getMyCamps(
   status: string | undefined,
   signal: AbortSignal,
-): Promise<BloodCampDTO[]> {
+): Promise<BloodCamp[]> {
   const { data } = await apiFetchPage<unknown>(
     withQuery("/blood-camps/mine", { status }),
     signalOption(signal),
   );
-  return toPaged(data, undefined, toCamp).items;
+  return toPagedResult(data, undefined, toCamp).items;
 }
 
 export async function createBloodCamp(body: Record<string, string>) {
@@ -539,22 +432,22 @@ export async function archiveBloodCamp(campId: string) {
 
 export async function getPublishedAnnouncements(
   signal: AbortSignal,
-): Promise<AnnouncementDTO[]> {
+): Promise<Announcement[]> {
   const { data } = await apiFetchPage<unknown>(
     "/announcements",
     signalOption(signal),
   );
-  return toPaged(data, undefined, toAnnouncement).items;
+  return toPagedResult(data, undefined, toAnnouncement).items;
 }
 
 export async function getMyAnnouncements(
   signal: AbortSignal,
-): Promise<AnnouncementDTO[]> {
+): Promise<Announcement[]> {
   const { data } = await apiFetchPage<unknown>(
     "/announcements/mine",
     signalOption(signal),
   );
-  return toPaged(data, undefined, toAnnouncement).items;
+  return toPagedResult(data, undefined, toAnnouncement).items;
 }
 
 export async function createAnnouncement(body: Record<string, string>) {
@@ -589,12 +482,12 @@ export async function getAdminUsers(
     limit?: number;
   },
   signal: AbortSignal,
-): Promise<Paged<AdminUserDTO>> {
+): Promise<PagedResult<AdminUser>> {
   const { data, meta } = await apiFetchPage<unknown>(
     withQuery("/admin/users", { ...filters, limit: filters.limit ?? 8 }),
     signalOption(signal),
   );
-  return toPaged(data, meta, toAdminUser);
+  return toPagedResult(data, meta, toAdminUser);
 }
 
 export async function updateUserStatus(userId: string, status: "active" | "blocked") {
@@ -614,17 +507,10 @@ export async function updateUserRole(
   });
 }
 
-export type AdminAnalyticsDTO = {
-  totalDonors: number | null;
-  totalFunding: number | null;
-  totalRequests: number | null;
-  pendingByGroup: { bloodGroup: string; count: number }[];
-};
-
 export async function getAdminAnalytics(
   range: "day" | "week" | "month",
   signal: AbortSignal,
-): Promise<AdminAnalyticsDTO> {
+): Promise<AdminAnalytics> {
   const data = asRecord(
     await apiFetch<unknown>(
       withQuery("/analytics/admin", { range }),
@@ -660,12 +546,12 @@ export async function getAdminAnalytics(
 
 export async function getMessageThreads(
   signal: AbortSignal,
-): Promise<MessageThreadDTO[]> {
+): Promise<MessageThread[]> {
   const { data } = await apiFetchPage<unknown>(
     "/messages/threads",
     signalOption(signal),
   );
-  return toPaged(data, undefined, toThread).items;
+  return toPagedResult(data, undefined, toThread).items;
 }
 
 export async function createMessageThread(body: {
@@ -692,9 +578,9 @@ export async function markThreadReviewed(threadId: string) {
 
 // ─── Reports ────────────────────────────────────────────────────────────────
 
-export async function getReports(signal: AbortSignal): Promise<ReportDTO[]> {
+export async function getReports(signal: AbortSignal): Promise<ReportRecord[]> {
   const { data } = await apiFetchPage<unknown>("/reports", signalOption(signal));
-  return toPaged(data, undefined, toReport).items;
+  return toPagedResult(data, undefined, toReport).items;
 }
 
 export async function createReport(body: {
@@ -717,19 +603,6 @@ export async function applyReportAction(
 
 // ─── Public Home Reviews ────────────────────────────────────────────────────
 
-export type ReviewRole = "donor" | "recipient" | "volunteer" | "other";
-
-export type ReviewDTO = {
-  id: string;
-  name: string;
-  role: ReviewRole;
-  district: string;
-  bloodGroup: string;
-  rating: number;
-  text: string;
-  createdAt: string;
-};
-
 // Maps backend role spellings to the three public review filter groups.
 const toReviewRole = (value: string): ReviewRole => {
   const role = normalizeStatus(value);
@@ -742,7 +615,7 @@ const toReviewRole = (value: string): ReviewRole => {
 };
 
 // Normalizes one public review record; returns null for non-approved records.
-const toReview = (raw: RawRecord, index: number): ReviewDTO | null => {
+const toReview = (raw: RawRecord, index: number): Review | null => {
   const status = normalizeStatus(pick(raw, "status", "moderationStatus"));
   if (status && !["approved", "published", "active"].includes(status)) {
     return null;
@@ -772,7 +645,7 @@ const toReview = (raw: RawRecord, index: number): ReviewDTO | null => {
 // and drops any record whose status is not approved/published.
 export async function getApprovedReviews(
   signal: AbortSignal,
-): Promise<ReviewDTO[]> {
+): Promise<Review[]> {
   const { data } = await apiFetchPage<unknown>("/reviews", signalOption(signal));
   const record = asRecord(data);
   const list = Array.isArray(data)
@@ -785,7 +658,7 @@ export async function getApprovedReviews(
 
   return list
     .map((entry, index) => toReview(asRecord(entry), index))
-    .filter((entry): entry is ReviewDTO => entry !== null);
+    .filter((entry): entry is Review => entry !== null);
 }
 
 // What: submits a home-page community review to the backend moderation queue.

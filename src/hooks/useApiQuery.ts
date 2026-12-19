@@ -3,13 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError } from "@/lib/api/client";
-
-export type ApiQueryState<T> = {
-  data: T | null;
-  error: string | null;
-  isLoading: boolean;
-  refetch: () => void;
-};
+import type { ApiQueryState } from "@/lib/types/api-response";
 
 type QuerySnapshot<T> = {
   requestKey: string;
