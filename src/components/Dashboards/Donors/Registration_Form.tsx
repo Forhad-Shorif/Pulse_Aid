@@ -4,19 +4,26 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, ChevronDown, ImagePlus, UserRound } from "lucide-react";
 
+import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
-import { UPAZILAS_BY_DISTRICT, getUpazilaNames } from "@/lib/constants/upazilas";
+import { getDistrictById, getDistrictByName } from "@/lib/constants/districts";
+import {
+  getUpazilaById,
+  isValidUpazilaForDistrict,
+} from "@/lib/constants/upazilas";
 
 const inputClass =
   "w-full rounded-lg border border-outline-variant bg-surface-lowest px-3.5 py-2.5 text-sm text-foreground outline-none transition placeholder:text-on-surface-variant/70 focus:border-primary focus:ring-2 focus:ring-primary/15";
+
+const DEFAULT_DISTRICT_ID = getDistrictByName("Dhaka")?.id ?? "";
 
 // Registration form + live donor card preview.
 // All fields are controlled where the preview or dependent select needs them.
 export function RegisterForm() {
   const [fullName, setFullName] = useState("");
   const [bloodGroup, setBloodGroup] = useState<string>(BLOOD_GROUPS[0]);
-  const [district, setDistrict] = useState("Dhaka");
-  const [upazila, setUpazila] = useState(getUpazilaNames("Dhaka")[0] ?? "");
+  const [districtId, setDistrictId] = useState(DEFAULT_DISTRICT_ID);
+  const [upazilaId, setUpazilaId] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -43,6 +50,8 @@ export function RegisterForm() {
 
   const passwordsMatch =
     confirmPassword.length > 0 && password === confirmPassword;
+  const districtLabel = getDistrictById(districtId)?.name ?? "District";
+  const upazilaLabel = getUpazilaById(upazilaId)?.name ?? "Upazila";
 
   // Keep the live preview in sync with the chosen image file.
   function handleAvatarChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -69,11 +78,11 @@ export function RegisterForm() {
     setMessage(null);
   }
 
-  // Switch upazila list whenever the district changes.
-  function handleDistrictChange(event: React.ChangeEvent<HTMLSelectElement>) {
-    const nextDistrict = event.target.value;
-    setDistrict(nextDistrict);
-    setUpazila(getUpazilaNames(nextDistrict)[0] ?? "");
+  // Changing district clears the old upazila because it belongs to the old
+  // district; the shared upazila select stays disabled until a new choice.
+  function handleDistrictChange(nextDistrictId: string) {
+    setDistrictId(nextDistrictId);
+    setUpazilaId("");
   }
 
   // Validate locally and log every field to the console for now.
@@ -107,14 +116,24 @@ export function RegisterForm() {
       return;
     }
 
+    if (!isValidUpazilaForDistrict(districtId, upazilaId)) {
+      setMessage({
+        text: "Please select your district and upazila.",
+        tone: "error",
+      });
+      return;
+    }
+
     // Temporary console check — pretty JSON so every field is visible directly.
     const payload = {
       fullName: fullName.trim(),
       email,
       avatar: avatarFile ? { name: avatarFile.name, type: avatarFile.type, size: avatarFile.size } : null,
       bloodGroup,
-      district,
-      upazila,
+      districtId,
+      upazilaId,
+      district: getDistrictById(districtId)?.name ?? "",
+      upazila: getUpazilaById(upazilaId)?.name ?? "",
       passwordLength: password.length,
       confirmPasswordLength: confirmPassword.length,
       passwordsMatch: password === confirmPassword,
@@ -183,7 +202,7 @@ export function RegisterForm() {
                 {fullName.trim() || "Your Name"}
               </p>
               <p className="truncate text-xs text-on-surface-variant">
-                {district}, {upazila}
+                {districtLabel}, {upazilaLabel}
               </p>
             </div>
 
@@ -289,19 +308,13 @@ export function RegisterForm() {
                 District
               </span>
               <span className="relative flex items-center">
-                <select
+                <DistrictSelect
                   name="district"
-                  required
-                  value={district}
+                  value={districtId}
                   onChange={handleDistrictChange}
+                  placeholder="Select district"
                   className={`${inputClass} appearance-none pr-10`}
-                >
-                  {Object.keys(UPAZILAS_BY_DISTRICT).map((name) => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
+                />
                 <ChevronDown
                   className="pointer-events-none absolute right-3 size-4 text-on-surface-variant"
                   aria-hidden="true"
@@ -314,19 +327,14 @@ export function RegisterForm() {
                 Upazila
               </span>
               <span className="relative flex items-center">
-                <select
+                <UpazilaSelect
                   name="upazila"
-                  required
-                  value={upazila}
-                  onChange={(event) => setUpazila(event.target.value)}
+                  districtId={districtId}
+                  value={upazilaId}
+                  onChange={setUpazilaId}
+                  placeholder="Select upazila"
                   className={`${inputClass} appearance-none pr-10`}
-                >
-                  {getUpazilaNames(district).map((name) => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
+                />
                 <ChevronDown
                   className="pointer-events-none absolute right-3 size-4 text-on-surface-variant"
                   aria-hidden="true"
