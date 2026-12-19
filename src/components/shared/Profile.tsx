@@ -3,13 +3,14 @@
 import {
   BadgeCheck,
   CheckCircle2,
+  ImagePlus,
   Loader2,
   Pencil,
   Save,
   UserRound,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { PersonalDetailsCard } from "./PersonalDetailsCard";
 import {
@@ -21,12 +22,13 @@ import {
   PageHeader,
 } from "@/components/Dashboards/DashboardUi";
 import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
+import { uploadAvatar } from "@/features/auth/uploads";
 import { useApiQuery } from "@/hooks/useApiQuery";
-import { ApiError } from "@/lib/api/client";
 import {
   getProfile,
   updateProfile,
 } from "@/lib/api/dashboard";
+import { authClient } from "@/lib/auth/client";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
 import {
   getDistrictById,
@@ -39,6 +41,9 @@ import {
 } from "@/lib/constants/upazilas";
 import { getInitials } from "@/lib/constants/roles";
 import type { UserProfile } from "@/lib/types/user-profile";
+
+const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 
 type ProfileFormState = {
   name: string;
@@ -110,10 +115,19 @@ function ProfileForm({
   onSaved: () => void;
 }) {
   const [form, setForm] = useState<ProfileFormState>(() => toFormState(profile));
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+
+  // Release the local preview object URL when it changes or the form unmounts.
+  useEffect(() => {
+    return () => {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    };
+  }, [avatarPreview]);
 
   function setField<K extends keyof ProfileFormState>(
     key: K,
@@ -125,8 +139,36 @@ function ProfileForm({
 
   function handleCancel() {
     setForm(toFormState(profile));
+    setAvatarFile(null);
+    setAvatarPreview(null);
     setFormError(null);
     setIsEditing(false);
+  }
+
+  // Validates the picked image locally and previews it right away; the actual
+  // ImageBB upload runs through our backend proxy when the form is saved.
+  function handleAvatarChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!AVATAR_TYPES.includes(file.type)) {
+      setFormError("Only JPG, PNG or WebP images are allowed.");
+      setNotice(null);
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_AVATAR_BYTES) {
+      setFormError("Avatar image must be 2 MB or smaller.");
+      setNotice(null);
+      event.target.value = "";
+      return;
+    }
+
+    setAvatarFile(file);
+    setAvatarPreview(URL.createObjectURL(file));
+    setFormError(null);
+    setNotice(null);
   }
 
   function validate(): string | null {
@@ -162,6 +204,15 @@ function ProfileForm({
     setIsSaving(true);
     setFormError(null);
     try {
+      // Upload the new avatar first; the backend stores the hosted URL on the
+      // auth user, so the following profile PATCH does not send avatarUrl.
+      if (avatarFile) {
+        const uploadedUrl = await uploadAvatar(avatarFile);
+        setForm((previous) => ({ ...previous, avatarUrl: uploadedUrl }));
+        setAvatarFile(null);
+        setAvatarPreview(null);
+      }
+
       await updateProfile({
         name: form.name.trim(),
         bloodGroup: form.bloodGroup,
@@ -170,14 +221,13 @@ function ProfileForm({
         donorAvailability: form.donorAvailability.trim(),
         district: getDistrictById(form.districtId)?.name ?? "",
         upazila: getUpazilaById(form.upazilaId)?.name ?? "",
-        avatarUrl: form.avatarUrl.trim(),
       });
       setIsEditing(false);
       setNotice("Profile updated successfully.");
       onSaved();
     } catch (caught) {
       setFormError(
-        caught instanceof ApiError
+        caught instanceof Error
           ? caught.message
           : "Could not save your profile. Please try again.",
       );
@@ -197,10 +247,11 @@ function ProfileForm({
       >
         <div className="flex items-center gap-3.5">
           <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full border border-outline-variant bg-primary text-lg font-bold text-primary-foreground">
-            {form.avatarUrl ? (
+            {avatarPreview || form.avatarUrl ? (
+              // Local blob/remote avatar URLs skip next/image optimization.
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={form.avatarUrl}
+                src={avatarPreview || form.avatarUrl}
                 alt={displayName}
                 className="size-full object-cover"
               />
@@ -407,16 +458,21 @@ function ProfileForm({
 
             <div className="sm:col-span-2">
               <Field
-                label="Avatar Image Path / URL"
-                hint="Direct external uploads should go through the backend avatar proxy."
+                label="Avatar Photo"
+                hint="JPG, PNG or WebP up to 2 MB. Uploaded securely through PulseAid."
               >
-                <input
-                  type="url"
-                  placeholder="https://..."
-                  value={form.avatarUrl}
-                  onChange={(event) => setField("avatarUrl", event.target.value)}
-                  className={dashboardInputClass}
-                />
+                <span className="relative flex items-center">
+                  <ImagePlus
+                    className="pointer-events-none absolute left-3 size-4 text-on-surface-variant"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleAvatarChange}
+                    className={`${dashboardInputClass} py-2 pl-10 text-xs text-on-surface-variant file:mr-3 file:rounded-md file:border-0 file:bg-surface-low file:px-3 file:py-1 file:text-xs file:font-semibold file:text-primary`}
+                  />
+                </span>
               </Field>
             </div>
           </div>
@@ -454,6 +510,7 @@ function ProfileForm({
 
 export function ProfilePage() {
   const query = useApiQuery("profile:me", getProfile);
+  const { refetch: refetchSession } = authClient.useSession();
 
   return (
     <>
@@ -471,7 +528,12 @@ export function ProfilePage() {
         <ProfileForm
           key={`${query.data.id}:${query.data.email}`}
           profile={query.data}
-          onSaved={query.refetch}
+          onSaved={() => {
+            query.refetch();
+            // Refresh the shared Better Auth session so the sidebar shows the
+            // new avatar/name immediately after saving.
+            void refetchSession();
+          }}
         />
       ) : (
         <ErrorState message="Profile data was empty." onRetry={query.refetch} />
