@@ -1,4 +1,4 @@
-import { DonorsOverview } from "@/components/Dashboard/Donors/Over-View";
+import { DonorsOverview } from "@/components/Dashboards/Donors/Over-View";
 
 export default function DonorsDashboardRoute() {
   return <DonorsOverview />;

@@ -1,4 +1,4 @@
-import { ProfilePage } from "@/components/Dashboard/Shared/Profile";
+import { ProfilePage } from "@/components/shared/Profile";
 
 export default function AdminProfileRoute() {
   return <ProfilePage />;

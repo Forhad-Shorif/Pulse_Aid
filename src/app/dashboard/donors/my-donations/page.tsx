@@ -1,4 +1,4 @@
-import { MyDonationsPage } from "@/components/Dashboard/Donors/My-Donations";
+import { MyDonationsPage } from "@/components/Dashboards/Donors/My-Donations";
 
 export default function DonorsMyDonationsRoute() {
   return <MyDonationsPage />;

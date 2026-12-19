@@ -1,4 +1,4 @@
-import { MessagesPage } from "@/components/Dashboard/Shared/Messages";
+import { MessagesPage } from "@/components/Dashboards/Sheare/Messages";
 
 export default function AdminMessagesRoute() {
   return <MessagesPage />;

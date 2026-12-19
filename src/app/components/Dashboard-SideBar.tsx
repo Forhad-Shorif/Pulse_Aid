@@ -17,12 +17,14 @@ import {
   Menu,
   MessageSquare,
   PlusCircle,
+  SunMoon,
   UserRound,
   Users,
   X,
 } from "lucide-react";
 
 import { useSignOutConfirm } from "@/components/Authentication/Sign-Out";
+import { ThemeToggle } from "@/components/shared/Thime-Toggle";
 import {
   Sheet,
   SheetContent,
@@ -34,9 +36,8 @@ import {
   getInitials,
   normalizeRole,
   ROLE_LABELS,
-  type SessionUser,
-  type UserRole,
 } from "@/lib/constants/roles";
+import type { SessionUser, UserRole } from "@/lib/types/auth-user";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
@@ -83,7 +84,7 @@ const MENU_BY_ROLE: Record<UserRole, NavItem[]> = {
     { label: "Reports", href: dashboardPath("admin", "reports"), icon: Flag },
     { label: "Profile", href: dashboardPath("admin", "profile"), icon: UserRound },
   ],
-  volunteers: [
+  volunteer: [
     { label: "Dashboard", href: DASHBOARD_HOME_PATHS.volunteer, icon: LayoutDashboard },
     {
       label: "All Blood Requests",
@@ -104,7 +105,7 @@ const MENU_BY_ROLE: Record<UserRole, NavItem[]> = {
     { label: "Reports", href: dashboardPath("volunteer", "reports"), icon: Flag },
     { label: "Profile", href: dashboardPath("volunteer", "profile"), icon: UserRound },
   ],
-  donors: [
+  donor: [
     { label: "Dashboard", href: DASHBOARD_HOME_PATHS.donor, icon: LayoutDashboard },
     {
       label: "My Donation Requests",
@@ -258,6 +259,15 @@ export function DashboardSidebarContent({
       </div>
 
       <div className="flex flex-col gap-1.5 border-t border-outline-variant p-5">
+        {/* Appearance control lives in the sidebar so dashboard routes can switch themes too. */}
+        <div className="flex items-center justify-between gap-2 rounded-lg px-3 py-1.5">
+          <span className="flex items-center gap-2.5 text-sm text-on-surface-variant">
+            <SunMoon className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
+            Appearance
+          </span>
+          <ThemeToggle className="size-8 shrink-0 rounded-lg border-outline-variant bg-surface-lowest text-primary hover:bg-surface-low" />
+        </div>
+
         <Link
           href="/"
           onClick={onNavigate}
@@ -299,7 +309,7 @@ export function DashboardSidebar() {
 
   return (
     <>
-      <aside className="hidden w-[260px] shrink-0 border-r border-outline-variant bg-surface-lowest lg:block">
+      <aside className="hidden w-[260px] shrink-0 border-r border-outline-variant bg-surface-lowest lg:block dark:bg-linear-to-b dark:from-sidebar dark:to-surface-low">
         <div className="sticky top-0 h-svh">
           <DashboardSidebarContent
             role={role}
@@ -322,7 +332,7 @@ export function DashboardSidebar() {
         <SheetContent
           side="left"
           showCloseButton={false}
-          className="w-[280px] max-w-[85vw] gap-0 border-outline-variant bg-surface-lowest p-0"
+          className="w-[280px] max-w-[85vw] gap-0 border-outline-variant bg-surface-lowest p-0 dark:bg-linear-to-b dark:from-sidebar dark:to-surface-low"
         >
           <SheetTitle className="sr-only">Dashboard navigation</SheetTitle>
           <SheetDescription className="sr-only">

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { SignOutButton } from "@/components/Authentication/Sign-Out";
+import { dashboardPath } from "@/app/components/Dashboard-SideBar";
 import { ProfileMenu } from "@/components/shared/ProfileMenu";
 import { ThemeToggle } from "@/components/shared/Thime-Toggle";
 import {
@@ -62,37 +63,38 @@ export function PublicNavbar() {
       }
     | undefined;
   const role = normalizeRole(user?.role);
+  const dashboardRole = role ?? "donor";
   const isSignedIn = Boolean(user);
 
   return (
     <header className="sticky top-0 z-40 border-b border-outline-variant bg-surface-lowest/95 shadow-sm backdrop-blur-xl">
-      {/* 24/7 emergency strip */}
-      <div className="border-b border-outline-variant bg-foreground text-background">
+      {/* 24/7 emergency strip — inverse tokens keep it dark in both themes */}
+      <div className="border-b border-outline-variant bg-inverse-surface text-inverse-on-surface">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-1.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <span
               className="inline-block size-2 shrink-0 rounded-full bg-success"
               aria-hidden="true"
             />
-            <span className="truncate text-xs text-background/75">
+            <span className="truncate text-xs text-inverse-on-surface/75">
               24/7 Emergency Helpline:
             </span>
             <a
               href="tel:+8801711000911"
-              className="shrink-0 font-mono text-xs font-semibold text-background hover:underline"
+              className="shrink-0 font-mono text-xs font-semibold text-inverse-on-surface hover:underline"
             >
               +880 1711-000911
             </a>
           </div>
 
           <div className="hidden items-center gap-3 text-xs sm:flex">
-            <span className="text-background/75">64 Districts Covered</span>
-            <span className="text-background/40" aria-hidden="true">
+            <span className="text-inverse-on-surface/75">64 Districts Covered</span>
+            <span className="text-inverse-on-surface/40" aria-hidden="true">
               •
             </span>
             <Link
               href="/search-donors"
-              className="inline-flex items-center gap-1 font-semibold text-[#ffb4ab] hover:underline"
+              className="inline-flex items-center gap-1 font-semibold text-inverse-primary hover:underline"
             >
               Find Verified Donors
               <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -278,7 +280,7 @@ export function PublicNavbar() {
                   </div>
 
                   <Link
-                    href="/dashboard"
+                    href={dashboardPath(dashboardRole)}
                     onClick={() => setMobileOpen(false)}
                     className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-outline-variant bg-surface-lowest px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-container"
                   >
@@ -287,7 +289,7 @@ export function PublicNavbar() {
                   </Link>
 
                   <Link
-                    href="/dashboard/profile"
+                    href={dashboardPath(dashboardRole, "profile")}
                     onClick={() => setMobileOpen(false)}
                     className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-outline-variant bg-surface-lowest px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-container"
                   >
