@@ -19,8 +19,8 @@ const PLATFORM_LINKS = [
 const PORTAL_LINKS = [
   { label: "Join as a Donor", href: "/register" },
   { label: "Donor & Volunteer Login", href: "/login" },
-  { label: "Services & Safety Guide", href: "/services/safety-guide" },
-  { label: "Blood Compatibility Guide", href: "/services/blood-compatibility" },
+  { label: "Services & Safety Guide", href: "/safety-guide" },
+  { label: "Blood Compatibility Guide", href: "/blood-compatibility" },
 ];
 
 // What: shared public footer from the PulseAid Figma home page.
@@ -194,7 +194,7 @@ export function PublicFooter() {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-inverse-on-surface/65">
             <Link
-              href="/services/safety-guide"
+              href="/safety-guide"
               className="inline-flex items-center gap-1 transition-colors hover:text-inverse-on-surface"
             >
               Donor Safety Guidelines
@@ -202,7 +202,7 @@ export function PublicFooter() {
             </Link>
             <span aria-hidden="true">•</span>
             <Link
-              href="/services/privacy-verification"
+              href="/privacy-verification"
               className="transition-colors hover:text-inverse-on-surface"
             >
               Privacy &amp; Verification

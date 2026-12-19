@@ -267,7 +267,7 @@ export function CompatibilityChecker() {
 
               <div className="flex flex-wrap items-center gap-3">
                 <Link
-                  href="/services/blood-compatibility"
+                  href="/blood-compatibility"
                   className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                 >
                   Full Chart
