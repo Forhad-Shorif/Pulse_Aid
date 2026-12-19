@@ -1,20 +1,13 @@
 import { toast, type ToastOptions } from "react-hot-toast";
 
+import type { ShowToastOptions, ToastType } from "@/lib/types/toast";
+
 /**
  * Single toast API for the whole app.
  * Sob page/component e ei `showToast` use korbe — direct import na.
  * Dark + light theme duitai support kore, ar `id` dile same toast update hoy
  * (duplicate toast stack hobe na).
  */
-
-type ToastType = "success" | "error" | "info" | "warning";
-
-export type ShowToastOptions = {
-  /** Same id dile purono toast replace hoy, notun stack hoy na. */
-  id?: string;
-  /** Milliseconds; default success/info 1800, error 2600. */
-  autoClose?: number;
-};
 
 const ACCENT: Record<ToastType, string> = {
   success: "#15803d",
@@ -32,9 +25,9 @@ const buildStyle = (type: ToastType) => {
   const dark = isDarkMode();
 
   return {
-    background: dark ? "#2c1c1a" : "#ffffff",
-    color: dark ? "#f9dcd8" : "#271816",
-    border: dark ? "1px solid #5b403d" : "1px solid #e4beb9",
+    background: dark ? "#1b161c" : "#ffffff",
+    color: dark ? "#f3eceb" : "#271816",
+    border: dark ? "1px solid #42353f" : "1px solid #e4beb9",
     borderLeft: `4px solid ${ACCENT[type]}`,
     boxShadow: dark
       ? "0 20px 45px -20px rgba(0,0,0,0.75)"
