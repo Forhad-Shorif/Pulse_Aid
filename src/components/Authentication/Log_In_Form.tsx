@@ -1,42 +1,73 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
+
+import { dashboardPath } from "@/app/components/Dashboard-SideBar";
+import { authClient } from "@/lib/auth/client";
+import { normalizeRole } from "@/lib/constants/roles";
 
 const inputClass =
   "w-full rounded-lg border border-outline-variant bg-surface-lowest py-2.5 pr-3.5 pl-10 text-sm text-foreground outline-none transition placeholder:text-on-surface-variant/70 focus:border-primary focus:ring-2 focus:ring-primary/15";
 
-// Login form: client-side validation + password visibility toggle.
-// Auth API call is intentionally left as the integration point for Better Auth.
-export function LoginForm() {
-  const [showPassword, setShowPassword] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+type Message = { text: string; tone: "error" | "success" };
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+// Login form: validates input, then signs in through the Better Auth client.
+export function LoginForm() {
+  const router = useRouter();
+  const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [message, setMessage] = useState<Message | null>(null);
+
+  // Signs in with email/password and sends the user to their role dashboard.
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting) return;
 
     const formData = new FormData(event.currentTarget);
     const email = String(formData.get("email") ?? "").trim();
     const password = String(formData.get("password") ?? "");
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setMessage("Please enter a valid email address.");
+      setMessage({ text: "Please enter a valid email address.", tone: "error" });
       return;
     }
 
     if (password.length < 8) {
-      setMessage("Password must be at least 8 characters long.");
+      setMessage({
+        text: "Password must be at least 8 characters long.",
+        tone: "error",
+      });
       return;
     }
 
-    // Temporary console check — pretty JSON, no fetch/server call until wired.
-    console.log(
-      "[PulseAid login] form data\n" +
-        JSON.stringify({ email, passwordLength: password.length }, null, 2),
-    );
+    setIsSubmitting(true);
+    setMessage(null);
 
-    setMessage("Form data logged to console. No server call was made.");
+    const { error } = await authClient.signIn.email({ email, password });
+
+    if (error) {
+      setMessage({
+        text:
+          error.message ||
+          "Could not sign you in. Please check your details and try again.",
+        tone: "error",
+      });
+      setIsSubmitting(false);
+      return;
+    }
+
+    // Session user carries the profile role, so the redirect matches the portal.
+    const { data: session } = await authClient.getSession();
+    const role =
+      normalizeRole((session?.user as { role?: string } | undefined)?.role) ??
+      "donor";
+
+    router.replace(dashboardPath(role));
+    router.refresh();
+    setIsSubmitting(false);
   }
 
   return (
@@ -102,18 +133,23 @@ export function LoginForm() {
 
         {message ? (
           <p
-            role="status"
-            className="rounded-lg border border-outline-variant bg-surface-low px-3 py-2 text-xs text-on-surface-variant"
+            role={message.tone === "error" ? "alert" : "status"}
+            className={
+              message.tone === "error"
+                ? "rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-xs font-medium text-danger"
+                : "rounded-lg border border-success/30 bg-success-container px-3 py-2 text-xs font-medium text-on-success-container"
+            }
           >
-            {message}
+            {message.text}
           </p>
         ) : null}
 
         <button
           type="submit"
-          className="pulse-btn mt-2 inline-flex w-full items-center justify-center gap-2 px-5 py-3 text-sm font-semibold"
+          disabled={isSubmitting}
+          className="pulse-btn mt-2 inline-flex w-full items-center justify-center gap-2 px-5 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <span>Sign in to PulseAid</span>
+          <span>{isSubmitting ? "Signing in..." : "Sign in to PulseAid"}</span>
           <ArrowRight className="size-4" aria-hidden="true" />
         </button>
       </form>

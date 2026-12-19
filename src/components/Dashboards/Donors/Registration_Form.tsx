@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowRight, ChevronDown, ImagePlus, UserRound } from "lucide-react";
 
 import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
+import { authClient } from "@/lib/auth/client";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
 import { getDistrictById, getDistrictByName } from "@/lib/constants/districts";
 import {
@@ -20,14 +22,15 @@ const DEFAULT_DISTRICT_ID = getDistrictByName("Dhaka")?.id ?? "";
 // Registration form + live donor card preview.
 // All fields are controlled where the preview or dependent select needs them.
 export function RegisterForm() {
+  const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [bloodGroup, setBloodGroup] = useState<string>(BLOOD_GROUPS[0]);
   const [districtId, setDistrictId] = useState(DEFAULT_DISTRICT_ID);
   const [upazilaId, setUpazilaId] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState<{
     text: string;
     tone: "error" | "success";
@@ -73,7 +76,6 @@ export function RegisterForm() {
       return;
     }
 
-    setAvatarFile(file);
     setAvatarUrl(URL.createObjectURL(file));
     setMessage(null);
   }
@@ -85,10 +87,12 @@ export function RegisterForm() {
     setUpazilaId("");
   }
 
-  // Validate locally and log every field to the console for now.
-  // No fetch / server call here yet, and passwords are never printed.
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  // Validates locally, then creates the Better Auth account. The backend hook
+  // stores the donor profile with these exact fields, so the new session is
+  // ready for the donor dashboard right away.
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting) return;
 
     const formData = new FormData(event.currentTarget);
     const email = String(formData.get("email") ?? "").trim();
@@ -124,28 +128,38 @@ export function RegisterForm() {
       return;
     }
 
-    // Temporary console check — pretty JSON so every field is visible directly.
-    const payload = {
-      fullName: fullName.trim(),
+    const district = getDistrictById(districtId)?.name ?? "";
+    const upazila = getUpazilaById(upazilaId)?.name ?? "";
+
+    setIsSubmitting(true);
+    setMessage(null);
+
+    const { error } = await authClient.signUp.email({
+      name: fullName.trim(),
       email,
-      avatar: avatarFile ? { name: avatarFile.name, type: avatarFile.type, size: avatarFile.size } : null,
+      password,
       bloodGroup,
-      districtId,
-      upazilaId,
-      district: getDistrictById(districtId)?.name ?? "",
-      upazila: getUpazilaById(upazilaId)?.name ?? "",
-      passwordLength: password.length,
-      confirmPasswordLength: confirmPassword.length,
-      passwordsMatch: password === confirmPassword,
-    };
-    console.log(
-      "[PulseAid registration] form data\n" + JSON.stringify(payload, null, 2),
-    );
+      district,
+      upazila,
+    });
+
+    if (error) {
+      setMessage({
+        text:
+          error.message ||
+          "Could not create your account. Please check your details and try again.",
+        tone: "error",
+      });
+      setIsSubmitting(false);
+      return;
+    }
 
     setMessage({
-      text: "All form data logged to console. No server call was made.",
+      text: "Account created. Taking you to your donor dashboard...",
       tone: "success",
     });
+    router.replace("/dashboard/donors");
+    router.refresh();
   }
 
   return (
@@ -407,9 +421,10 @@ export function RegisterForm() {
 
           <button
             type="submit"
-            className="pulse-btn mt-2 inline-flex w-full items-center justify-center gap-2 px-5 py-3 text-sm font-semibold"
+            disabled={isSubmitting}
+            className="pulse-btn mt-2 inline-flex w-full items-center justify-center gap-2 px-5 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <span>Create Donor Account</span>
+            <span>{isSubmitting ? "Creating account..." : "Create Donor Account"}</span>
             <ArrowRight className="size-4" aria-hidden="true" />
           </button>
         </form>
