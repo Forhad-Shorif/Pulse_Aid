@@ -27,31 +27,27 @@ flowchart TD
 src/
 ├── app/
 │   ├── (auth)/
-│   │   ├── registration/page.tsx
 │   │   ├── log-in/page.tsx
+│   │   ├── registration/page.tsx
 │   │   └── layout.tsx
 │   ├── (home)/
-│   │   ├── search-donors/page.tsx
-│   │   ├── funding/page.tsx
-│   │   ├── contact/page.tsx
-│   │   ├── live-availability/
-│   │   │   ├── [id]/page.tsx
-│   │   │   └── page.tsx
 │   │   ├── donation-requests/
 │   │   │   ├── page.tsx
 │   │   │   └── [id]/page.tsx
-│   │   ├── layout.tsx
-│   │   └── page.tsx
-│   ├── (service)/
-│   │   ├── safety-guide/page.tsx
-│   │   ├── blood-compatibility/page.tsx
-│   │   ├── privacy-verification/page.tsx
-│   │   └── layout.tsx
-│   ├── (secret)/
-│   │   ├── profile/page.tsx
-│   │   ├── user-info/
+│   │   ├── search-donors/page.tsx
+│   │   ├── live-availability/
 │   │   │   ├── page.tsx
 │   │   │   └── [id]/page.tsx
+│   │   ├── funding/page.tsx
+│   │   ├── layout.tsx
+│   │   └── page.tsx
+│   ├── (secret)/
+│   │   └── layout.tsx
+│   ├── (service)/
+│   │   ├── services/
+│   │   │   ├── safety-guide/page.tsx
+│   │   │   ├── blood-compatibility/page.tsx
+│   │   │   └── privacy-verification/page.tsx
 │   │   └── layout.tsx
 │   ├── components/
 │   │   └── Dashboard-SideBar.tsx
@@ -84,7 +80,6 @@ src/
 │   │   │   ├── reports/page.tsx
 │   │   │   ├── profile/page.tsx
 │   │   │   └── layout.tsx
-│   │   ├── page.tsx
 │   │   └── layout.tsx
 │   └── layout.tsx
 ├── components/
@@ -92,53 +87,59 @@ src/
 │   ├── Authentication/
 │   │   ├── auth-shell.tsx
 │   │   ├── Log_In_Form.tsx
-│   │   ├── Registration_Form.tsx
 │   │   └── Sign-Out.tsx
+│   ├── Dashboards/
+│   │   ├── Admin/
+│   │   │   ├── Over-View.tsx
+│   │   │   ├── All-Users.tsx
+│   │   │   └── All-Blood-Requests.tsx
+│   │   ├── Donors/
+│   │   │   ├── Over-View.tsx
+│   │   │   ├── My-Donation-Requests.tsx
+│   │   │   ├── Create-Donation-Request.tsx
+│   │   │   ├── My-Donations.tsx
+│   │   │   ├── Blood-Camps.tsx
+│   │   │   ├── Blood-Availability.tsx
+│   │   │   ├── Important-Announcements.tsx
+│   │   │   └── Registration_Form.tsx
+│   │   └── Volunteers/
+│   │       ├── Over-View.tsx
+│   │       ├── All-Blood-Requests.tsx
+│   │       ├── Camp-Announcements.tsx
+│   │       └── Important-Announcements.tsx
 │   ├── shared/
 │   │   ├── Navbar.tsx
 │   │   ├── Footer.tsx
 │   │   ├── Thime-Toggle.tsx
-│   │   └── ProfileMenu.tsx
+│   │   ├── ProfileMenu.tsx
+│   │   ├── InitialsAvatar.tsx
+│   │   ├── DashboardShell.tsx
+│   │   ├── DashboardContent.tsx
+│   │   ├── DashboardUi.tsx
+│   │   ├── StaffOverview.tsx
+│   │   ├── AllBloodRequests.tsx
+│   │   ├── Messages.tsx
+│   │   ├── Reports.tsx
+│   │   ├── Profile.tsx
+│   │   └── PersonalDetailsCard.tsx
 │   ├── Home-Page/
 │   │   ├── Hero-Banner.tsx
 │   │   ├── QuickSearch.tsx
 │   │   ├── UrgentRequests.tsx
 │   │   ├── LiveAvailabilityCta.tsx
+│   │   ├── LiveAvailabilityView.tsx
+│   │   ├── LiveAvailabilityDetailView.tsx
+│   │   ├── DonationRequestsDirectory.tsx
+│   │   ├── RequestDetailView.tsx
+│   │   ├── SearchDonorsView.tsx
+│   │   ├── FundingView.tsx
 │   │   ├── CompatibilityChecker.tsx
 │   │   ├── CommunityReviews.tsx
 │   │   └── ContactForm.tsx
-│   ├── Dashboard/
-│   │   ├── Shared/
-│   │   │   ├── DashboardEntry.tsx
-│   │   │   ├── DashboardShell.tsx
-│   │   │   ├── DashboardContent.tsx
-│   │   │   ├── DashboardUi.tsx
-│   │   │   ├── StaffOverview.tsx
-│   │   │   ├── AllBloodRequests.tsx
-│   │   │   ├── Announcements.tsx
-│   │   │   ├── Messages.tsx
-│   │   │   ├── Reports.tsx
-│   │   │   ├── Profile.tsx
-│   │   │   └── PersonalDetailsCard.tsx
-│   │   ├── Admin/
-│   │   │   ├── Over-View.tsx
-│   │   │   ├── All-Users.tsx
-│   │   │   └── All-Blood-Requests.tsx
-│   │   ├── Volunteers/
-│   │   │   ├── Over-View.tsx
-│   │   │   ├── All-Blood-Requests.tsx
-│   │   │   ├── Camp-Announcements.tsx
-│   │   │   └── Important-Announcements.tsx
-│   │   └── Donors/
-│   │       ├── Over-View.tsx
-│   │       ├── My-Donation-Requests.tsx
-│   │       ├── Create-Donation-Request.tsx
-│   │       ├── My-Donations.tsx
-│   │       ├── Blood-Camps.tsx
-│   │       ├── Blood-Availability.tsx
-│   │       └── Important-Announcements.tsx
 │   ├── Sheare_Page/
 │   ├── Service/
+│   │   ├── CompatibilityCheckerPanel.tsx
+│   │   └── SafetyGuideCompatibility.tsx
 │   └── Secrete/
 │       └── Profile.tsx
 ├── features/
@@ -149,6 +150,8 @@ src/
 │   ├── analytics/
 │   ├── chatbot/
 │   └── locations/
+├── hooks/
+│   └── useApiQuery.ts
 ├── lib/
 │   ├── api/
 │   │   ├── config.ts
@@ -156,22 +159,38 @@ src/
 │   │   └── dashboard.ts
 │   ├── auth/
 │   │   └── client.ts
-│   ├── utils/
-│   │   ├── index.ts
-│   │   └── toast.ts
-│   └── constants/
-│       └── roles.ts
-├── hooks/
-│   └── useApiQuery.ts
-├── types/
+│   ├── constants/
+│   │   ├── announcements.ts
+│   │   ├── blood.ts
+│   │   ├── districts.ts
+│   │   ├── roles.ts
+│   │   └── upazilas.ts
+│   ├── data/
+│   │   └── public-demo.ts
+│   ├── types/
+│   │   ├── admin-analytics.ts
+│   │   ├── admin-user.ts
+│   │   ├── announcement.ts
+│   │   ├── api-response.ts
+│   │   ├── auth-user.ts
+│   │   ├── blood-camp.ts
+│   │   ├── blood-group.ts
+│   │   ├── blood-request.ts
+│   │   ├── donation.ts
+│   │   ├── funding.ts
+│   │   ├── message-thread.ts
+│   │   ├── public-directory.ts
+│   │   ├── report.ts
+│   │   ├── review.ts
+│   │   ├── toast.ts
+│   │   └── user-profile.ts
+│   └── utils/
+│       ├── clipboard.ts
+│       ├── date.ts
+│       ├── index.ts
+│       └── toast.ts
 └── styles/
     └── globals.css
- ```
-
-Feature folder-এ প্রয়োজন অনুযায়ী `api.ts`, `queries.ts`, `mutations.ts`, `schemas.ts`, `types.ts`, `components/` থাকবে। অকারণে প্রতিটি feature-এ সব file বানাবে না।
-
-## 3. Request flow
-
 ```mermaid
 sequenceDiagram
   participant UI as Page/Component

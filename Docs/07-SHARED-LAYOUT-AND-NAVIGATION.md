@@ -13,7 +13,7 @@ Navbar items: Home, Donation Requests, Search Donors, Funding, Contact। Right 
 
 ## 2. Dashboard shell
 
-`components/dashboard/`:
+`components/Dashboards/{Admin,Donors,Volunteers}/` (role pages/forms) + `components/shared/` (dashboard shell/UI):
 - `DashboardShell`
 - `DashboardSidebar`
 - `DashboardTopbar`
@@ -47,7 +47,7 @@ Sidebar role অনুযায়ী navigation map থেকে তৈরি হ�
 
 ## 5. Navigation state
 
-Active route exact/prefix matching carefully করবে; `/dashboard` যেন সব nested route-এ একই সঙ্গে active না হয়। Browser back/forward state preserve। Logout-এর পর private cache clear।
+Active route exact/prefix matching carefully করবে; `/dashboard/{role}` home link শুধু exact match-এ active হবে, nested sub-route respective menu link-এ active হবে। Browser back/forward state preserve। Logout-এর পর private cache clear।
 
 ## 6. Accessibility
 
