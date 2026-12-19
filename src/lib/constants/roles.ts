@@ -1,12 +1,6 @@
-export type UserRole = "donor" | "volunteer" | "admin";
+import type { UserRole } from "@/lib/types/auth-user";
 
-export type SessionUser = {
-  name?: string | null;
-  email?: string | null;
-  image?: string | null;
-  role?: string | null;
-};
-
+// Role constants shared across the public navbar and dashboard shell.
 export const ROLE_LABELS: Record<UserRole, string> = {
   donor: "Donor",
   volunteer: "Volunteer",
