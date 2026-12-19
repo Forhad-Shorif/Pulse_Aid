@@ -20,6 +20,7 @@ import {
   LoadingPanel,
   PageHeader,
 } from "@/components/Dashboards/DashboardUi";
+import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { ApiError } from "@/lib/api/client";
 import {
@@ -27,14 +28,21 @@ import {
   getProfile,
 } from "@/lib/api/dashboard";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
-import { BD_DISTRICTS } from "@/lib/constants/districts";
+import {
+  getDistrictById,
+  getDistrictByName,
+} from "@/lib/constants/districts";
+import {
+  getUpazilaById,
+  isValidUpazilaForDistrict,
+} from "@/lib/constants/upazilas";
 import type { UserProfile } from "@/lib/types/user-profile";
 
 type RequestFormState = {
   recipientName: string;
   bloodGroup: string;
-  district: string;
-  upazila: string;
+  districtId: string;
+  upazilaId: string;
   hospitalName: string;
   fullAddress: string;
   donationDate: string;
@@ -45,8 +53,8 @@ type RequestFormState = {
 const EMPTY_FORM: RequestFormState = {
   recipientName: "",
   bloodGroup: "A+",
-  district: "Dhaka",
-  upazila: "",
+  districtId: getDistrictByName("Dhaka")?.id ?? "",
+  upazilaId: "",
   hospitalName: "",
   fullAddress: "",
   donationDate: "",
@@ -102,9 +110,13 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
       errors.recipientName = "Enter the recipient's full name.";
     }
     if (!form.bloodGroup) errors.bloodGroup = "Select a blood group.";
-    if (!form.district) errors.district = "Select a district.";
-    if (form.upazila.trim().length < 2) {
-      errors.upazila = "Enter the upazila.";
+    if (!form.districtId) {
+      errors.districtId = "Select a district.";
+    }
+    if (!form.upazilaId) {
+      errors.upazilaId = "Select an upazila.";
+    } else if (!isValidUpazilaForDistrict(form.districtId, form.upazilaId)) {
+      errors.upazilaId = "Select an upazila from the chosen district.";
     }
     if (form.hospitalName.trim().length < 2) {
       errors.hospitalName = "Enter the hospital or clinic name.";
@@ -145,8 +157,8 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
       await createBloodRequest({
         recipientName: form.recipientName.trim(),
         bloodGroup: form.bloodGroup,
-        recipientDistrict: form.district,
-        recipientUpazila: form.upazila.trim(),
+        recipientDistrict: getDistrictById(form.districtId)?.name ?? "",
+        recipientUpazila: getUpazilaById(form.upazilaId)?.name ?? "",
         hospitalName: form.hospitalName.trim(),
         fullAddress: form.fullAddress.trim(),
         donationDate: form.donationDate,
@@ -286,34 +298,31 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
           </FormField>
 
           <FormField label="Recipient District">
-            <select
-              value={form.district}
-              onChange={(event) => setField("district", event.target.value)}
-              aria-invalid={Boolean(fieldErrors.district)}
+            <DistrictSelect
+              value={form.districtId}
+              onChange={(nextDistrictId) => {
+                setField("districtId", nextDistrictId);
+                setField("upazilaId", "");
+              }}
+              invalid={Boolean(fieldErrors.districtId)}
               className={dashboardSelectClass}
-            >
-              {BD_DISTRICTS.map((district) => (
-                <option key={district} value={district}>
-                  {district}
-                </option>
-              ))}
-            </select>
-            {fieldErrors.district && (
-              <span className="text-xs text-danger">{fieldErrors.district}</span>
+            />
+            {fieldErrors.districtId && (
+              <span className="text-xs text-danger">{fieldErrors.districtId}</span>
             )}
           </FormField>
 
           <FormField label="Recipient Upazila">
-            <input
-              type="text"
-              placeholder="e.g., Dhanmondi"
-              value={form.upazila}
-              onChange={(event) => setField("upazila", event.target.value)}
-              aria-invalid={Boolean(fieldErrors.upazila)}
-              className={dashboardInputClass}
+            <UpazilaSelect
+              districtId={form.districtId}
+              value={form.upazilaId}
+              onChange={(nextUpazilaId) => setField("upazilaId", nextUpazilaId)}
+              placeholder="Select upazila"
+              invalid={Boolean(fieldErrors.upazilaId)}
+              className={dashboardSelectClass}
             />
-            {fieldErrors.upazila && (
-              <span className="text-xs text-danger">{fieldErrors.upazila}</span>
+            {fieldErrors.upazilaId && (
+              <span className="text-xs text-danger">{fieldErrors.upazilaId}</span>
             )}
           </FormField>
 
