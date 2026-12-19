@@ -1,0 +1,460 @@
+"use client";
+
+import {
+  CalendarClock,
+  Droplet,
+  Loader2,
+  Lock,
+  MapPin,
+  Search,
+  Trash2,
+} from "lucide-react";
+import { useState } from "react";
+
+import {
+  ConfirmDialog,
+  dashboardCardClass,
+  dashboardInputClass,
+  dashboardSelectClass,
+  EmptyState,
+  ErrorState,
+  FilterTabs,
+  LoadingPanel,
+  PageHeader,
+  Pagination,
+  StatusBadge,
+} from "@/components/Dashboards/DashboardUi";
+import { useApiQuery } from "@/hooks/useApiQuery";
+import { ApiError } from "@/lib/api/client";
+import {
+  deleteBloodRequest,
+  getAllRequests,
+  updateRequestStatus,
+} from "@/lib/api/dashboard";
+import { BLOOD_GROUPS } from "@/lib/constants/blood";
+import type {
+  BloodRequest,
+  RequestStatus,
+} from "@/lib/types/blood-request";
+
+type StatusTab = "all" | RequestStatus;
+
+const TABS: { label: string; value: StatusTab }[] = [
+  { label: "All", value: "all" },
+  { label: "Pending", value: "pending" },
+  { label: "In Progress", value: "in_progress" },
+  { label: "Done", value: "done" },
+  { label: "Canceled", value: "canceled" },
+];
+
+const PAGE_LIMIT = 8;
+
+function locationsLabel(request: BloodRequest): string {
+  return [request.district, request.upazila].filter(Boolean).join(", ") || "—";
+}
+
+function dateTimeLabel(request: BloodRequest): string {
+  const date = request.donationDate ? request.donationDate.slice(0, 10) : "";
+  const time = request.donationTime ? request.donationTime.slice(0, 5) : "";
+  return [date, time].filter(Boolean).join(" · ") || "—";
+}
+
+function donorLabel(request: BloodRequest): string {
+  return (
+    [request.donorName, request.donorPhone || request.donorEmail]
+      .filter(Boolean)
+      .join(" · ") || "Not assigned"
+  );
+}
+
+function nextStatusActions(status: string): {
+  label: string;
+  target: RequestStatus;
+  tone: "default" | "danger";
+}[] {
+  if (status === "pending") {
+    return [
+      { label: "Start", target: "in_progress", tone: "default" },
+      { label: "Cancel", target: "canceled", tone: "danger" },
+    ];
+  }
+  if (status === "in_progress") {
+    return [
+      { label: "Mark Done", target: "done", tone: "default" },
+      { label: "Cancel", target: "canceled", tone: "danger" },
+    ];
+  }
+  return [];
+}
+
+// What: shared all-blood-requests view used by admin and volunteer portals.
+// Why: both roles share one request queue while admin receives extra user/delete controls.
+// How: takes the fixed portal role from its role wrapper; backend still authorizes mutations.
+export function AllBloodRequestsView({
+  role,
+}: {
+  role: "admin" | "volunteer";
+}) {
+  const [status, setStatus] = useState<StatusTab>("all");
+  const [bloodGroup, setBloodGroup] = useState("");
+  const [searchDraft, setSearchDraft] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<BloodRequest | null>(null);
+
+  const isAdmin = role === "admin";
+
+  const query = useApiQuery(
+    `all-requests:${status}:${bloodGroup}:${appliedSearch}:${page}`,
+    (signal) =>
+      getAllRequests(
+        {
+          status: status === "all" ? undefined : status,
+          bloodGroup: bloodGroup || undefined,
+          search: appliedSearch || undefined,
+          page,
+          limit: PAGE_LIMIT,
+        },
+        signal,
+      ),
+  );
+
+  const items = query.data?.items ?? [];
+  const meta = query.data?.meta;
+  const totalPages = meta ? Math.max(1, Math.ceil(meta.total / meta.limit)) : 1;
+
+  function changeTab(next: StatusTab) {
+    setStatus(next);
+    setPage(1);
+    setActionError(null);
+  }
+
+  function applyFilters(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAppliedSearch(searchDraft.trim());
+    setPage(1);
+    setActionError(null);
+  }
+
+  async function handleStatusChange(request: BloodRequest, target: RequestStatus) {
+    if (busyId) return;
+    setBusyId(request.id);
+    setActionError(null);
+    try {
+      await updateRequestStatus(request.id, target);
+      query.refetch();
+    } catch (caught) {
+      setActionError(
+        caught instanceof ApiError
+          ? caught.message
+          : "Could not update the request status. Please try again.",
+      );
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  return (
+    <>
+      <PageHeader
+        icon={Droplet}
+        title="All Blood Donation Requests"
+        description={
+          isAdmin
+            ? "Full administrative oversight of every blood donation request across the platform. Filter by status, update progress, edit, or delete requests."
+            : "Filter requests and update donation statuses as donors complete or cancel scheduled donations."
+        }
+        action={
+          !isAdmin ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3 py-1.5 text-xs font-semibold text-on-surface-variant">
+              <Lock className="size-3.5" aria-hidden="true" />
+              Status Update Only
+            </span>
+          ) : undefined
+        }
+      />
+
+      <FilterTabs
+        ariaLabel="Filter all requests by status"
+        options={TABS}
+        value={status}
+        onChange={changeTab}
+      />
+
+      <form
+        onSubmit={applyFilters}
+        className={`${dashboardCardClass} grid grid-cols-1 gap-2.5 p-3 sm:grid-cols-12`}
+      >
+        <label className="relative sm:col-span-7">
+          <span className="sr-only">Search all requests</span>
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-on-surface-variant"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={searchDraft}
+            onChange={(event) => setSearchDraft(event.target.value)}
+            placeholder="Search recipient, hospital, or district..."
+            className={`${dashboardInputClass} pl-9`}
+          />
+        </label>
+
+        <label className="sm:col-span-3">
+          <span className="sr-only">Filter by blood group</span>
+          <select
+            value={bloodGroup}
+            onChange={(event) => {
+              setBloodGroup(event.target.value);
+              setPage(1);
+            }}
+            className={dashboardSelectClass}
+          >
+            <option value="">All Blood Groups</option>
+            {BLOOD_GROUPS.map((group) => (
+              <option key={group} value={group}>
+                {group}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <button
+          type="submit"
+          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-low px-4 text-sm font-semibold text-foreground transition-colors hover:bg-surface-container sm:col-span-2"
+        >
+          Apply
+        </button>
+      </form>
+
+      {actionError && (
+        <p
+          role="alert"
+          className="rounded-lg border border-danger/25 bg-danger/10 px-4 py-3 text-sm font-medium text-danger"
+        >
+          {actionError}
+        </p>
+      )}
+
+      {query.isLoading && !query.data ? (
+        <LoadingPanel rows={5} />
+      ) : query.error ? (
+        <ErrorState message={query.error} onRetry={query.refetch} />
+      ) : items.length === 0 ? (
+        <EmptyState
+          title="No blood donation requests found"
+          description={
+            appliedSearch || bloodGroup || status !== "all"
+              ? "No blood donation requests match your filter."
+              : "Verified requests from the platform will appear here for coordination."
+          }
+        />
+      ) : (
+        <section className={`${dashboardCardClass} flex flex-col overflow-hidden`}>
+          {/* Desktop table */}
+          <div className="hidden overflow-x-auto lg:block">
+            <table className="w-full min-w-[980px] border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-outline-variant bg-surface-low text-[11px] uppercase tracking-wide text-on-surface-variant">
+                  <th className="px-4 py-3 font-semibold">Recipient</th>
+                  <th className="px-4 py-3 font-semibold">Location</th>
+                  <th className="px-4 py-3 font-semibold">Date &amp; Time</th>
+                  <th className="px-4 py-3 font-semibold">Group</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="px-4 py-3 font-semibold">Donor Info</th>
+                  <th className="px-4 py-3 text-right font-semibold">Status Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((request) => {
+                  const actions = nextStatusActions(request.status);
+                  const busy = busyId === request.id;
+                  return (
+                    <tr
+                      key={request.id}
+                      className="border-b border-outline-variant/70 last:border-b-0"
+                    >
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-foreground">
+                          {request.recipientName || "Unnamed recipient"}
+                        </p>
+                        <p className="text-xs text-on-surface-variant">
+                          {request.hospitalName || "Hospital not specified"}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3 text-on-surface-variant">
+                        {locationsLabel(request)}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs text-on-surface-variant">
+                        {dateTimeLabel(request)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="rounded-full bg-surface-container px-2.5 py-1 font-mono text-xs font-semibold text-primary">
+                          {request.bloodGroup || "—"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <StatusBadge status={request.status} />
+                      </td>
+                      <td className="max-w-44 truncate px-4 py-3 text-xs text-on-surface-variant">
+                        {donorLabel(request)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {busy && (
+                            <Loader2
+                              className="size-4 animate-spin text-primary"
+                              aria-hidden="true"
+                            />
+                          )}
+                          {!busy &&
+                            actions.map((action) => (
+                              <button
+                                key={action.target}
+                                type="button"
+                                onClick={() => handleStatusChange(request, action.target)}
+                                className={
+                                  action.tone === "danger"
+                                    ? "inline-flex h-8 items-center rounded-lg border border-danger/25 bg-danger/5 px-2.5 text-xs font-semibold text-danger hover:bg-danger/10"
+                                    : "inline-flex h-8 items-center rounded-lg border border-outline-variant bg-surface-lowest px-2.5 text-xs font-semibold text-foreground hover:bg-surface-low"
+                                }
+                              >
+                                {action.label}
+                              </button>
+                            ))}
+                          {!busy && actions.length === 0 && (
+                            <span className="text-xs text-on-surface-variant">Final</span>
+                          )}
+                          {isAdmin && (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => setDeleting(request)}
+                              aria-label={`Delete request for ${request.recipientName}`}
+                              className="grid size-8 place-items-center rounded-lg border border-danger/25 bg-danger/5 text-danger hover:bg-danger/10 disabled:opacity-50"
+                            >
+                              <Trash2 className="size-3.5" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile/tablet cards */}
+          <ul className="flex flex-col divide-y divide-outline-variant lg:hidden">
+            {items.map((request) => {
+              const actions = nextStatusActions(request.status);
+              const busy = busyId === request.id;
+              return (
+                <li key={request.id} className="flex flex-col gap-3 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-heading text-sm font-bold text-foreground">
+                        {request.recipientName || "Unnamed recipient"}
+                      </p>
+                      <p className="text-xs text-on-surface-variant">
+                        {request.hospitalName || "Hospital not specified"}
+                      </p>
+                    </div>
+                    <StatusBadge status={request.status} />
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-on-surface-variant">
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="size-3.5" aria-hidden="true" />
+                      {locationsLabel(request)}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-mono">
+                      <CalendarClock className="size-3.5" aria-hidden="true" />
+                      {dateTimeLabel(request)}
+                    </span>
+                    <span className="rounded-full bg-surface-container px-2 py-0.5 font-mono font-semibold text-primary">
+                      {request.bloodGroup || "—"}
+                    </span>
+                  </div>
+                  <p className="text-xs text-on-surface-variant">
+                    Donor: {donorLabel(request)}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {busy && (
+                      <Loader2
+                        className="size-4 animate-spin text-primary"
+                        aria-hidden="true"
+                      />
+                    )}
+                    {!busy &&
+                      actions.map((action) => (
+                        <button
+                          key={action.target}
+                          type="button"
+                          onClick={() => handleStatusChange(request, action.target)}
+                          className={
+                            action.tone === "danger"
+                              ? "inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-danger/25 bg-danger/5 px-3 text-xs font-semibold text-danger"
+                              : "inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-outline-variant bg-surface-lowest px-3 text-xs font-semibold text-foreground"
+                          }
+                        >
+                          {action.label}
+                        </button>
+                      ))}
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => setDeleting(request)}
+                        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-danger/25 bg-danger/5 px-3 text-xs font-semibold text-danger disabled:opacity-50"
+                      >
+                        <Trash2 className="size-3.5" aria-hidden="true" />
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          {meta && (
+            <div className="border-t border-outline-variant px-4 py-3">
+              <Pagination
+                page={meta.page}
+                totalPages={totalPages}
+                totalItems={meta.total}
+                onPageChange={setPage}
+              />
+            </div>
+          )}
+        </section>
+      )}
+
+      {isAdmin && (
+        <ConfirmDialog
+          open={Boolean(deleting)}
+          onOpenChange={(open) => {
+            if (!open) setDeleting(null);
+          }}
+          title="Delete donation request?"
+          description={
+            deleting
+              ? `Are you sure you want to delete the blood donation request for ${deleting.recipientName || "this recipient"}? This action cannot be undone.`
+              : ""
+          }
+          confirmLabel="Confirm Delete"
+          onConfirm={async () => {
+            if (!deleting) return;
+            await deleteBloodRequest(deleting.id);
+            query.refetch();
+          }}
+        />
+      )}
+    </>
+  );
+}
