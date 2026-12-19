@@ -19,6 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { clearApiQueryCache } from "@/hooks/useApiQuery";
 import { authClient } from "@/lib/auth/client";
 
 type SignOutContextValue = {
@@ -52,6 +53,7 @@ export function SignOutProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Backend down or session already expired: still leave protected UI and go to login.
     } finally {
+      clearApiQueryCache();
       setOpen(false);
       setIsSigningOut(false);
       router.replace("/login");

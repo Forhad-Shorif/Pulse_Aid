@@ -11,6 +11,33 @@ type QuerySnapshot<T> = {
   error: string | null;
 };
 
+type QueryCacheEntry = {
+  data: unknown;
+  savedAt: number;
+};
+
+// Short-lived in-memory cache so revisiting a dashboard page renders its last
+// response instantly while a fresh request revalidates in the background.
+const QUERY_CACHE_TTL_MS = 30_000;
+const queryCache = new Map<string, QueryCacheEntry>();
+
+// Clears cached responses on sign-out so the next account in this tab never
+// sees the previous user's dashboard data.
+export function clearApiQueryCache() {
+  queryCache.clear();
+}
+
+// Returns a fresh cached value for a query key, dropping expired entries.
+function readCachedQuery<T>(key: string): T | null {
+  const entry = queryCache.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.savedAt > QUERY_CACHE_TTL_MS) {
+    queryCache.delete(key);
+    return null;
+  }
+  return entry.data as T;
+}
+
 // What: minimal abortable GET/query hook used by dashboard feature widgets.
 // Why: TanStack Query is not part of the current dependency set yet, so each
 // dashboard page needs one consistent loading/error/retry state without
@@ -24,10 +51,16 @@ export function useApiQuery<T>(
   fetcher: (signal: AbortSignal) => Promise<T>,
 ): ApiQueryState<T> {
   const [reloadToken, setReloadToken] = useState(0);
-  const [snapshot, setSnapshot] = useState<QuerySnapshot<T>>({
-    requestKey: "",
-    data: null,
-    error: null,
+  const requestKey = key ? `${key}::${reloadToken}` : null;
+  const [snapshot, setSnapshot] = useState<QuerySnapshot<T>>(() => {
+    const cached = key ? readCachedQuery<T>(key) : null;
+    return {
+      // Seeding the settled key makes cached data render immediately while
+      // the effect below still revalidates it with the server.
+      requestKey: cached !== null && requestKey ? requestKey : "",
+      data: cached,
+      error: null,
+    };
   });
 
   const fetcherRef = useRef(fetcher);
@@ -35,10 +68,8 @@ export function useApiQuery<T>(
     fetcherRef.current = fetcher;
   });
 
-  const requestKey = key ? `${key}::${reloadToken}` : null;
-
   useEffect(() => {
-    if (!requestKey) return;
+    if (!requestKey || !key) return;
 
     const controller = new AbortController();
     let active = true;
@@ -47,11 +78,15 @@ export function useApiQuery<T>(
       .current(controller.signal)
       .then((result) => {
         if (!active || controller.signal.aborted) return;
+        queryCache.set(key, { data: result, savedAt: Date.now() });
         setSnapshot({ requestKey, data: result, error: null });
       })
       .catch((caught: unknown) => {
         if (!active || controller.signal.aborted) return;
         if (caught instanceof DOMException && caught.name === "AbortError") return;
+        if (caught instanceof ApiError && caught.status === 401) {
+          queryCache.clear();
+        }
 
         const message =
           caught instanceof ApiError
@@ -68,7 +103,7 @@ export function useApiQuery<T>(
       active = false;
       controller.abort();
     };
-  }, [requestKey]);
+  }, [requestKey, key]);
 
   const refetch = useCallback(() => {
     setReloadToken((token) => token + 1);
