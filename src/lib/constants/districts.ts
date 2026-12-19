@@ -79,7 +79,25 @@ export const DISTRICTS: readonly District[] = [
 // Label-only list kept for existing selects that only need district names.
 export const BD_DISTRICTS = DISTRICTS.map((district) => district.name);
 
+// Indexed once so repeated lookups in filters and edit forms stay O(1).
+const DISTRICT_BY_ID = new Map(
+  DISTRICTS.map((district) => [district.id, district] as const),
+);
+
 // Looks up a district record by its stable source id.
 export function getDistrictById(id: string): District | undefined {
-  return DISTRICTS.find((district) => district.id === id);
+  return DISTRICT_BY_ID.get(id);
+}
+
+// Resolves legacy display names or URL params back to their stable id.
+export function getDistrictByName(name: string): District | undefined {
+  const normalized = name.trim().toLowerCase();
+  return DISTRICTS.find(
+    (district) => district.name.toLowerCase() === normalized,
+  );
+}
+
+// Returns only the display name for API payloads and result summaries.
+export function getDistrictName(id: string): string {
+  return getDistrictById(id)?.name ?? "";
 }

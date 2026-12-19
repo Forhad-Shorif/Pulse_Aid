@@ -509,9 +509,52 @@ export const UPAZILAS: readonly Upazila[] = [
   { id: "495", district_id: "38", name: "Shayestaganj", bn_name: "শায়েস্তাগঞ্জ" },
 ];
 
+// Built once so each district change reads a pre-grouped list instead of
+// scanning all upazilas on every render.
+const UPAZILAS_BY_ID = new Map(
+  UPAZILAS.map((upazila) => [upazila.id, upazila] as const),
+);
+
+const UPAZILAS_BY_DISTRICT_ID = new Map<string, Upazila[]>();
+for (const upazila of UPAZILAS) {
+  const group = UPAZILAS_BY_DISTRICT_ID.get(upazila.district_id);
+  if (group) group.push(upazila);
+  else UPAZILAS_BY_DISTRICT_ID.set(upazila.district_id, [upazila]);
+}
+
 // Returns only the upazilas that belong to the selected district id.
 export function getUpazilasByDistrictId(districtId: string): readonly Upazila[] {
-  return UPAZILAS.filter((upazila) => upazila.district_id === districtId);
+  return UPAZILAS_BY_DISTRICT_ID.get(districtId) ?? [];
+}
+
+// Looks up an upazila by its stable source id.
+export function getUpazilaById(id: string): Upazila | undefined {
+  return UPAZILAS_BY_ID.get(id);
+}
+
+// Returns the display name for API payloads and result summaries.
+export function getUpazilaName(id: string): string {
+  return getUpazilaById(id)?.name ?? "";
+}
+
+// Resolves legacy names from saved records; pass districtId when the same
+// upazila name may exist in more than one district.
+export function getUpazilaByName(
+  name: string,
+  districtId?: string,
+): Upazila | undefined {
+  const normalized = name.trim().toLowerCase();
+  const pool = districtId ? getUpazilasByDistrictId(districtId) : UPAZILAS;
+  return pool.find((upazila) => upazila.name.toLowerCase() === normalized);
+}
+
+// Mirrors backend validation so a tampered pair never reaches the API.
+export function isValidUpazilaForDistrict(
+  districtId: string,
+  upazilaId: string,
+): boolean {
+  const upazila = getUpazilaById(upazilaId);
+  return Boolean(upazila && upazila.district_id === districtId);
 }
 
 // Backward-compatible name map for existing forms that select by district name.
