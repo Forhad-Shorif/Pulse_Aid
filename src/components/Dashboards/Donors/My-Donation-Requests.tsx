@@ -28,6 +28,7 @@ import {
   Pagination,
   StatusBadge,
 } from "@/components/Dashboards/DashboardUi";
+import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
 import {
   Dialog,
   DialogContent,
@@ -44,7 +45,15 @@ import {
   updateBloodRequest,
 } from "@/lib/api/dashboard";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
-import { BD_DISTRICTS } from "@/lib/constants/districts";
+import {
+  getDistrictByName,
+  getDistrictById,
+} from "@/lib/constants/districts";
+import {
+  getUpazilaById,
+  getUpazilaByName,
+  isValidUpazilaForDistrict,
+} from "@/lib/constants/upazilas";
 import type { BloodRequest } from "@/lib/types/blood-request";
 
 type StatusTab = "all" | "pending" | "in_progress" | "done" | "canceled";
@@ -61,6 +70,21 @@ const PAGE_LIMIT = 8;
 
 function locationsLabel(request: BloodRequest): string {
   return [request.district, request.upazila].filter(Boolean).join(", ") || "—";
+}
+
+// Backend records store district/upazila names; editing needs the matching
+// stable ids so the dependent selects open on the saved location.
+function locationIdsForRequest(request: BloodRequest | null) {
+  const district = request?.district
+    ? getDistrictByName(request.district)
+    : undefined;
+  const upazila = request?.upazila
+    ? getUpazilaByName(request.upazila, district?.id)
+    : undefined;
+  return {
+    districtId: district?.id ?? "",
+    upazilaId: upazila?.id ?? "",
+  };
 }
 
 function dateTimeLabel(request: BloodRequest): string {
@@ -82,13 +106,16 @@ function EditRequestDialog({
   onOpenChange: (open: boolean) => void;
   onUpdated: () => void;
 }) {
-  const [form, setForm] = useState(() => ({
-    recipientName: request?.recipientName ?? "",
-    district: request?.district ?? "Dhaka",
-    upazila: request?.upazila ?? "",
-    donationDate: request?.donationDate?.slice(0, 10) ?? "",
-    donationTime: request?.donationTime?.slice(0, 5) ?? "",
-  }));
+  const [form, setForm] = useState(() => {
+    const location = locationIdsForRequest(request);
+    return {
+      recipientName: request?.recipientName ?? "",
+      districtId: location.districtId,
+      upazilaId: location.upazilaId,
+      donationDate: request?.donationDate?.slice(0, 10) ?? "",
+      donationTime: request?.donationTime?.slice(0, 5) ?? "",
+    };
+  });
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -106,6 +133,10 @@ function EditRequestDialog({
       setError("Please enter the recipient name.");
       return;
     }
+    if (!isValidUpazilaForDistrict(form.districtId, form.upazilaId)) {
+      setError("Please select a valid district and upazila.");
+      return;
+    }
     if (
       form.donationDate &&
       new Date(`${form.donationDate}T00:00:00+06:00`).getTime() <
@@ -120,8 +151,8 @@ function EditRequestDialog({
     try {
       await updateBloodRequest(request.id, {
         recipientName: form.recipientName.trim(),
-        recipientDistrict: form.district,
-        recipientUpazila: form.upazila.trim(),
+        recipientDistrict: getDistrictById(form.districtId)?.name ?? "",
+        recipientUpazila: getUpazilaById(form.upazilaId)?.name ?? "",
         donationDate: form.donationDate,
         donationTime: form.donationTime,
       });
@@ -172,26 +203,30 @@ function EditRequestDialog({
 
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-foreground">District</span>
-              <select
-                value={form.district}
-                onChange={(event) => setField("district", event.target.value)}
+              <DistrictSelect
+                value={form.districtId}
+                onChange={(nextDistrictId) =>
+                  setForm((previous) => ({
+                    ...previous,
+                    districtId: nextDistrictId,
+                    upazilaId: "",
+                  }))
+                }
+                placeholder="Select district"
                 className={dashboardSelectClass}
-              >
-                {BD_DISTRICTS.map((district) => (
-                  <option key={district} value={district}>
-                    {district}
-                  </option>
-                ))}
-              </select>
+              />
             </label>
 
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-foreground">Upazila</span>
-              <input
-                type="text"
-                value={form.upazila}
-                onChange={(event) => setField("upazila", event.target.value)}
-                className={dashboardInputClass}
+              <UpazilaSelect
+                districtId={form.districtId}
+                value={form.upazilaId}
+                onChange={(nextUpazilaId) =>
+                  setField("upazilaId", nextUpazilaId)
+                }
+                placeholder="Select upazila"
+                className={dashboardSelectClass}
               />
             </label>
 
