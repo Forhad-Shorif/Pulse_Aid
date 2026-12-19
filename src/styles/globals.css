@@ -228,9 +228,15 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Prevent sideways page over-scroll/swipe and stray horizontal overflow. */
+    overflow-x: clip;
+    overscroll-behavior-x: none;
   }
   html {
     @apply font-sans;
+    /* Reserve the scrollbar gutter so route changes never shift content sideways. */
+    scrollbar-gutter: stable;
+    overscroll-behavior-x: none;
   }
 }
 
