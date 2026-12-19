@@ -12,8 +12,10 @@ import {
 import { useMemo, useState } from "react";
 
 import { InitialsAvatar } from "@/components/shared/InitialsAvatar";
+import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
-import { BD_DISTRICTS } from "@/lib/constants/districts";
+import { getDistrictName } from "@/lib/constants/districts";
+import { getUpazilaName } from "@/lib/constants/upazilas";
 import { AVAILABILITY_POSTS } from "@/lib/data/public-demo";
 import type { BloodGroup } from "@/lib/types/blood-group";
 
@@ -28,22 +30,32 @@ const selectClass =
 export function LiveAvailabilityView() {
   const [bloodGroup, setBloodGroup] = useState<"all" | BloodGroup>("all");
   const [district, setDistrict] = useState("all");
+  const [upazila, setUpazila] = useState("all");
 
-  const posts = useMemo(
-    () =>
-      AVAILABILITY_POSTS.filter(
-        (post) =>
-          (bloodGroup === "all" || post.bloodGroup === bloodGroup) &&
-          (district === "all" || post.district === district),
-      ),
-    [bloodGroup, district],
-  );
+  const posts = useMemo(() => {
+    const targetDistrict = district === "all" ? "" : getDistrictName(district);
+    const targetUpazila = upazila === "all" ? "" : getUpazilaName(upazila);
+    return AVAILABILITY_POSTS.filter(
+      (post) =>
+        (bloodGroup === "all" || post.bloodGroup === bloodGroup) &&
+        (!targetDistrict || post.district === targetDistrict) &&
+        (!targetUpazila || post.upazila === targetUpazila),
+    );
+  }, [bloodGroup, district, upazila]);
 
-  const hasFilters = bloodGroup !== "all" || district !== "all";
+  const hasFilters =
+    bloodGroup !== "all" || district !== "all" || upazila !== "all";
+
+  // A new district invalidates the previous upazila, so reset it to all.
+  function changeDistrict(nextDistrict: string) {
+    setDistrict(nextDistrict);
+    setUpazila("all");
+  }
 
   function resetFilters() {
     setBloodGroup("all");
     setDistrict("all");
+    setUpazila("all");
   }
 
   return (
@@ -82,19 +94,24 @@ export function LiveAvailabilityView() {
               ))}
             </select>
 
-            <select
-              aria-label="Filter by district"
+            <DistrictSelect
               value={district}
-              onChange={(event) => setDistrict(event.target.value)}
+              onChange={changeDistrict}
+              includeAll
+              allLabel="All Districts"
+              ariaLabel="Filter by district"
               className={selectClass}
-            >
-              <option value="all">All Districts</option>
-              {BD_DISTRICTS.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
+            />
+
+            <UpazilaSelect
+              districtId={district === "all" ? "" : district}
+              value={upazila}
+              onChange={setUpazila}
+              includeAll
+              allLabel="All Upazilas"
+              ariaLabel="Filter by upazila"
+              className={selectClass}
+            />
           </div>
 
           <Link
@@ -135,7 +152,7 @@ export function LiveAvailabilityView() {
                 No availability posts match your filter
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-on-surface-variant">
-                Try clearing the district or blood group filter to view all live
+                Try clearing the district, upazila, or blood group filter to view all live
                 donor posts.
               </p>
             </div>

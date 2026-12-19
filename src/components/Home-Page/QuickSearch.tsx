@@ -5,10 +5,12 @@ import { useState } from "react";
 import { MapPin, Search, Siren } from "lucide-react";
 
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
-import { BD_DISTRICTS } from "@/lib/constants/districts";
+import { DISTRICTS, getDistrictByName } from "@/lib/constants/districts";
 
 const selectClass =
   "h-11 w-full rounded-lg border border-outline-variant bg-surface-lowest px-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15";
+
+const DEFAULT_DISTRICT_ID = getDistrictByName("Dhaka")?.id ?? "";
 
 // What: quick emergency donor search shown under the home hero.
 // Why: lets visitors jump directly into donor search with blood group + district.
@@ -17,7 +19,7 @@ const selectClass =
 export function QuickSearch() {
   const router = useRouter();
   const [bloodGroup, setBloodGroup] = useState("O+");
-  const [district, setDistrict] = useState("Dhaka");
+  const [district, setDistrict] = useState(DEFAULT_DISTRICT_ID);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -79,9 +81,9 @@ export function QuickSearch() {
                 onChange={(event) => setDistrict(event.target.value)}
                 className={`${selectClass} pl-9`}
               >
-                {BD_DISTRICTS.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
+                {DISTRICTS.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
                   </option>
                 ))}
               </select>

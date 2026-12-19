@@ -25,16 +25,21 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { InitialsAvatar } from "@/components/shared/InitialsAvatar";
+import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
 import {
   BLOOD_GROUPS,
   CAN_RECEIVE_FROM,
   formatCompatibilityGroups,
   isBloodGroup,
 } from "@/lib/constants/blood";
-import { BD_DISTRICTS } from "@/lib/constants/districts";
+import {
+  getDistrictById,
+  getDistrictByName,
+  getDistrictName,
+} from "@/lib/constants/districts";
+import { getUpazilaName } from "@/lib/constants/upazilas";
 import {
   AVAILABILITY_POSTS,
-  getUpazilaOptions,
   REGISTERED_DONORS,
 } from "@/lib/data/public-demo";
 import type { BloodGroup } from "@/lib/types/blood-group";
@@ -59,6 +64,8 @@ const inputClass =
   "h-11 w-full rounded-xl border border-outline-variant bg-surface-lowest px-3.5 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15";
 
 const labelClass = "flex flex-col gap-1.5 text-xs font-semibold text-foreground";
+
+const DEFAULT_DISTRICT_ID = getDistrictByName("Dhaka")?.id ?? "";
 
 const secondaryBtn =
   "inline-flex items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface-lowest px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-surface-low";
@@ -134,11 +141,12 @@ function readInitialFilters(searchParams: URLSearchParams) {
   const hasSearch = Boolean(bg || dist);
 
   const bloodGroup: BloodGroup = bg && isBloodGroup(bg) ? bg : "O+";
+  // Accepts both stable district ids from QuickSearch and legacy name links.
   const district = hasSearch
-    ? dist && (BD_DISTRICTS as readonly string[]).includes(dist)
-      ? dist
+    ? dist && (getDistrictById(dist) ?? getDistrictByName(dist))
+      ? ((getDistrictById(dist) ?? getDistrictByName(dist))?.id ?? "all")
       : "all"
-    : "Dhaka";
+    : DEFAULT_DISTRICT_ID;
 
   const applied: AppliedSearch | null = hasSearch
     ? { bloodGroup, district, upazila: "all", includeCompatible: false }
@@ -181,11 +189,6 @@ function SearchDonorsContent({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [contactPost, setContactPost] = useState<PublicAvailabilityPost | null>(null);
 
-  const upazilaOptions = useMemo(
-    () => (district === "all" ? [] : getUpazilaOptions(district)),
-    [district],
-  );
-
   const compatibilityHint = useMemo(
     () =>
       `Compatible donors for ${bloodGroup}: ${formatCompatibilityGroups(
@@ -195,18 +198,23 @@ function SearchDonorsContent({
   );
 
   // Registered directory results stay hidden until an explicit search runs.
+  // Preview rows store display names, so selected ids resolve to names only
+  // for this local comparison; the UI state itself stays id-based.
   const registeredResults = useMemo(() => {
     if (!applied) return [];
     const compatibleGroups = CAN_RECEIVE_FROM[applied.bloodGroup];
+    const targetDistrict =
+      applied.district === "all" ? "" : getDistrictName(applied.district);
+    const targetUpazila =
+      applied.upazila === "all" ? "" : getUpazilaName(applied.upazila);
     return REGISTERED_DONORS.filter((donor) => {
       const groupMatch =
         donor.bloodGroup === applied.bloodGroup ||
         (applied.includeCompatible &&
           compatibleGroups.includes(donor.bloodGroup));
       const districtMatch =
-        applied.district === "all" || donor.district === applied.district;
-      const upazilaMatch =
-        applied.upazila === "all" || donor.upazila === applied.upazila;
+        !targetDistrict || donor.district === targetDistrict;
+      const upazilaMatch = !targetUpazila || donor.upazila === targetUpazila;
       return groupMatch && districtMatch && upazilaMatch;
     });
   }, [applied]);
@@ -214,12 +222,14 @@ function SearchDonorsContent({
   // Live availability posts filter against the current form values.
   const availabilityResults = useMemo(() => {
     const compatibleGroups = CAN_RECEIVE_FROM[bloodGroup];
+    const targetDistrict = district === "all" ? "" : getDistrictName(district);
+    const targetUpazila = upazila === "all" ? "" : getUpazilaName(upazila);
     return AVAILABILITY_POSTS.filter((post) => {
       const groupMatch =
         post.bloodGroup === bloodGroup ||
         (includeCompatible && compatibleGroups.includes(post.bloodGroup));
-      const districtMatch = district === "all" || post.district === district;
-      const upazilaMatch = upazila === "all" || post.upazila === upazila;
+      const districtMatch = !targetDistrict || post.district === targetDistrict;
+      const upazilaMatch = !targetUpazila || post.upazila === targetUpazila;
       return groupMatch && districtMatch && upazilaMatch;
     });
   }, [bloodGroup, district, upazila, includeCompatible]);
@@ -378,35 +388,25 @@ function SearchDonorsContent({
 
               <label className={labelClass}>
                 District
-                <select
+                <DistrictSelect
                   value={district}
-                  onChange={(event) => selectDistrict(event.target.value)}
+                  onChange={selectDistrict}
+                  includeAll
+                  allLabel="All Districts"
                   className={inputClass}
-                >
-                  <option value="all">All Districts</option>
-                  {BD_DISTRICTS.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
+                />
               </label>
 
               <label className={labelClass}>
                 Upazila
-                <select
+                <UpazilaSelect
+                  districtId={district === "all" ? "" : district}
                   value={upazila}
-                  onChange={(event) => setUpazila(event.target.value)}
-                  disabled={upazilaOptions.length === 0}
-                  className={`${inputClass} disabled:cursor-not-allowed disabled:opacity-60`}
-                >
-                  <option value="all">All Upazilas</option>
-                  {upazilaOptions.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setUpazila}
+                  includeAll
+                  allLabel="All Upazilas"
+                  className={inputClass}
+                />
               </label>
 
               <div className="flex items-end">
@@ -458,14 +458,14 @@ function SearchDonorsContent({
                 <div className="flex flex-wrap justify-center gap-2.5 pt-1">
                   <button
                     type="button"
-                    onClick={() => applyPreset("O+", "Dhaka")}
+                    onClick={() => applyPreset("O+", DEFAULT_DISTRICT_ID)}
                     className={secondaryBtn}
                   >
                     O+ Donors in Dhaka
                   </button>
                   <button
                     type="button"
-                    onClick={() => applyPreset("O-", "Dhaka")}
+                    onClick={() => applyPreset("O-", DEFAULT_DISTRICT_ID)}
                     className={secondaryBtn}
                   >
                     O- Universal Donors
@@ -485,8 +485,13 @@ function SearchDonorsContent({
                   <p className="mt-1.5 text-sm leading-relaxed text-on-surface-variant">
                     No registered donors in the preview directory match{" "}
                     {applied.bloodGroup} in{" "}
-                    {applied.district === "all" ? "any district" : applied.district}
-                    {applied.upazila !== "all" ? `, ${applied.upazila}` : ""}. Try
+                    {applied.district === "all"
+                      ? "any district"
+                      : getDistrictName(applied.district) ||
+                        "the selected district"}
+                    {applied.upazila !== "all"
+                      ? `, ${getUpazilaName(applied.upazila)}`
+                      : ""}. Try
                     a wider district or include compatible donors.
                   </p>
                 </div>
