@@ -231,15 +231,3 @@ export const INITIAL_CONTRIBUTIONS: ContributionRecord[] = [
     date: "2026-12-11",
   },
 ];
-
-// Districts that currently have demo donors/posts, used to keep upazila
-// dropdowns in sync with available records.
-export function getUpazilaOptions(district: string): string[] {
-  const fromDonors = REGISTERED_DONORS.filter((d) => d.district === district).map(
-    (d) => d.upazila,
-  );
-  const fromPosts = AVAILABILITY_POSTS.filter((p) => p.district === district).map(
-    (p) => p.upazila,
-  );
-  return Array.from(new Set([...fromDonors, ...fromPosts])).sort();
-}

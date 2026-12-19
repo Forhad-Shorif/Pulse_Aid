@@ -2,24 +2,22 @@
 
 ## 1. Public layout
 
-`components/public/`:
-- `PublicNavbar`
-- `MobileNavigation`
-- `PublicFooter`
-- `EmergencyHelpline`
-- `SectionHeading`
+Public navbar/footer components currently live in `components/shared/`:
+- `Navbar.tsx`
+- `Footer.tsx`
+- `ProfileMenu.tsx`
+- `Thime-Toggle.tsx`
+- `InitialsAvatar.tsx`
 
 Navbar items: Home, Donation Requests, Search Donors, Funding, Contact। Right side login/Join as Donor; authenticated হলে avatar dropdown। Mobile menu keyboard accessible হবে।
 
 ## 2. Dashboard shell
 
-`components/Dashboards/{Admin,Donors,Volunteers}/` (role pages/forms) + `components/shared/` (dashboard shell/UI):
-- `DashboardShell`
-- `DashboardSidebar`
-- `DashboardTopbar`
-- `DashboardNavItems`
-- `DashboardUserMenu`
-- `DashboardContent`
+`components/Dashboards/{Admin,Donors,Volunteers}/` role pages/forms + `components/Dashboards/Sheare/` shared request/messages/reports/staff overview + `components/shared/` shared UI (`Profile`, `PersonalDetailsCard`, `LocationSelects`):
+- `DashboardShell.tsx` (renders `app/components/Dashboard-SideBar.tsx`)
+- `DashboardContent.tsx` (role gate)
+- `DashboardUi.tsx` (cards, inputs, empty/error/loading states)
+- `app/components/Dashboard-SideBar.tsx` (self-contained role navigation + user menu + sign out)
 
 Sidebar role অনুযায়ী navigation map থেকে তৈরি হবে; page component-এ আলাদা hardcoded sidebar নয়।
 

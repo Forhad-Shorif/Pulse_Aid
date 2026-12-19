@@ -23,8 +23,8 @@ Role preview “Default Role: Donor”; role value user-editable নয়।
 ## 3. Form implementation
 
 - React Hook Form + Zod।
-- District/upazila reference data API থেকে।
-- Upazila district selection-এর সঙ্গে dependent।
+- District/upazila local reference data (`lib/constants/districts.ts`, `upazilas.ts`) থেকে।
+- Select value stable string id; দৃশ্যমান label শুধু `name`। Upazila district selection-এর সঙ্গে dependent এবং district না choisলে disabled; district change হলে upazila reset।
 - Password strength hint only; backend Better Auth policy final।
 - Avatar: allowed MIME/type/size validation; upload backend proxy endpoint-এ; ImageBB API key কখনো browser-এ নয়।
 - Image upload failure হলে registration form data preserve।

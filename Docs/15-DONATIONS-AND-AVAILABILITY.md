@@ -11,7 +11,7 @@ Filters: All, In Progress, Done, Canceled। Columns: Recipient, Hospital & Loca
 
 ## 2. Availability post
 
-Fields: Blood Group, Available Time, District, Upazila, Specific Area/Landmark, Phone/WhatsApp, Direct Email, Short Note। Donor consent checkbox/explicit visibility control must be included where backend contract supports it; contact visibility default private।
+Fields: Blood Group, Available Time, District, Upazila, Specific Area/Landmark, Phone/WhatsApp, Direct Email, Short Note। District/upazila shared id-based selects: district change হলে upazila reset, district না choisলে upazila disabled, valid pair ছাড়া submit নয়। Donor consent checkbox/explicit visibility control must be included where backend contract supports it; contact visibility default private।
 
 ## 3. Edit/pause/withdraw
 

@@ -11,6 +11,8 @@ Tabs: Registered Donors / Live Availability Posts। Quick blood-group chips, Bl
 - Required: blood group + district; upazila optional/required backend validation contract অনুযায়ী।
 - Compatible donor option checked হলে backend-compatible blood groups filter করবে; compatibility matrix frontend থেকে trusted rule হিসেবে server override নয়।
 - District change হলে upazila options reset ও refetch।
+- District dropdown-এর option value stable district id; upazila dropdown শুধু selected district-এর `district_id`-এর upazila দেখাবে এবং district না choisলে disabled থাকবে। UI-তে শুধু `name` দেখা যাবে।
+- Search state/URL param id-based; API-তে পাঠানোর আগে display name map হবে।
 - Query URL-এ shareable search params রাখতে পারে; page mount-এ auto-submit নয়।
 
 ## 3. Result DTO

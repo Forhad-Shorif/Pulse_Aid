@@ -102,24 +102,26 @@ src/
 │   │   │   ├── Blood-Availability.tsx
 │   │   │   ├── Important-Announcements.tsx
 │   │   │   └── Registration_Form.tsx
-│   │   └── Volunteers/
-│   │       ├── Over-View.tsx
-│   │       ├── All-Blood-Requests.tsx
-│   │       ├── Camp-Announcements.tsx
-│   │       └── Important-Announcements.tsx
+│   │   ├── Sheare/
+│   │   │   ├── AllBloodRequests.tsx
+│   │   │   ├── Messages.tsx
+│   │   │   ├── Reports.tsx
+│   │   │   └── StaffOverview.tsx
+│   │   ├── Volunteers/
+│   │   │   ├── Over-View.tsx
+│   │   │   ├── All-Blood-Requests.tsx
+│   │   │   ├── Camp-Announcements.tsx
+│   │   │   └── Important-Announcements.tsx
+│   │   ├── DashboardContent.tsx
+│   │   ├── DashboardShell.tsx
+│   │   └── DashboardUi.tsx
 │   ├── shared/
 │   │   ├── Navbar.tsx
 │   │   ├── Footer.tsx
 │   │   ├── Thime-Toggle.tsx
 │   │   ├── ProfileMenu.tsx
 │   │   ├── InitialsAvatar.tsx
-│   │   ├── DashboardShell.tsx
-│   │   ├── DashboardContent.tsx
-│   │   ├── DashboardUi.tsx
-│   │   ├── StaffOverview.tsx
-│   │   ├── AllBloodRequests.tsx
-│   │   ├── Messages.tsx
-│   │   ├── Reports.tsx
+│   │   ├── LocationSelects.tsx
 │   │   ├── Profile.tsx
 │   │   └── PersonalDetailsCard.tsx
 │   ├── Home-Page/
@@ -163,6 +165,7 @@ src/
 │   │   ├── announcements.ts
 │   │   ├── blood.ts
 │   │   ├── districts.ts
+│   │   ├── divisions.ts
 │   │   ├── roles.ts
 │   │   └── upazilas.ts
 │   ├── data/
@@ -191,6 +194,13 @@ src/
 │       └── toast.ts
 └── styles/
     └── globals.css
+## 3. Location data rule
+
+- `lib/constants/divisions.ts`, `districts.ts`, `upazilas.ts` flat typed lists; প্রতিটি record-এ stable string `id` এবং parent id (`division_id` / `district_id`) থাকে।
+- UI select-এর `value` সবসময় stable id; দৃশ্যমান label শুধু `name`। `bn_name` ভবিষ্যতের Bangla display-এর জন্য রাখা, এখন render করা হয় না।
+- Shared `DistrictSelect` + `UpazilaSelect` (`components/shared/LocationSelects.tsx`) সব form/filter-এ ব্যবহৃত হয়; selected district-এর `district_id` দিয়ে upazila filter হয়, district না থাকলে upazila disabled এবং district change হলে selected upazila reset হয়।
+- API payload/query-তে display name পাঠানোর প্রয়োজন হলে `getDistrictName` / `getUpazilaName` দিয়ে id → name map করা হয়; client-side pair validation `isValidUpazilaForDistrict(districtId, upazilaId)` দিয়ে হয় (backend-ও একই rule enforce করবে)।
+
 ```mermaid
 sequenceDiagram
   participant UI as Page/Component
