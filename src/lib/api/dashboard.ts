@@ -349,6 +349,13 @@ export async function updateBloodRequest(
   });
 }
 
+export async function acceptRequest(requestId: string) {
+  return apiFetch<unknown>(
+    `/requests/${encodeURIComponent(requestId)}/accept`,
+    { method: "POST" },
+  );
+}
+
 export async function updateRequestStatus(
   requestId: string,
   status: RequestStatus,
