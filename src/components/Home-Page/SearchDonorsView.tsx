@@ -13,7 +13,6 @@ import {
   Search,
   UserSearch,
   X,
-  Zap,
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 
@@ -31,7 +30,10 @@ import {
 import { InitialsAvatar } from "@/components/shared/InitialsAvatar";
 import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
 import { useApiQuery } from "@/hooks/useApiQuery";
-import { getPublicAvailability } from "@/lib/api/dashboard";
+import {
+  getPublicAvailability,
+  getRegisteredDonors,
+} from "@/lib/api/dashboard";
 import {
   BLOOD_GROUPS,
   CAN_RECEIVE_FROM,
@@ -44,7 +46,6 @@ import {
   getDistrictName,
 } from "@/lib/constants/districts";
 import { getUpazilaName } from "@/lib/constants/upazilas";
-import { REGISTERED_DONORS } from "@/lib/data/public-demo";
 import type { PublicAvailabilityPost } from "@/lib/types/availability";
 import type { BloodGroup } from "@/lib/types/blood-group";
 import type { RegisteredDonor } from "@/lib/types/public-directory";
@@ -71,23 +72,24 @@ const DEFAULT_DISTRICT_ID = getDistrictByName("Dhaka")?.id ?? "";
 const secondaryBtn =
   "inline-flex items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface-lowest px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-surface-low";
 
-// Keeps the demo note visible so nobody mistakes local preview rows for live
-// backend results until the public donor/availability APIs are connected.
-function PreviewDataNote() {
-  return (
-    <p className="text-[11px] leading-relaxed text-on-surface-variant">
-      Preview directory — live donor API sync is not connected yet.
-    </p>
-  );
-}
-
+// Safe registered donor card: shows consented profile fields only. Contact
+// details stay private here and are shared through Live Availability instead.
 function RegisteredDonorCard({ donor }: { donor: RegisteredDonor }) {
-  const eligibleNow = donor.status === "Eligible Now";
   return (
     <article className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-5 transition-colors hover:border-primary/40 sm:p-6">
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-3">
-          <InitialsAvatar name={donor.name} size="lg" />
+          {donor.image ? (
+            // Remote avatar URLs skip next/image optimization.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={donor.image}
+              alt={donor.name}
+              className="size-12 shrink-0 rounded-full border border-outline-variant object-cover"
+            />
+          ) : (
+            <InitialsAvatar name={donor.name} size="lg" />
+          )}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <h3 className="truncate font-heading text-base font-bold text-foreground">
@@ -95,7 +97,7 @@ function RegisteredDonorCard({ donor }: { donor: RegisteredDonor }) {
               </h3>
               <BadgeCheck
                 className="size-4 shrink-0 text-primary"
-                aria-label="Verified donor"
+                aria-label="Active registered donor"
               />
             </div>
             <p className="truncate text-xs text-on-surface-variant">
@@ -107,25 +109,18 @@ function RegisteredDonorCard({ donor }: { donor: RegisteredDonor }) {
           </span>
         </div>
 
-        <p className="inline-flex items-center gap-1.5 text-sm text-on-surface-variant">
-          <Zap className="size-4 text-success" aria-hidden="true" />
-          Usually replies in ~{donor.responseMinutes} min
+        <p className="inline-flex items-start gap-1.5 text-xs leading-relaxed text-on-surface-variant">
+          <MapPin className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />
+          Registered donor profile — contact details stay private in this search.
         </p>
       </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-outline-variant pt-4">
-        <span
-          className={cn(
-            "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
-            eligibleNow
-              ? "bg-success-container text-on-success-container"
-              : "bg-warning-container text-on-warning-container",
-          )}
-        >
-          {donor.status}
+        <span className="inline-flex items-center rounded-full bg-success-container px-2.5 py-0.5 text-[11px] font-semibold text-on-success-container">
+          Active donor
         </span>
-        <span className="font-mono text-xs text-on-surface-variant tabular-nums">
-          {donor.donations} donations
+        <span className="font-mono text-xs text-on-surface-variant">
+          Consent shared
         </span>
       </div>
     </article>
@@ -198,27 +193,32 @@ function SearchDonorsContent({
     [bloodGroup],
   );
 
-  // Registered directory results stay hidden until an explicit search runs.
-  // Preview rows store display names, so selected ids resolve to names only
-  // for this local comparison; the UI state itself stays id-based.
-  const registeredResults = useMemo(() => {
-    if (!applied) return [];
-    const compatibleGroups = CAN_RECEIVE_FROM[applied.bloodGroup];
-    const targetDistrict =
-      applied.district === "all" ? "" : getDistrictName(applied.district);
-    const targetUpazila =
-      applied.upazila === "all" ? "" : getUpazilaName(applied.upazila);
-    return REGISTERED_DONORS.filter((donor) => {
-      const groupMatch =
-        donor.bloodGroup === applied.bloodGroup ||
-        (applied.includeCompatible &&
-          compatibleGroups.includes(donor.bloodGroup));
-      const districtMatch =
-        !targetDistrict || donor.district === targetDistrict;
-      const upazilaMatch = !targetUpazila || donor.upazila === targetUpazila;
-      return groupMatch && districtMatch && upazilaMatch;
-    });
-  }, [applied]);
+  // Registered directory stays hidden until an explicit search runs. The
+  // backend enforces consent + active-account checks and returns safe fields.
+  const registeredQuery = useApiQuery(
+    mode === "registered" && applied
+      ? `registered-donors:${applied.bloodGroup}:${applied.district}:${applied.upazila}:${applied.includeCompatible}`
+      : null,
+    (signal) =>
+      getRegisteredDonors(
+        {
+          bloodGroup: applied?.bloodGroup,
+          district:
+            !applied || applied.district === "all"
+              ? undefined
+              : getDistrictName(applied.district) || undefined,
+          upazila:
+            !applied || applied.upazila === "all"
+              ? undefined
+              : getUpazilaName(applied.upazila) || undefined,
+          includeCompatible: applied?.includeCompatible,
+          limit: 50,
+        },
+        signal,
+      ),
+  );
+  const registeredResults = registeredQuery.data?.items ?? [];
+  const registeredTotal = registeredQuery.data?.meta.total ?? registeredResults.length;
 
   // Live availability posts come from the public backend endpoint and refetch
   // whenever the tab filters change. Only active, consented donor posts return.
@@ -279,6 +279,15 @@ function SearchDonorsContent({
     setUpazila("all");
   }
 
+  // Re-runs the registered search with compatible donor groups included so
+  // the backend's trusted compatibility matrix is applied to the new query.
+  function includeCompatibleRegistered() {
+    setIncludeCompatible(true);
+    setApplied((previous) =>
+      previous ? { ...previous, includeCompatible: true } : previous,
+    );
+  }
+
   async function copyPhone(post: PublicAvailabilityPost) {
     const copied = await copyToClipboard(post.phone);
     if (copied) showToast.success("Donor phone number copied.");
@@ -289,7 +298,7 @@ function SearchDonorsContent({
     const text = registeredResults
       .map(
         (donor) =>
-          `${donor.name} (${donor.bloodGroup}) — ${donor.district}, ${donor.upazila} [${donor.status}]`,
+          `${donor.name} (${donor.bloodGroup}) — ${donor.district}, ${donor.upazila}`,
       )
       .join("\n");
     const copied = await copyToClipboard(text);
@@ -483,8 +492,14 @@ function SearchDonorsContent({
                     O- Universal Donors
                   </button>
                 </div>
-                <PreviewDataNote />
               </div>
+            ) : registeredQuery.isLoading && !registeredQuery.data ? (
+              <LoadingPanel rows={4} />
+            ) : registeredQuery.error ? (
+              <ErrorState
+                message={registeredQuery.error}
+                onRetry={registeredQuery.refetch}
+              />
             ) : registeredResults.length === 0 ? (
               <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-outline-variant bg-surface-lowest px-6 py-12 text-center">
                 <span className="grid size-12 place-items-center rounded-full bg-surface-container text-primary">
@@ -495,22 +510,22 @@ function SearchDonorsContent({
                     No matching donors found
                   </h2>
                   <p className="mt-1.5 text-sm leading-relaxed text-on-surface-variant">
-                    No registered donors in the preview directory match{" "}
-                    {applied.bloodGroup} in{" "}
+                    No consented registered donors match {applied.bloodGroup} in{" "}
                     {applied.district === "all"
                       ? "any district"
                       : getDistrictName(applied.district) ||
                         "the selected district"}
                     {applied.upazila !== "all"
                       ? `, ${getUpazilaName(applied.upazila)}`
-                      : ""}. Try
-                    a wider district or include compatible donors.
+                      : ""}. Only active donors who enabled registered donor
+                    search appear here. Try a wider district or include
+                    compatible donors.
                   </p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-2.5">
                   <button
                     type="button"
-                    onClick={() => setIncludeCompatible(true)}
+                    onClick={includeCompatibleRegistered}
                     className={secondaryBtn}
                   >
                     Include Compatible Donors
@@ -532,10 +547,13 @@ function SearchDonorsContent({
                       Matching donors
                     </h2>
                     <p className="mt-0.5 text-sm text-on-surface-variant">
-                      Showing {registeredResults.length} verified{" "}
-                      {registeredResults.length === 1 ? "donor" : "donors"}
+                      Showing {registeredResults.length}
+                      {registeredTotal > registeredResults.length
+                        ? ` of ${registeredTotal}`
+                        : ""}{" "}
+                      active {registeredResults.length === 1 ? "donor" : "donors"}{" "}
+                      who consented to registered search
                     </p>
-                    <PreviewDataNote />
                   </div>
                   <button
                     type="button"
@@ -777,8 +795,9 @@ function SearchDonorsContent({
               Emergency Donor Directory Sheet
             </DialogTitle>
             <DialogDescription className="text-xs leading-relaxed text-on-surface-variant">
-              Verified matching donors ready for hospital coordination. PDF
-              export will be enabled with the live public donor API.
+              Safe list of matching consented donors for hospital coordination.
+              Contact details stay private unless shared through Live
+              Availability.
             </DialogDescription>
           </DialogHeader>
 
@@ -789,9 +808,9 @@ function SearchDonorsContent({
                   <tr className="text-[11px] tracking-wide text-on-surface-variant uppercase">
                     <th scope="col" className="px-3 py-2.5 font-semibold">Donor</th>
                     <th scope="col" className="px-3 py-2.5 font-semibold">Group</th>
-                    <th scope="col" className="px-3 py-2.5 font-semibold">Location</th>
-                    <th scope="col" className="px-3 py-2.5 font-semibold">Status</th>
-                    <th scope="col" className="px-3 py-2.5 font-semibold">Response</th>
+                    <th scope="col" className="px-3 py-2.5 font-semibold">District</th>
+                    <th scope="col" className="px-3 py-2.5 font-semibold">Upazila</th>
+                    <th scope="col" className="px-3 py-2.5 font-semibold">Privacy</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant">
@@ -804,13 +823,13 @@ function SearchDonorsContent({
                         {donor.bloodGroup}
                       </td>
                       <td className="px-3 py-2.5 text-on-surface-variant">
-                        {donor.district}, {donor.upazila}
+                        {donor.district}
+                      </td>
+                      <td className="px-3 py-2.5 text-on-surface-variant">
+                        {donor.upazila}
                       </td>
                       <td className="px-3 py-2.5 text-xs font-medium text-success">
-                        {donor.status}
-                      </td>
-                      <td className="px-3 py-2.5 font-mono text-xs text-on-surface-variant">
-                        ~{donor.responseMinutes} min
+                        Contact private
                       </td>
                     </tr>
                   ))}

@@ -18,6 +18,7 @@ import type { BloodCamp } from "@/lib/types/blood-camp";
 import type { BloodRequest, RequestStatus } from "@/lib/types/blood-request";
 import type { DonationRecord } from "@/lib/types/donation";
 import type { MessageThread } from "@/lib/types/message-thread";
+import type { RegisteredDonor } from "@/lib/types/public-directory";
 import type { ReportRecord } from "@/lib/types/report";
 import type { Review, ReviewRole } from "@/lib/types/review";
 import type { UserProfile } from "@/lib/types/user-profile";
@@ -125,6 +126,15 @@ const toBloodRequest = (raw: RawRecord): BloodRequest => {
     createdAt: pick(raw, "createdAt"),
   };
 };
+
+const toRegisteredDonor = (raw: RawRecord): RegisteredDonor => ({
+  id: getId(raw),
+  name: pick(raw, "name"),
+  bloodGroup: pick(raw, "bloodGroup", "group"),
+  district: pick(raw, "district"),
+  upazila: pick(raw, "upazila"),
+  image: pick(raw, "image") || null,
+});
 
 const toAvailabilityPost = (raw: RawRecord): AvailabilityPost => {
   const status = normalizeStatus(pick(raw, "status"));
@@ -286,6 +296,7 @@ const toProfile = (raw: RawRecord): UserProfile => ({
   isBlocked:
     raw.isBlocked === true ||
     normalizeStatus(pick(raw, "status", "accountStatus")) === "blocked",
+  donorSearchConsent: raw.donorSearchConsent === true,
 });
 
 // Builds `/path?k=v` while dropping empty and undefined query values.
@@ -314,7 +325,7 @@ export async function getProfile(signal: AbortSignal): Promise<UserProfile> {
 }
 
 export async function updateProfile(
-  body: Record<string, string>,
+  body: Record<string, string | boolean>,
 ): Promise<UserProfile> {
   const data = await apiFetch<unknown>("/users/me/profile", {
     method: "PATCH",
@@ -481,6 +492,19 @@ type PublicAvailabilityFilters = {
   page?: number;
   limit?: number;
 };
+
+// Public registered donor search; only consented active donors with safe
+// fields (no phone/email) are returned by the backend.
+export async function getRegisteredDonors(
+  filters: PublicAvailabilityFilters,
+  signal: AbortSignal,
+): Promise<PagedResult<RegisteredDonor>> {
+  const { data, meta } = await apiFetchPage<unknown>(
+    withQuery("/donors/search", { ...filters, limit: filters.limit ?? 50 }),
+    signalOption(signal),
+  );
+  return toPagedResult(data, meta, toRegisteredDonor);
+}
 
 // Public live directory; only active, consent-shared posts come back.
 export async function getPublicAvailability(
