@@ -11,6 +11,7 @@ import {
   Droplet,
   FileText,
   Hospital,
+  Loader2,
   MapPin,
   Megaphone,
   RefreshCw,
@@ -28,8 +29,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useApiQuery } from "@/hooks/useApiQuery";
-import { getRequestById } from "@/lib/api/dashboard";
+import { clearApiQueryCache, useApiQuery } from "@/hooks/useApiQuery";
+import { ApiError } from "@/lib/api/client";
+import { acceptRequest, getRequestById } from "@/lib/api/dashboard";
 import {
   CAN_RECEIVE_FROM,
   formatCompatibilityGroups,
@@ -114,15 +116,14 @@ function DetailSkeleton() {
 // What: public detail view for one pending/active blood request.
 // Why: lets donors read safe hospital details, copy emergency post text, and
 // confirm a donation pledge from a single verified link.
-// How: loads `/requests/:id` through the shared query hook; confirmation uses
-// local component state + console logging until the backend pledge endpoint
-// is wired, and all copy/share actions report real clipboard success.
+// How: loads `/requests/:id` through the shared query hook; confirmation posts
+// to `/requests/:id/accept`, then refreshes the detail and clears cached lists.
 export function RequestDetailView({ requestId }: { requestId: string }) {
   const query = useApiQuery(`public:request:${requestId}`, (signal) =>
     getRequestById(requestId, signal),
   );
   const { data: session } = authClient.useSession();
-  const [confirmedLocally, setConfirmedLocally] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
 
   const request = query.data;
@@ -132,13 +133,6 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
   const donorName = sessionUser?.name?.trim() ?? "";
   const donorEmail = sessionUser?.email?.trim() ?? "";
   const isSignedIn = Boolean(sessionUser);
-
-  const effectiveStatus =
-    confirmedLocally && request?.status === "pending"
-      ? "in_progress"
-      : request?.status ?? "pending";
-  const assignedDonorName = confirmedLocally ? donorName || "PulseAid donor" : request?.donorName;
-  const assignedDonorEmail = confirmedLocally ? donorEmail : request?.donorEmail;
 
   async function copyText(text: string, successMessage: string) {
     if (!text.trim()) {
@@ -162,18 +156,31 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
     ].join("\n");
   }
 
-  function handleConfirmDonation() {
-    if (!request) return;
-    const payload = {
-      requestId: request.id,
-      event: "donation_pledge_preview",
-      donor: { name: donorName, email: donorEmail },
-      createdAt: new Date().toISOString(),
-    };
-    console.log("[PulseAid] Donation confirmation preview", payload);
-    setConfirmedLocally(true);
-    setModalOpen(false);
-    showToast.success("Donation confirmed for this session.");
+  // Sends the real accept request; conflicts mean another donor won the race
+  // or the request changed, so the page refreshes to the authoritative state.
+  async function handleConfirmDonation() {
+    if (!request || isConfirming) return;
+    setIsConfirming(true);
+    try {
+      await acceptRequest(request.id);
+      clearApiQueryCache();
+      setModalOpen(false);
+      query.refetch();
+      showToast.success("Donation confirmed. Check My Donations for details.");
+    } catch (caught) {
+      const message =
+        caught instanceof ApiError
+          ? caught.message
+          : "Could not confirm the donation. Please try again.";
+      showToast.error(message);
+      if (caught instanceof ApiError && (caught.status === 409 || caught.status === 404)) {
+        clearApiQueryCache();
+        setModalOpen(false);
+        query.refetch();
+      }
+    } finally {
+      setIsConfirming(false);
+    }
   }
 
   if (query.isLoading && !request) {
@@ -226,7 +233,7 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
   if (!request) return null;
 
   const urgency = getRequestUrgency(request.donationDate);
-  const status = statusPill(effectiveStatus);
+  const status = statusPill(request.status);
   const compatibleDonors = isBloodGroup(request.bloodGroup)
     ? formatCompatibilityGroups(CAN_RECEIVE_FROM[request.bloodGroup])
     : "Not specified";
@@ -240,10 +247,10 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
     .filter(Boolean)
     .join(", ");
 
-  const isDonatingInProgress = effectiveStatus === "in_progress";
-  const isDone = effectiveStatus === "done";
-  const isCanceled = effectiveStatus === "canceled";
-  const canConfirm = isSignedIn && effectiveStatus === "pending";
+  const isDonatingInProgress = request.status === "in_progress";
+  const isDone = request.status === "done";
+  const isCanceled = request.status === "canceled";
+  const canConfirm = isSignedIn && request.status === "pending";
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-8 pb-24 sm:px-6 md:py-12">
@@ -321,8 +328,8 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
               <div className="text-sm">
                 <p className="font-semibold">Donation Confirmed — Status: In Progress</p>
                 <p className="mt-0.5 text-xs opacity-90">
-                  Assigned Donor: {assignedDonorName || "PulseAid donor"}
-                  {assignedDonorEmail ? ` (${assignedDonorEmail})` : ""}
+                  Assigned Donor: {request.donorName || "PulseAid donor"}
+                  {request.donorEmail ? ` (${request.donorEmail})` : ""}
                 </p>
               </div>
             </div>
@@ -655,10 +662,20 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
             <button
               type="button"
               onClick={handleConfirmDonation}
-              disabled={!canConfirm}
+              disabled={!canConfirm || isConfirming}
               className={primaryBtn}
             >
-              Confirm Donation
+              {isConfirming ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  Confirming...
+                </>
+              ) : (
+                <>
+                  <Droplet className="size-4" fill="currentColor" aria-hidden="true" />
+                  Confirm Donation
+                </>
+              )}
             </button>
           </DialogFooter>
         </DialogContent>
