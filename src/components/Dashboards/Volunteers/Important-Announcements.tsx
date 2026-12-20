@@ -111,7 +111,7 @@ function AnnouncementFormDialog({
       title: form.title.trim(),
       category: form.category,
       priority: form.priority,
-      details: form.details.trim(),
+      body: form.details.trim(),
     };
 
     try {

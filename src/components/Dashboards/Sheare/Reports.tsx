@@ -47,9 +47,9 @@ const ACTION_COPY: Record<
   { title: string; description: string; label: string; tone: "danger" | "primary" }
 > = {
   verify: {
-    title: "Verify & forward report?",
+    title: "Verify this report?",
     description:
-      "Confirm this report is valid and forward it to the Admin queue for final action.",
+      "Confirm this report looks valid and mark it under review. You can then escalate it to the Admin team or dismiss it.",
     label: "Verify Report",
     tone: "primary",
   },
@@ -246,7 +246,10 @@ export function ReportsPage() {
   } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const query = useApiQuery("reports", getReports);
+  const query = useApiQuery(
+    sessionLoading ? null : `reports:${role}`,
+    (signal) => getReports(signal, role === "donor" ? "my" : "queue"),
+  );
   const allReports = query.data ?? [];
 
   const statuses = Array.from(
@@ -257,17 +260,19 @@ export function ReportsPage() {
       ? allReports
       : allReports.filter((report) => report.status === statusFilter);
 
-  // Role-specific allowed actions on each report.
+  // Role-specific allowed actions on each report; backend still enforces
+  // assignment scope and rejects volunteer final resolution.
   function actionsFor(status: string): ReportAction[] {
     if (role === "volunteer") {
       if (status === "submitted" || status === "pending")
         return ["verify", "dismiss"];
+      if (status === "under_review") return ["escalate", "dismiss"];
       return [];
     }
     if (role === "admin") {
-      if (status === "verified" || status === "escalated")
-        return ["resolve", "escalate", "dismiss"];
-      return [];
+      if (status === "resolved" || status === "dismissed") return [];
+      if (status === "escalated") return ["resolve", "dismiss"];
+      return ["resolve", "dismiss", "escalate"];
     }
     return [];
   }
@@ -279,13 +284,13 @@ export function ReportsPage() {
       ? {
           title: "Admin Reports Queue",
           description:
-            "Only reports verified and forwarded by Volunteers appear here for final enforcement action.",
+            "Review donor reports, handle escalated cases, and record final resolution decisions.",
         }
       : role === "volunteer"
         ? {
             title: "Volunteer Reports Review",
             description:
-              "Review reports submitted by donors and verify valid cases for Admin or dismiss false reports.",
+              "Review reports submitted by donors, verify valid cases, and escalate them to Admin for final action.",
           }
         : {
             title: "My Reports",
@@ -403,8 +408,13 @@ export function ReportsPage() {
                   <p className="mt-0.5 text-sm font-medium text-foreground">
                     {report.issue || "No issue summary provided"}
                   </p>
+                  {report.details && report.details !== report.issue && (
+                    <p className="mt-1.5 rounded-lg bg-surface-low px-3 py-2 text-xs leading-relaxed whitespace-pre-wrap text-on-surface-variant">
+                      {report.details}
+                    </p>
+                  )}
                   {report.reporterName && role !== "donor" && (
-                    <p className="mt-0.5 text-xs text-on-surface-variant">
+                    <p className="mt-1 text-xs text-on-surface-variant">
                       Reported by {report.reporterName}
                     </p>
                   )}
@@ -478,7 +488,15 @@ export function ReportsPage() {
           if (!pendingAction) return;
           await applyReportAction(pendingAction.id, pendingAction.action);
           setNotice(
-            `Report marked as ${pendingAction.action === "resolve" ? "resolved" : pendingAction.action === "dismiss" ? "dismissed" : pendingAction.action === "verify" ? "verified" : "escalated"}.`,
+            `Report marked as ${
+              pendingAction.action === "resolve"
+                ? "resolved"
+                : pendingAction.action === "dismiss"
+                  ? "dismissed"
+                  : pendingAction.action === "verify"
+                    ? "verified and under review"
+                    : "escalated"
+            }.`,
           );
           query.refetch();
         }}

@@ -65,12 +65,14 @@ const CAMP_TABS: { label: string; value: CampTab }[] = [
   { label: "Completed", value: "completed" },
 ];
 
-const PRIORITY_GROUPS = [
-  "All Groups",
-  "O+ & O- Urgent",
-  "A+ & AB+ Needed",
-  "B+ & B- Needed",
+const PRIORITY_GROUP_OPTIONS = [
+  { label: "All Groups", value: "all" },
+  { label: "O+ & O- Urgent", value: ["O+", "O-"] },
+  { label: "A+ & AB+ Needed", value: ["A+", "AB+"] },
+  { label: "B+ & B- Needed", value: ["B+", "B-"] },
 ] as const;
+
+const PRIORITY_GROUPS = PRIORITY_GROUP_OPTIONS.map((option) => option.label);
 
 type CampFormState = {
   title: string;
@@ -84,6 +86,18 @@ type CampFormState = {
   instructions: string;
 };
 
+// Maps stored priority groups back to the select label used by the form.
+function priorityGroupLabel(groups: BloodCamp["priorityGroups"]): string {
+  if (groups === "all") return "All Groups";
+  const match = PRIORITY_GROUP_OPTIONS.find(
+    (option) =>
+      Array.isArray(option.value) &&
+      option.value.length === groups.length &&
+      option.value.every((group) => groups.includes(group)),
+  );
+  return match?.label ?? "All Groups";
+}
+
 function initialCampForm(camp: BloodCamp | null): CampFormState {
   const savedDistrict = camp?.district
     ? getDistrictByName(camp.district)
@@ -95,7 +109,7 @@ function initialCampForm(camp: BloodCamp | null): CampFormState {
   return {
     title: camp?.title ?? "",
     districtId: district?.id ?? "",
-    priorityGroup: camp?.targetGroups || PRIORITY_GROUPS[0],
+    priorityGroup: camp ? priorityGroupLabel(camp.priorityGroups) : "All Groups",
     venue: camp?.venue ?? "",
     upazilaId: upazila?.id ?? "",
     date: camp?.date ? camp.date.slice(0, 10) : "",
@@ -163,10 +177,18 @@ function CampFormDialog({
 
     setIsSaving(true);
     setError(null);
-    const body = {
+    const selectedPriority =
+      PRIORITY_GROUP_OPTIONS.find(
+        (option) => option.label === form.priorityGroup,
+      ) ?? PRIORITY_GROUP_OPTIONS[0];
+    const priorityGroups: string[] | "all" =
+      selectedPriority.value === "all"
+        ? "all"
+        : [...selectedPriority.value];
+    const body: Record<string, string | string[]> = {
       title: form.title.trim(),
       district: getDistrictById(form.districtId)?.name ?? "",
-      targetGroups: form.priorityGroup,
+      priorityGroups,
       venue: form.venue.trim(),
       upazila: getUpazilaById(form.upazilaId)?.name ?? "",
       date: form.date,
@@ -359,7 +381,7 @@ function CampFormDialog({
               ) : (
                 <Save className="size-4" aria-hidden="true" />
               )}
-              {isSaving ? "Saving..." : "Save & Publish"}
+              {isSaving ? "Saving..." : camp ? "Save Changes" : "Save & Publish"}
             </button>
           </DialogFooter>
         </form>

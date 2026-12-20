@@ -2,7 +2,7 @@ import {
   apiFetch,
   apiFetchPage,
 } from "@/lib/api/client";
-import type { AdminAnalytics } from "@/lib/types/admin-analytics";
+import type { AdminAnalytics, VolunteerAnalytics } from "@/lib/types/admin-analytics";
 import type { AdminUser } from "@/lib/types/admin-user";
 import type { Announcement } from "@/lib/types/announcement";
 import type {
@@ -194,10 +194,19 @@ const toDonation = (raw: RawRecord): DonationRecord => {
 };
 
 const toCamp = (raw: RawRecord): BloodCamp => {
-  const groups = raw.targetGroups ?? raw.priorityGroups ?? raw.bloodGroups;
-  const targetGroups = Array.isArray(groups)
-    ? groups.map((group) => text(group)).filter(Boolean).join(", ")
-    : text(groups);
+  const groups = raw.priorityGroups ?? raw.targetGroups ?? raw.bloodGroups;
+  const priorityGroups: string[] | "all" =
+    groups === "all"
+      ? "all"
+      : Array.isArray(groups)
+        ? groups.map((group) => text(group)).filter(Boolean)
+        : [];
+  const targetGroups =
+    groups === "all"
+      ? "All Groups"
+      : Array.isArray(groups)
+        ? groups.map((group) => text(group)).filter(Boolean).join(", ")
+        : text(groups);
 
   return {
     id: getId(raw),
@@ -208,6 +217,7 @@ const toCamp = (raw: RawRecord): BloodCamp => {
     date: pick(raw, "date", "campDate", "startDate"),
     startTime: pick(raw, "startTime"),
     endTime: pick(raw, "endTime"),
+    priorityGroups,
     targetGroups,
     instructions: pick(raw, "instructions", "details"),
     status: normalizeStatus(pick(raw, "status")) || "upcoming",
@@ -222,8 +232,8 @@ const toAnnouncement = (raw: RawRecord): Announcement => {
     title: pick(raw, "title"),
     category: pick(raw, "category") || "general_update",
     priority: (pick(raw, "priority") || "normal").toLowerCase(),
-    details: pick(raw, "details", "description", "message"),
-    publishedAt: pick(raw, "publishedAt", "createdAt", "date"),
+    details: pick(raw, "body", "details", "description", "message"),
+    publishedAt: pick(raw, "publishAt", "publishedAt", "createdAt", "date"),
     authorName: pick(raw, "authorName") || pick(author, "name"),
     status: normalizeStatus(pick(raw, "status")) || "published",
   };
@@ -268,13 +278,15 @@ const toThread = (raw: RawRecord): MessageThread => {
 
 const toReport = (raw: RawRecord): ReportRecord => {
   const reported = asRecord(raw.reportedPerson ?? raw.reportedUser);
+  const details = pick(raw, "details", "description");
   return {
     id: getId(raw),
     reportedPerson:
-      pick(raw, "reportedPersonName", "reportedPerson") ||
+      pick(raw, "reportedPersonName", "reportedPerson", "targetId") ||
       pick(reported, "name", "email") ||
       "Unknown account",
-    issue: pick(raw, "issue", "details", "description"),
+    issue: pick(raw, "issue") || details,
+    details,
     reporterName: pick(raw, "reporterName", "submittedBy"),
     status: normalizeStatus(pick(raw, "status")) || "submitted",
     createdAt: pick(raw, "createdAt"),
@@ -553,13 +565,15 @@ export async function getMyCamps(
   return toPagedResult(data, undefined, toCamp).items;
 }
 
-export async function createBloodCamp(body: Record<string, string>) {
+export async function createBloodCamp(
+  body: Record<string, string | string[]>,
+) {
   return apiFetch<unknown>("/blood-camps", { method: "POST", body });
 }
 
 export async function updateBloodCamp(
   campId: string,
-  body: Record<string, string>,
+  body: Record<string, string | string[]>,
 ) {
   return apiFetch<unknown>(`/blood-camps/${encodeURIComponent(campId)}`, {
     method: "PATCH",
@@ -709,22 +723,30 @@ export async function createMessageThread(body: {
 
 export async function replyToThread(threadId: string, message: string) {
   return apiFetch<unknown>(
-    `/messages/threads/${encodeURIComponent(threadId)}/replies`,
-    { method: "POST", body: { message } },
+    `/messages/threads/${encodeURIComponent(threadId)}/messages`,
+    { method: "POST", body: { body: message } },
   );
 }
 
 export async function markThreadReviewed(threadId: string) {
   return apiFetch<unknown>(
-    `/messages/threads/${encodeURIComponent(threadId)}/reviewed`,
+    `/messages/threads/${encodeURIComponent(threadId)}/close`,
     { method: "PATCH" },
   );
 }
 
 // ─── Reports ────────────────────────────────────────────────────────────────
 
-export async function getReports(signal: AbortSignal): Promise<ReportRecord[]> {
-  const { data } = await apiFetchPage<unknown>("/reports", signalOption(signal));
+// Donors read their own submitted history; volunteers/admins read the review
+// queue. Both endpoints return the same safe report DTO shape.
+export async function getReports(
+  signal: AbortSignal,
+  scope: "my" | "queue" = "queue",
+): Promise<ReportRecord[]> {
+  const { data } = await apiFetchPage<unknown>(
+    scope === "my" ? "/reports/my" : "/reports/queue",
+    signalOption(signal),
+  );
   return toPagedResult(data, undefined, toReport).items;
 }
 
@@ -740,10 +762,60 @@ export async function applyReportAction(
   reportId: string,
   action: "verify" | "dismiss" | "resolve" | "escalate",
 ) {
-  return apiFetch<unknown>(`/reports/${encodeURIComponent(reportId)}`, {
-    method: "PATCH",
-    body: { action },
-  });
+  return apiFetch<unknown>(
+    `/reports/${encodeURIComponent(reportId)}/review`,
+    { method: "PATCH", body: { action } },
+  );
+}
+
+// Volunteer dashboard aggregate (totals, status counts, pending chart, trend).
+export async function getVolunteerAnalytics(
+  range: "day" | "week" | "month",
+  signal: AbortSignal,
+): Promise<VolunteerAnalytics> {
+  const data = asRecord(
+    await apiFetch<unknown>(
+      withQuery("/analytics/volunteer", { range }),
+      signalOption(signal),
+    ),
+  );
+  const totals = asRecord(data.totals);
+  const statuses = asRecord(data.statusCounts);
+  const numberValue = (value: unknown): number => {
+    const parsed = Number(value);
+    return typeof value !== "boolean" && Number.isFinite(parsed) ? parsed : 0;
+  };
+  const groups = Array.isArray(data.pendingByGroup) ? data.pendingByGroup : [];
+  const trend = Array.isArray(data.trend) ? data.trend : [];
+
+  return {
+    range: data.range === "day" || data.range === "month" ? data.range : "week",
+    totals: {
+      totalDonors: numberValue(totals.totalDonors),
+      totalFunding: numberValue(totals.totalFunding),
+      totalRequests: numberValue(totals.totalRequests),
+    },
+    statusCounts: {
+      pending: numberValue(statuses.pending),
+      inprogress: numberValue(statuses.inprogress),
+      done: numberValue(statuses.done),
+      canceled: numberValue(statuses.canceled),
+    },
+    pendingByGroup: groups.map((entry) => {
+      const group = asRecord(entry);
+      return {
+        bloodGroup: pick(group, "bloodGroup", "group", "label"),
+        count: numberValue(group.count),
+      };
+    }),
+    trend: trend.map((entry) => {
+      const bucket = asRecord(entry);
+      return {
+        label: pick(bucket, "label", "bucket"),
+        count: numberValue(bucket.count),
+      };
+    }),
+  };
 }
 
 // ─── Public Home Reviews ────────────────────────────────────────────────────

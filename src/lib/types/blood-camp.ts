@@ -9,6 +9,7 @@ export type BloodCamp = {
   date: string;
   startTime: string;
   endTime: string;
+  priorityGroups: string[] | "all";
   targetGroups: string;
   instructions: string;
   status: string;

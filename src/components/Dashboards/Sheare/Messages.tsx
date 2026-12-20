@@ -41,9 +41,15 @@ import {
   replyToThread,
 } from "@/lib/api/dashboard";
 import { authClient } from "@/lib/auth/client";
-import { normalizeRole } from "@/lib/constants/roles";
+import { ROLE_LABELS, normalizeRole } from "@/lib/constants/roles";
 import type { UserRole } from "@/lib/types/auth-user";
 import type { MessageThread } from "@/lib/types/message-thread";
+
+// Maps API role values (donors/volunteers/admin) to readable sender labels.
+function senderRoleLabel(role: string): string {
+  const normalized = normalizeRole(role);
+  return normalized ? ROLE_LABELS[normalized] : role;
+}
 
 const DONOR_TOPICS = [
   "Request to Become a Volunteer",
@@ -336,7 +342,7 @@ function ThreadWorkspace({
                   Conversation messages are only visible to authorized participants.
                 </p>
               </div>
-              {role === "volunteer" && activeThread.status !== "reviewed" && (
+              {role === "volunteer" && activeThread.status !== "closed" && (
                 <button
                   type="button"
                   disabled={isReviewing}
@@ -369,7 +375,7 @@ function ThreadWorkspace({
                         {message.senderName || "Participant"}
                         {message.senderRole ? (
                           <span className="ml-1.5 font-normal text-on-surface-variant">
-                            ({message.senderRole})
+                            ({senderRoleLabel(message.senderRole)})
                           </span>
                         ) : null}
                       </p>
@@ -385,51 +391,55 @@ function ThreadWorkspace({
               )}
             </div>
 
-            <form
-              onSubmit={handleReply}
-              noValidate
-              className="flex flex-col gap-2.5 border-t border-outline-variant bg-surface-low px-5 py-4"
-            >
+            <div className="flex flex-col gap-2.5 border-t border-outline-variant bg-surface-low px-5 py-4">
               {notice && (
                 <p
                   role="status"
                   aria-live="polite"
-                  className="flex items-center gap-1.5 text-xs font-medium text-on-success-container"
+                  className="flex items-center justify-end gap-1.5 text-xs font-medium text-on-success-container"
                 >
                   <CheckCircle2 className="size-3.5" aria-hidden="true" />
                   {notice}
                 </p>
               )}
-              {actionError && (
-                <p role="alert" className="text-xs font-medium text-danger">
-                  {actionError}
+              {activeThread.status === "closed" ? (
+                <p className="rounded-lg border border-outline-variant bg-surface-lowest px-4 py-3 text-center text-xs text-on-surface-variant">
+                  This conversation is closed and can no longer receive replies.
                 </p>
-              )}
-              <label className="flex flex-col gap-1.5">
-                <span className="sr-only">Reply message</span>
-                <textarea
-                  rows={3}
-                  value={replyText}
-                  onChange={(event) => setReplyText(event.target.value)}
-                  placeholder="Write a reply..."
-                  className={dashboardTextareaClass}
-                />
-              </label>
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={isReplying}
-                  className="pulse-btn inline-flex h-10 items-center gap-2 px-5 text-sm font-semibold disabled:opacity-65"
-                >
-                  {isReplying ? (
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Send className="size-4" aria-hidden="true" />
+              ) : (
+                <form onSubmit={handleReply} noValidate className="flex flex-col gap-2.5">
+                  {actionError && (
+                    <p role="alert" className="text-xs font-medium text-danger">
+                      {actionError}
+                    </p>
                   )}
-                  {isReplying ? "Sending..." : "Send Reply"}
-                </button>
-              </div>
-            </form>
+                  <label className="flex flex-col gap-1.5">
+                    <span className="sr-only">Reply message</span>
+                    <textarea
+                      rows={3}
+                      value={replyText}
+                      onChange={(event) => setReplyText(event.target.value)}
+                      placeholder="Write a reply..."
+                      className={dashboardTextareaClass}
+                    />
+                  </label>
+                  <div className="flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={isReplying}
+                      className="pulse-btn inline-flex h-10 items-center gap-2 px-5 text-sm font-semibold disabled:opacity-65"
+                    >
+                      {isReplying ? (
+                        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Send className="size-4" aria-hidden="true" />
+                      )}
+                      {isReplying ? "Sending..." : "Send Reply"}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
           </>
         ) : (
           <div className="grid flex-1 place-items-center p-6 text-sm text-on-surface-variant">
