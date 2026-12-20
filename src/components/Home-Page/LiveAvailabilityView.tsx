@@ -9,14 +9,19 @@ import {
   SearchX,
   Touchpad,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
+import {
+  ErrorState,
+  LoadingPanel,
+} from "@/components/Dashboards/DashboardUi";
 import { InitialsAvatar } from "@/components/shared/InitialsAvatar";
 import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
+import { useApiQuery } from "@/hooks/useApiQuery";
+import { getPublicAvailability } from "@/lib/api/dashboard";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
 import { getDistrictName } from "@/lib/constants/districts";
 import { getUpazilaName } from "@/lib/constants/upazilas";
-import { AVAILABILITY_POSTS } from "@/lib/data/public-demo";
 import type { BloodGroup } from "@/lib/types/blood-group";
 
 const selectClass =
@@ -25,23 +30,29 @@ const selectClass =
 // What: public live donor availability directory.
 // Why: gives patients/volunteers an at-a-glance list of donors available now,
 // filterable by blood group and district before opening full contact details.
-// How: filters the approved local preview dataset client-side, handles the
-// empty-filter state with a reset action, and links each card to its detail route.
+// How: queries the public `/availability` endpoint whenever a filter changes,
+// renders loading/error/empty states, and links each card to its detail route.
 export function LiveAvailabilityView() {
   const [bloodGroup, setBloodGroup] = useState<"all" | BloodGroup>("all");
   const [district, setDistrict] = useState("all");
   const [upazila, setUpazila] = useState("all");
 
-  const posts = useMemo(() => {
-    const targetDistrict = district === "all" ? "" : getDistrictName(district);
-    const targetUpazila = upazila === "all" ? "" : getUpazilaName(upazila);
-    return AVAILABILITY_POSTS.filter(
-      (post) =>
-        (bloodGroup === "all" || post.bloodGroup === bloodGroup) &&
-        (!targetDistrict || post.district === targetDistrict) &&
-        (!targetUpazila || post.upazila === targetUpazila),
-    );
-  }, [bloodGroup, district, upazila]);
+  const districtName = district === "all" ? "" : getDistrictName(district);
+  const upazilaName = upazila === "all" ? "" : getUpazilaName(upazila);
+  const query = useApiQuery(
+    `public-availability:${bloodGroup}:${districtName}:${upazilaName}`,
+    (signal) =>
+      getPublicAvailability(
+        {
+          bloodGroup: bloodGroup === "all" ? undefined : bloodGroup,
+          district: districtName || undefined,
+          upazila: upazilaName || undefined,
+          limit: 50,
+        },
+        signal,
+      ),
+  );
+  const posts = query.data?.items ?? [];
 
   const hasFilters =
     bloodGroup !== "all" || district !== "all" || upazila !== "all";
@@ -133,7 +144,7 @@ export function LiveAvailabilityView() {
               {posts.length === 1 ? "post" : "posts"}
             </p>
             <p className="mt-1 text-[11px] text-on-surface-variant">
-              Preview directory — live availability API sync is not connected yet.
+              Only donors who opted in to share contact details appear here.
             </p>
           </div>
           <p className="inline-flex items-center gap-1.5 text-xs text-on-surface-variant">
@@ -142,7 +153,11 @@ export function LiveAvailabilityView() {
           </p>
         </div>
 
-        {posts.length === 0 ? (
+        {query.isLoading && !query.data ? (
+          <LoadingPanel rows={4} />
+        ) : query.error ? (
+          <ErrorState message={query.error} onRetry={query.refetch} />
+        ) : posts.length === 0 ? (
           <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-outline-variant bg-surface-lowest px-6 py-12 text-center">
             <span className="grid size-12 place-items-center rounded-full bg-surface-container text-primary">
               <SearchX className="size-5" aria-hidden="true" />
@@ -200,13 +215,15 @@ export function LiveAvailabilityView() {
                       {post.area}
                     </span>
                     <span className="font-mono text-xs text-success">
-                      {post.window}
+                      {post.availableTime}
                     </span>
                   </div>
 
-                  <p className="text-sm leading-relaxed text-on-surface-variant">
-                    {post.note}
-                  </p>
+                  {post.note && (
+                    <p className="text-sm leading-relaxed text-on-surface-variant">
+                      {post.note}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex items-center justify-between gap-3 border-t border-outline-variant pt-4">
