@@ -67,24 +67,32 @@ function donorLabel(request: BloodRequest): string {
   );
 }
 
-function nextStatusActions(status: string): {
+type RequestAction = {
   label: string;
   target: RequestStatus;
   tone: "default" | "danger";
-}[] {
-  if (status === "pending") {
-    return [
-      { label: "Start", target: "in_progress", tone: "default" },
-      { label: "Cancel", target: "canceled", tone: "danger" },
-    ];
-  }
-  if (status === "in_progress") {
-    return [
-      { label: "Mark Done", target: "done", tone: "default" },
-      { label: "Cancel", target: "canceled", tone: "danger" },
-    ];
-  }
-  return [];
+};
+
+// Only volunteers can advance the request workflow, and only an in-progress
+// request can move to done/canceled. Pending requests await a donor accept.
+function nextStatusActions(
+  status: string,
+  role: "admin" | "volunteer",
+): RequestAction[] {
+  if (role !== "volunteer" || status !== "in_progress") return [];
+  return [
+    { label: "Mark Done", target: "done", tone: "default" },
+    { label: "Cancel", target: "canceled", tone: "danger" },
+  ];
+}
+
+// Explains why a row has no status buttons without exposing hidden powers.
+function statusHint(status: string, role: "admin" | "volunteer"): string {
+  if (role !== "volunteer") return "";
+  if (status === "pending") return "Awaiting donor";
+  if (status === "done") return "Completed";
+  if (status === "canceled") return "Closed";
+  return "";
 }
 
 // What: shared all-blood-requests view used by admin and volunteer portals.
@@ -151,6 +159,10 @@ export function AllBloodRequestsView({
           ? caught.message
           : "Could not update the request status. Please try again.",
       );
+      // A 409 means another actor changed the request; refresh the queue.
+      if (caught instanceof ApiError && caught.status === 409) {
+        query.refetch();
+      }
     } finally {
       setBusyId(null);
     }
@@ -269,7 +281,8 @@ export function AllBloodRequestsView({
               </thead>
               <tbody>
                 {items.map((request) => {
-                  const actions = nextStatusActions(request.status);
+                  const actions = nextStatusActions(request.status, role);
+                  const hint = statusHint(request.status, role);
                   const busy = busyId === request.id;
                   return (
                     <tr
@@ -324,8 +337,8 @@ export function AllBloodRequestsView({
                                 {action.label}
                               </button>
                             ))}
-                          {!busy && actions.length === 0 && (
-                            <span className="text-xs text-on-surface-variant">Final</span>
+                          {!busy && actions.length === 0 && hint && (
+                            <span className="text-xs text-on-surface-variant">{hint}</span>
                           )}
                           {isAdmin && (
                             <button
@@ -350,7 +363,8 @@ export function AllBloodRequestsView({
           {/* Mobile/tablet cards */}
           <ul className="flex flex-col divide-y divide-outline-variant lg:hidden">
             {items.map((request) => {
-              const actions = nextStatusActions(request.status);
+              const actions = nextStatusActions(request.status, role);
+              const hint = statusHint(request.status, role);
               const busy = busyId === request.id;
               return (
                 <li key={request.id} className="flex flex-col gap-3 p-4">
@@ -405,6 +419,11 @@ export function AllBloodRequestsView({
                           {action.label}
                         </button>
                       ))}
+                    {!busy && actions.length === 0 && hint && (
+                      <span className="text-xs font-medium text-on-surface-variant">
+                        {hint}
+                      </span>
+                    )}
                     {isAdmin && (
                       <button
                         type="button"
