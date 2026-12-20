@@ -54,6 +54,7 @@ type ProfileFormState = {
   districtId: string;
   upazilaId: string;
   avatarUrl: string;
+  donorSearchConsent: boolean;
 };
 
 // Shared field wrapper: keeps labels/inputs aligned and screen-reader friendly.
@@ -102,6 +103,7 @@ const toFormState = (profile: UserProfile): ProfileFormState => {
     districtId: district?.id ?? "",
     upazilaId: upazila?.id ?? "",
     avatarUrl: profile.avatarUrl,
+    donorSearchConsent: profile.donorSearchConsent === true,
   };
 };
 
@@ -221,6 +223,7 @@ function ProfileForm({
         donorAvailability: form.donorAvailability.trim(),
         district: getDistrictById(form.districtId)?.name ?? "",
         upazila: getUpazilaById(form.upazilaId)?.name ?? "",
+        donorSearchConsent: form.donorSearchConsent,
       });
       setIsEditing(false);
       setNotice("Profile updated successfully.");
@@ -346,6 +349,12 @@ function ProfileForm({
               ["Donor Availability", profile.donorAvailability || "Not provided"],
               ["District", profile.district || "—"],
               ["Upazila", profile.upazila || "—"],
+              [
+                "Registered Donor Search",
+                profile.donorSearchConsent
+                  ? "Listed — visible to public search"
+                  : "Hidden — consent not given",
+              ],
             ].map(([label, value]) => (
               <div key={label} className="min-w-0">
                 <dt className="text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">
@@ -455,6 +464,29 @@ function ProfileForm({
                 className={dashboardSelectClass}
               />
             </Field>
+
+            <div className="sm:col-span-2">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-outline-variant bg-surface-low p-4">
+                <input
+                  type="checkbox"
+                  checked={form.donorSearchConsent}
+                  onChange={(event) =>
+                    setField("donorSearchConsent", event.target.checked)
+                  }
+                  className="mt-0.5 size-4 shrink-0 rounded border-outline-variant accent-[var(--primary)]"
+                />
+                <span className="flex flex-col gap-1">
+                  <span className="text-sm font-semibold text-foreground">
+                    List my profile in Registered Donor Search
+                  </span>
+                  <span className="text-xs leading-relaxed text-on-surface-variant">
+                    Only your name, blood group, district and upazila are shown.
+                    Phone and email stay private unless you post on Live
+                    Availability with contact sharing enabled.
+                  </span>
+                </span>
+              </label>
+            </div>
 
             <div className="sm:col-span-2">
               <Field

@@ -13,6 +13,7 @@ export type UserProfile = {
   avatarUrl: string;
   role: string;
   isBlocked: boolean;
+  donorSearchConsent: boolean;
 };
 
 export type PersonalDetails = {
