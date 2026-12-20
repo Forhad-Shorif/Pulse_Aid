@@ -6,6 +6,10 @@ import type { AdminAnalytics } from "@/lib/types/admin-analytics";
 import type { AdminUser } from "@/lib/types/admin-user";
 import type { Announcement } from "@/lib/types/announcement";
 import type {
+  AvailabilityPost,
+  PublicAvailabilityPost,
+} from "@/lib/types/availability";
+import type {
   ApiMeta,
   PagedResult,
   PaginationMeta,
@@ -121,6 +125,41 @@ const toBloodRequest = (raw: RawRecord): BloodRequest => {
     createdAt: pick(raw, "createdAt"),
   };
 };
+
+const toAvailabilityPost = (raw: RawRecord): AvailabilityPost => {
+  const status = normalizeStatus(pick(raw, "status"));
+  return {
+    id: getId(raw),
+    bloodGroup: pick(raw, "bloodGroup", "group"),
+    availableTime: pick(raw, "availableTime", "availableText", "window"),
+    district: pick(raw, "district"),
+    upazila: pick(raw, "upazila"),
+    area: pick(raw, "area"),
+    phone: pick(raw, "phone", "contactPhone"),
+    email: pick(raw, "email", "contactEmail"),
+    note: pick(raw, "note"),
+    status: status === "paused" ? "paused" : "active",
+    consentToShowContact: raw.consentToShowContact === true,
+    createdAt: pick(raw, "createdAt"),
+    updatedAt: pick(raw, "updatedAt"),
+  };
+};
+
+const toPublicAvailabilityPost = (raw: RawRecord): PublicAvailabilityPost => ({
+  id: getId(raw),
+  name: pick(raw, "name", "donorName"),
+  bloodGroup: pick(raw, "bloodGroup", "group"),
+  availableTime: pick(raw, "availableTime", "availableText", "window"),
+  district: pick(raw, "district"),
+  upazila: pick(raw, "upazila"),
+  area: pick(raw, "area"),
+  phone: pick(raw, "phone", "contactPhone"),
+  email: pick(raw, "email", "contactEmail"),
+  note: pick(raw, "note"),
+  status: normalizeStatus(pick(raw, "status")) === "paused" ? "paused" : "active",
+  createdAt: pick(raw, "createdAt"),
+  updatedAt: pick(raw, "updatedAt"),
+});
 
 const toDonation = (raw: RawRecord): DonationRecord => {
   const request = asRecord(raw.request ?? raw.donationRequest);
@@ -390,6 +429,81 @@ export async function cancelDonationCommitment(donationId: string) {
     `/donations/${encodeURIComponent(donationId)}/status`,
     { method: "PATCH", body: { status: "canceled" } },
   );
+}
+
+// ─── Availability ─────────────────────────────────────────────────────────
+
+export async function getMyAvailability(
+  signal: AbortSignal,
+): Promise<AvailabilityPost[]> {
+  const data = await apiFetch<unknown>(
+    "/availability/my",
+    signalOption(signal),
+  );
+  return Array.isArray(data)
+    ? data.map((item) => toAvailabilityPost(asRecord(item)))
+    : [];
+}
+
+export async function createAvailability(
+  body: Record<string, string | boolean>,
+): Promise<AvailabilityPost> {
+  const data = await apiFetch<unknown>("/availability", {
+    method: "POST",
+    body,
+  });
+  return toAvailabilityPost(asRecord(data));
+}
+
+export async function updateAvailability(
+  availabilityId: string,
+  body: Record<string, string | boolean>,
+): Promise<AvailabilityPost> {
+  const data = await apiFetch<unknown>(
+    `/availability/${encodeURIComponent(availabilityId)}`,
+    { method: "PATCH", body },
+  );
+  return toAvailabilityPost(asRecord(data));
+}
+
+export async function deleteAvailability(availabilityId: string) {
+  return apiFetch<unknown>(
+    `/availability/${encodeURIComponent(availabilityId)}`,
+    { method: "DELETE" },
+  );
+}
+
+type PublicAvailabilityFilters = {
+  bloodGroup?: string;
+  district?: string;
+  upazila?: string;
+  includeCompatible?: boolean;
+  page?: number;
+  limit?: number;
+};
+
+// Public live directory; only active, consent-shared posts come back.
+export async function getPublicAvailability(
+  filters: PublicAvailabilityFilters,
+  signal: AbortSignal,
+): Promise<PagedResult<PublicAvailabilityPost>> {
+  const { data, meta } = await apiFetchPage<unknown>(
+    withQuery("/availability", { ...filters, limit: filters.limit ?? 50 }),
+    signalOption(signal),
+  );
+  return toPagedResult(data, meta, toPublicAvailabilityPost);
+}
+
+// Public detail for one live availability post by shareable id.
+export async function getPublicAvailabilityById(
+  availabilityId: string,
+  signal: AbortSignal,
+): Promise<PublicAvailabilityPost> {
+  const data = await apiFetch<unknown>(
+    `/availability/${encodeURIComponent(availabilityId)}`,
+    signalOption(signal),
+  );
+  return toPublicAvailabilityPost(asRecord(data));
 }
 
 // ─── Blood camps ────────────────────────────────────────────────────────────

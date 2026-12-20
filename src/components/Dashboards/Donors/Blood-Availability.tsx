@@ -2,6 +2,8 @@
 
 import {
   CalendarClock,
+  Eye,
+  EyeOff,
   Mail,
   MapPin,
   Pause,
@@ -25,6 +27,14 @@ import {
 } from "@/components/ui/dialog";
 
 import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
+import { clearApiQueryCache, useApiQuery } from "@/hooks/useApiQuery";
+import { ApiError } from "@/lib/api/client";
+import {
+  createAvailability,
+  deleteAvailability,
+  getMyAvailability,
+  updateAvailability,
+} from "@/lib/api/dashboard";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
 import {
   getDistrictById,
@@ -32,8 +42,11 @@ import {
 } from "@/lib/constants/districts";
 import {
   getUpazilaById,
+  getUpazilaByName,
   isValidUpazilaForDistrict,
 } from "@/lib/constants/upazilas";
+import type { AvailabilityPost } from "@/lib/types/availability";
+import { showToast } from "@/lib/utils/toast";
 
 import {
   ConfirmDialog,
@@ -42,30 +55,24 @@ import {
   dashboardSelectClass,
   dashboardTextareaClass,
   EmptyState,
+  ErrorState,
+  LoadingPanel,
   StatusBadge,
 } from "@/components/Dashboards/DashboardUi";
 
 const DEFAULT_DISTRICT_ID = getDistrictByName("Dhaka")?.id ?? "";
 
-type AvailabilityPost = {
-  id: string;
+type AvailabilityFormValues = {
   bloodGroup: string;
   availableTime: string;
   districtId: string;
   upazilaId: string;
-  district: string;
-  upazila: string;
   area: string;
   phone: string;
   email: string;
   note: string;
-  active: boolean;
+  consentToShowContact: boolean;
 };
-
-type AvailabilityFormValues = Omit<
-  AvailabilityPost,
-  "id" | "active" | "district" | "upazila"
->;
 
 const EMPTY_FORM: AvailabilityFormValues = {
   bloodGroup: "O+",
@@ -76,6 +83,7 @@ const EMPTY_FORM: AvailabilityFormValues = {
   phone: "",
   email: "",
   note: "",
+  consentToShowContact: false,
 };
 
 function Field({
@@ -103,11 +111,12 @@ function AvailabilityForm({
 }: {
   initial: AvailabilityFormValues;
   isEditing: boolean;
-  onSave: (values: AvailabilityFormValues) => void;
+  onSave: (values: AvailabilityFormValues) => Promise<void>;
   onCancel: () => void;
 }) {
   const [form, setForm] = useState<AvailabilityFormValues>(initial);
   const [error, setError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   function setField<K extends keyof AvailabilityFormValues>(
     key: K,
@@ -126,8 +135,9 @@ function AvailabilityForm({
     }));
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSaving) return;
 
     if (!form.availableTime.trim()) {
       setError("Please enter when you are available.");
@@ -159,14 +169,22 @@ function AvailabilityForm({
       phone: form.phone.trim(),
       email: form.email.trim(),
       note: form.note.trim(),
+      consentToShowContact: form.consentToShowContact,
     };
 
-    console.log("[PulseAid][BloodAvailability] submit", {
-      ...payload,
-      district: getDistrictById(form.districtId)?.name ?? "",
-      upazila: getUpazilaById(form.upazilaId)?.name ?? "",
-    });
-    onSave(payload);
+    setError(null);
+    setIsSaving(true);
+    try {
+      await onSave(payload);
+    } catch (caught) {
+      setError(
+        caught instanceof ApiError
+          ? caught.message
+          : "Could not save this availability post. Please try again.",
+      );
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -266,6 +284,24 @@ function AvailabilityForm({
           />
         </Field>
 
+        <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-outline-variant bg-surface-low p-3 sm:col-span-2">
+          <input
+            type="checkbox"
+            checked={form.consentToShowContact}
+            onChange={(event) =>
+              setField("consentToShowContact", event.target.checked)
+            }
+            className="mt-0.5 size-4 shrink-0 rounded border-outline-variant accent-[var(--primary)]"
+          />
+          <span className="text-xs leading-relaxed text-on-surface-variant">
+            <span className="block font-semibold text-foreground">
+              Show my phone and email in the public live availability directory
+            </span>
+            Off by default. Without this consent your post stays private to your
+            dashboard and patients cannot see it.
+          </span>
+        </label>
+
         {error && (
           <p
             role="alert"
@@ -286,24 +322,59 @@ function AvailabilityForm({
         </button>
         <button
           type="submit"
-          className="pulse-btn inline-flex h-10 items-center justify-center gap-2 px-5 text-sm font-semibold"
+          disabled={isSaving}
+          className="pulse-btn inline-flex h-10 items-center justify-center gap-2 px-5 text-sm font-semibold disabled:opacity-60"
         >
           <Radio className="size-4" aria-hidden="true" />
-          {isEditing ? "Save Changes" : "Publish Availability"}
+          {isSaving
+            ? "Saving..."
+            : isEditing
+              ? "Save Changes"
+              : "Publish Availability"}
         </button>
       </DialogFooter>
     </form>
   );
 }
 
+// Maps a saved post back to form ids; district/upazila names resolve through
+// the shared datasets so editing never sends a mismatched pair.
+function postToFormValues(post: AvailabilityPost): AvailabilityFormValues {
+  const district = getDistrictByName(post.district);
+  const districtId = district?.id ?? DEFAULT_DISTRICT_ID;
+  const upazila = getUpazilaByName(post.upazila, districtId);
+  return {
+    bloodGroup: post.bloodGroup,
+    availableTime: post.availableTime,
+    districtId,
+    upazilaId: upazila?.id ?? "",
+    area: post.area,
+    phone: post.phone,
+    email: post.email,
+    note: post.note,
+    consentToShowContact: post.consentToShowContact,
+  };
+}
+
 export function BloodAvailabilitySection() {
-  const [posts, setPosts] = useState<AvailabilityPost[]>([]);
   const [formOpen, setFormOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<AvailabilityPost | null>(null);
   const [deletingPost, setDeletingPost] = useState<AvailabilityPost | null>(
     null,
   );
   const [notice, setNotice] = useState<string | null>(null);
+
+  const query = useApiQuery("my-availability", (signal) =>
+    getMyAvailability(signal),
+  );
+  const posts = query.data ?? [];
+
+  // Reloads the owner list after a mutation and clears cached public pages so
+  // new, paused, or withdrawn posts update on the next view.
+  function refreshPosts() {
+    clearApiQueryCache();
+    query.refetch();
+  }
 
   function openCreate() {
     setEditingPost(null);
@@ -317,63 +388,65 @@ export function BloodAvailabilitySection() {
     setFormOpen(true);
   }
 
-  function handleSave(values: AvailabilityFormValues) {
-    const district = getDistrictById(values.districtId)?.name ?? "";
-    const upazila = getUpazilaById(values.upazilaId)?.name ?? "";
+  async function handleSave(values: AvailabilityFormValues) {
+    const body = {
+      bloodGroup: values.bloodGroup,
+      availableTime: values.availableTime,
+      district: getDistrictById(values.districtId)?.name ?? "",
+      upazila: getUpazilaById(values.upazilaId)?.name ?? "",
+      area: values.area,
+      phone: values.phone,
+      email: values.email,
+      note: values.note,
+      consentToShowContact: values.consentToShowContact,
+    };
 
     if (editingPost) {
-      setPosts((previous) =>
-        previous.map((post) =>
-          post.id === editingPost.id
-            ? { ...post, ...values, district, upazila }
-            : post,
-        ),
-      );
-      setNotice("Availability post updated for this session.");
+      await updateAvailability(editingPost.id, body);
+      setNotice("Availability post updated.");
     } else {
-      setPosts((previous) => [
-        {
-          id: `availability-${Date.now()}`,
-          ...values,
-          district,
-          upazila,
-          active: true,
-        },
-        ...previous,
-      ]);
-      setNotice("Availability post published for this session.");
+      await createAvailability(body);
+      setNotice("Availability post published.");
     }
+    refreshPosts();
     setFormOpen(false);
     setEditingPost(null);
   }
 
-  function togglePost(post: AvailabilityPost) {
-    console.log("[PulseAid][BloodAvailability] toggle", {
-      id: post.id,
-      active: !post.active,
-    });
-    setPosts((previous) =>
-      previous.map((entry) =>
-        entry.id === post.id ? { ...entry, active: !entry.active } : entry,
-      ),
-    );
-    setNotice(
-      post.active
-        ? "Availability post paused for this session."
-        : "Availability post resumed for this session.",
-    );
+  async function togglePost(post: AvailabilityPost) {
+    const nextStatus = post.status === "active" ? "paused" : "active";
+    try {
+      await updateAvailability(post.id, { status: nextStatus });
+      refreshPosts();
+      setNotice(
+        nextStatus === "paused"
+          ? "Availability post paused and hidden from public results."
+          : "Availability post resumed.",
+      );
+    } catch (caught) {
+      showToast.error(
+        caught instanceof ApiError
+          ? caught.message
+          : "Could not update this availability post.",
+      );
+    }
   }
 
   async function deletePost() {
     if (!deletingPost) return;
-    console.log("[PulseAid][BloodAvailability] delete", {
-      id: deletingPost.id,
-    });
-    setPosts((previous) =>
-      previous.filter((post) => post.id !== deletingPost.id),
-    );
-    setNotice("Availability post removed for this session.");
-    setDeletingPost(null);
+    const target = deletingPost;
+    try {
+      await deleteAvailability(target.id);
+      refreshPosts();
+      setNotice("Availability post removed.");
+      setDeletingPost(null);
+    } catch (caught) {
+      showToast.error(
+        caught instanceof ApiError
+          ? caught.message
+          : "Could not remove this availability post.",
+      );
+    }
   }
 
   return (
@@ -385,8 +458,7 @@ export function BloodAvailabilitySection() {
           </h2>
           <p className="mt-0.5 text-xs leading-relaxed text-on-surface-variant">
             Let nearby patients find your area and contact you directly. Posts
-            are logged to the browser console until the backend endpoint is
-            connected.
+            stay private until you turn on public contact visibility.
           </p>
         </div>
         <button
@@ -416,7 +488,11 @@ export function BloodAvailabilitySection() {
         </p>
       )}
 
-      {posts.length === 0 ? (
+      {query.isLoading && !query.data ? (
+        <LoadingPanel rows={3} />
+      ) : query.error ? (
+        <ErrorState message={query.error} onRetry={query.refetch} />
+      ) : posts.length === 0 ? (
         <EmptyState
           title="No availability posts yet"
           description="Publish your blood group, area, and available window so nearby patients can reach you during an emergency."
@@ -453,7 +529,7 @@ export function BloodAvailabilitySection() {
                       </p>
                     </div>
                   </div>
-                  <StatusBadge status={post.active ? "active" : "paused"} />
+                  <StatusBadge status={post.status} />
                 </div>
 
                 <div className="flex flex-col gap-1.5 text-xs text-on-surface-variant">
@@ -474,6 +550,16 @@ export function BloodAvailabilitySection() {
                   <span className="inline-flex items-center gap-1.5 break-all">
                     <Mail className="size-3.5 shrink-0" aria-hidden="true" />
                     {post.email}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    {post.consentToShowContact ? (
+                      <Eye className="size-3.5 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <EyeOff className="size-3.5 shrink-0" aria-hidden="true" />
+                    )}
+                    {post.consentToShowContact
+                      ? "Visible in the public live directory"
+                      : "Hidden from public directory (consent off)"}
                   </span>
                 </div>
 
@@ -498,12 +584,12 @@ export function BloodAvailabilitySection() {
                   onClick={() => togglePost(post)}
                   className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-3 text-xs font-semibold text-foreground transition-colors hover:bg-surface-low"
                 >
-                  {post.active ? (
+                  {post.status === "active" ? (
                     <Pause className="size-3.5" aria-hidden="true" />
                   ) : (
                     <Play className="size-3.5" aria-hidden="true" />
                   )}
-                  {post.active ? "Pause" : "Resume"}
+                  {post.status === "active" ? "Pause" : "Resume"}
                 </button>
                 <button
                   type="button"
@@ -527,18 +613,7 @@ export function BloodAvailabilitySection() {
           <AvailabilityForm
             key={editingPost?.id ?? "new"}
             initial={
-              editingPost
-                ? {
-                    bloodGroup: editingPost.bloodGroup,
-                    availableTime: editingPost.availableTime,
-                    districtId: editingPost.districtId,
-                    upazilaId: editingPost.upazilaId,
-                    area: editingPost.area,
-                    phone: editingPost.phone,
-                    email: editingPost.email,
-                    note: editingPost.note,
-                  }
-                : EMPTY_FORM
+              editingPost ? postToFormValues(editingPost) : EMPTY_FORM
             }
             isEditing={Boolean(editingPost)}
             onSave={handleSave}
@@ -561,7 +636,7 @@ export function BloodAvailabilitySection() {
           if (!open) setDeletingPost(null);
         }}
         title="Delete availability post?"
-        description="This removes the post from your dashboard for this session. You can publish a new one anytime."
+        description="This permanently removes the post from your dashboard and the public live directory. You can publish a new one anytime."
         confirmLabel="Delete Post"
         onConfirm={deletePost}
       />

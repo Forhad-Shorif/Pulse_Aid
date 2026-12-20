@@ -24,8 +24,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  ErrorState,
+  LoadingPanel,
+} from "@/components/Dashboards/DashboardUi";
 import { InitialsAvatar } from "@/components/shared/InitialsAvatar";
 import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
+import { useApiQuery } from "@/hooks/useApiQuery";
+import { getPublicAvailability } from "@/lib/api/dashboard";
 import {
   BLOOD_GROUPS,
   CAN_RECEIVE_FROM,
@@ -38,15 +44,10 @@ import {
   getDistrictName,
 } from "@/lib/constants/districts";
 import { getUpazilaName } from "@/lib/constants/upazilas";
-import {
-  AVAILABILITY_POSTS,
-  REGISTERED_DONORS,
-} from "@/lib/data/public-demo";
+import { REGISTERED_DONORS } from "@/lib/data/public-demo";
+import type { PublicAvailabilityPost } from "@/lib/types/availability";
 import type { BloodGroup } from "@/lib/types/blood-group";
-import type {
-  PublicAvailabilityPost,
-  RegisteredDonor,
-} from "@/lib/types/public-directory";
+import type { RegisteredDonor } from "@/lib/types/public-directory";
 import { copyToClipboard } from "@/lib/utils/clipboard";
 import { showToast } from "@/lib/utils/toast";
 import { cn } from "@/lib/utils";
@@ -219,20 +220,31 @@ function SearchDonorsContent({
     });
   }, [applied]);
 
-  // Live availability posts filter against the current form values.
-  const availabilityResults = useMemo(() => {
-    const compatibleGroups = CAN_RECEIVE_FROM[bloodGroup];
-    const targetDistrict = district === "all" ? "" : getDistrictName(district);
-    const targetUpazila = upazila === "all" ? "" : getUpazilaName(upazila);
-    return AVAILABILITY_POSTS.filter((post) => {
-      const groupMatch =
-        post.bloodGroup === bloodGroup ||
-        (includeCompatible && compatibleGroups.includes(post.bloodGroup));
-      const districtMatch = !targetDistrict || post.district === targetDistrict;
-      const upazilaMatch = !targetUpazila || post.upazila === targetUpazila;
-      return groupMatch && districtMatch && upazilaMatch;
-    });
-  }, [bloodGroup, district, upazila, includeCompatible]);
+  // Live availability posts come from the public backend endpoint and refetch
+  // whenever the tab filters change. Only active, consented donor posts return.
+  const availabilityQuery = useApiQuery(
+    mode === "availability"
+      ? `public-availability:${bloodGroup}:${district}:${upazila}:${includeCompatible}`
+      : null,
+    (signal) =>
+      getPublicAvailability(
+        {
+          bloodGroup,
+          district:
+            district === "all"
+              ? undefined
+              : getDistrictName(district) || undefined,
+          upazila:
+            upazila === "all"
+              ? undefined
+              : getUpazilaName(upazila) || undefined,
+          includeCompatible,
+          limit: 50,
+        },
+        signal,
+      ),
+  );
+  const availabilityResults = availabilityQuery.data?.items ?? [];
 
   function selectDistrict(next: string) {
     setDistrict(next);
@@ -555,10 +567,9 @@ function SearchDonorsContent({
                 </h2>
                 <p className="mt-0.5 text-sm text-on-surface-variant">
                   Showing {availabilityResults.length} live availability{" "}
-                  {availabilityResults.length === 1 ? "post" : "posts"} — direct
-                  phone &amp; email contact
+                  {availabilityResults.length === 1 ? "post" : "posts"} — active
+                  donors who consented to share direct contact details
                 </p>
-                <PreviewDataNote />
               </div>
               <Link href="/dashboard/donors" className={secondaryBtn}>
                 <MapPin className="size-4 text-primary" aria-hidden="true" />
@@ -566,7 +577,14 @@ function SearchDonorsContent({
               </Link>
             </div>
 
-            {availabilityResults.length === 0 ? (
+            {availabilityQuery.isLoading && !availabilityQuery.data ? (
+              <LoadingPanel rows={4} />
+            ) : availabilityQuery.error ? (
+              <ErrorState
+                message={availabilityQuery.error}
+                onRetry={availabilityQuery.refetch}
+              />
+            ) : availabilityResults.length === 0 ? (
               <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-outline-variant bg-surface-lowest px-6 py-12 text-center">
                 <span className="grid size-12 place-items-center rounded-full bg-surface-container text-primary">
                   <Search className="size-5" aria-hidden="true" />
@@ -635,13 +653,15 @@ function SearchDonorsContent({
                           {post.area}
                         </span>
                         <span className="font-mono text-xs text-success">
-                          {post.window}
+                          {post.availableTime}
                         </span>
                       </div>
 
-                      <p className="text-sm leading-relaxed text-on-surface-variant">
-                        {post.note}
-                      </p>
+                      {post.note && (
+                        <p className="text-sm leading-relaxed text-on-surface-variant">
+                          {post.note}
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-outline-variant pt-4">
@@ -704,7 +724,7 @@ function SearchDonorsContent({
                   {contactPost.district}, {contactPost.upazila} · {contactPost.area}
                 </p>
                 <p className="font-mono text-xs text-success">
-                  {contactPost.window}
+                  {contactPost.availableTime}
                 </p>
               </div>
 

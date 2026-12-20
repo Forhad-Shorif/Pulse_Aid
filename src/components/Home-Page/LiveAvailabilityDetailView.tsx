@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import {
-  AlertCircle,
   ArrowLeft,
   BadgeCheck,
   Copy,
@@ -14,12 +13,19 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+import {
+  ErrorState,
+  formatDhakaDate,
+  LoadingPanel,
+} from "@/components/Dashboards/DashboardUi";
 import { InitialsAvatar } from "@/components/shared/InitialsAvatar";
+import { useApiQuery } from "@/hooks/useApiQuery";
+import { getPublicAvailabilityById } from "@/lib/api/dashboard";
 import {
   BLOOD_GROUPS,
   CAN_DONATE_TO,
+  isBloodGroup,
 } from "@/lib/constants/blood";
-import { AVAILABILITY_POSTS } from "@/lib/data/public-demo";
 import { copyToClipboard } from "@/lib/utils/clipboard";
 import { showToast } from "@/lib/utils/toast";
 
@@ -27,13 +33,16 @@ const secondaryBtn =
   "inline-flex items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface-low px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40";
 
 // What: public detail view for one live donor availability post.
-// Why: gives patients the donor's readiness history, coverage area, compatible
-// recipient groups, and direct contact actions from a shareable URL.
-// How: looks up the post from the local preview dataset by route id, renders
-// an honest not-found state when missing, and uses clipboard helpers for
-// location, phone, email, and link sharing.
+// Why: gives patients the donor's readiness window, coverage area, compatible
+// recipient groups, and consented contact actions from a shareable URL.
+// How: fetches `/availability/:id` (active + consented posts only), renders
+// loading/error states with retry, and uses clipboard helpers for contact
+// actions and link sharing.
 export function LiveAvailabilityDetailView({ postId }: { postId: string }) {
-  const post = AVAILABILITY_POSTS.find((item) => item.id === postId);
+  const query = useApiQuery(`public:availability:${postId}`, (signal) =>
+    getPublicAvailabilityById(postId, signal),
+  );
+  const post = query.data;
 
   async function copyText(text: string, successMessage: string) {
     if (!text.trim()) {
@@ -45,25 +54,25 @@ export function LiveAvailabilityDetailView({ postId }: { postId: string }) {
     else showToast.error("Could not copy. Please copy it manually.");
   }
 
-  if (!post) {
+  if (query.isLoading && !post) {
+    return (
+      <section className="mx-auto w-full max-w-7xl px-4 py-8 pb-24 sm:px-6 md:py-12">
+        <LoadingPanel rows={5} />
+      </section>
+    );
+  }
+
+  if (!post || query.error) {
     return (
       <section className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
-        <div
-          role="alert"
-          className="flex flex-col items-center gap-4 rounded-2xl border border-outline-variant bg-surface-lowest px-6 py-12 text-center"
-        >
-          <span className="grid size-12 place-items-center rounded-full bg-surface-container text-primary">
-            <AlertCircle className="size-6" aria-hidden="true" />
-          </span>
-          <div className="max-w-md">
-            <h1 className="font-heading text-xl font-bold text-foreground">
-              Availability post not found
-            </h1>
-            <p className="mt-1.5 text-sm leading-relaxed text-on-surface-variant">
-              This donor availability post may have expired or been removed.
-              Browse all live availability posts to find an available donor.
-            </p>
-          </div>
+        <ErrorState
+          message={
+            query.error ||
+            "This availability post is no longer available. It may be paused, removed, or no longer shared publicly."
+          }
+          onRetry={query.refetch}
+        />
+        <div className="mt-6 flex justify-center">
           <Link
             href="/live-availability"
             className="pulse-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold"
@@ -76,10 +85,13 @@ export function LiveAvailabilityDetailView({ postId }: { postId: string }) {
     );
   }
 
-  const compatibleRecipients = BLOOD_GROUPS.filter((group) =>
-    CAN_DONATE_TO[post.bloodGroup].includes(group),
-  );
-  const locationText = `${post.area}, ${post.upazila}, ${post.district}`;
+  const donorGroup = isBloodGroup(post.bloodGroup) ? post.bloodGroup : null;
+  const compatibleRecipients = donorGroup
+    ? BLOOD_GROUPS.filter((group) => CAN_DONATE_TO[donorGroup].includes(group))
+    : [];
+  const locationText = [post.area, post.upazila, post.district]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-8 pb-24 sm:px-6 md:py-12">
@@ -149,7 +161,7 @@ export function LiveAvailabilityDetailView({ postId }: { postId: string }) {
               </h2>
             </div>
             <p className="max-w-prose text-[15px] leading-relaxed text-pretty text-on-surface-variant">
-              {post.note}
+              {post.note || "No additional note shared by this donor."}
             </p>
           </div>
 
@@ -162,8 +174,9 @@ export function LiveAvailabilityDetailView({ postId }: { postId: string }) {
               </h2>
             </div>
             <div className="flex flex-col gap-1">
-              <p className="text-sm font-semibold text-foreground">{post.area}</p>
-              <p className="text-sm text-on-surface-variant">{post.hospitals}</p>
+              <p className="text-sm font-semibold text-foreground">
+                {post.area || "Area not specified"}
+              </p>
               <p className="text-xs text-on-surface-variant">
                 District: {post.district} • Upazila: {post.upazila}
               </p>
@@ -178,44 +191,42 @@ export function LiveAvailabilityDetailView({ postId }: { postId: string }) {
             </button>
           </div>
 
-          {/* Readiness & history */}
+          {/* Post details */}
           <div className="flex flex-col gap-3 border-t border-outline-variant pt-6">
             <div className="flex items-center gap-2">
               <ShieldCheck className="size-5 text-primary" aria-hidden="true" />
               <h2 className="font-heading text-lg font-bold text-foreground">
-                Readiness &amp; Donation History
+                Availability Post Details
               </h2>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="flex flex-col gap-1 rounded-xl border border-outline-variant bg-surface-low p-3.5">
-                <span className="font-mono text-base font-bold text-foreground tabular-nums">
-                  {post.donations}
+                <span className="font-mono text-base font-bold text-foreground">
+                  {post.bloodGroup}
                 </span>
                 <span className="text-xs text-on-surface-variant">
-                  Completed Donations
+                  Donor Blood Group
                 </span>
               </div>
               <div className="flex flex-col gap-1 rounded-xl border border-outline-variant bg-surface-low p-3.5">
-                <span className="font-mono text-base font-bold text-foreground tabular-nums">
-                  ~{post.responseMinutes} min
+                <span className="font-mono text-base font-bold text-success">
+                  {post.availableTime}
                 </span>
                 <span className="text-xs text-on-surface-variant">
-                  Usually replies in
+                  Availability Window
                 </span>
               </div>
               <div className="flex flex-col gap-1 rounded-xl border border-outline-variant bg-surface-low p-3.5">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-success">
-                  <BadgeCheck className="size-4" aria-hidden="true" />
-                  90-day recovery cleared
+                <span className="text-base font-bold text-foreground">
+                  {formatDhakaDate(post.createdAt) || "Recently"}
                 </span>
-                <span className="text-xs leading-relaxed text-on-surface-variant">
-                  {post.lastDonated}
-                </span>
+                <span className="text-xs text-on-surface-variant">Posted</span>
               </div>
             </div>
-            <p className="inline-flex items-center gap-1.5 text-xs text-on-surface-variant">
-              <ShieldCheck className="size-4 text-success" aria-hidden="true" />
-              BMDC-aligned 90-day eligibility verified
+            <p className="inline-flex items-start gap-1.5 text-xs leading-relaxed text-on-surface-variant">
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+              This is a voluntary readiness post, not a medical eligibility
+              certification. Always complete hospital blood-bank screening.
             </p>
           </div>
 
@@ -252,9 +263,11 @@ export function LiveAvailabilityDetailView({ postId }: { postId: string }) {
               Availability Window
             </span>
             <p className="font-mono text-base font-bold text-success">
-              {post.window}
+              {post.availableTime}
             </p>
-            <p className="text-xs text-on-surface-variant">{post.postedAt}</p>
+            <p className="text-xs text-on-surface-variant">
+              Posted {formatDhakaDate(post.createdAt) || "recently"}
+            </p>
           </div>
 
           <div className="flex flex-col gap-3">
