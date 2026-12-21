@@ -6,5 +6,5 @@ export default async function VolunteersDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <DashboardRoleGate role="volunteer">{children}</DashboardRoleGate>;
+  return <DashboardRoleGate role="volunteers">{children}</DashboardRoleGate>;
 }
