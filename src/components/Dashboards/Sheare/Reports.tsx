@@ -38,6 +38,8 @@ import {
   getReports,
 } from "@/lib/api/Dashboard_Api";
 import type { UserRole } from "@/lib/types/auth-user";
+import { firstErrorMessage } from "@/lib/validation/form";
+import { reportSchema } from "@/lib/validation/shared/report";
 
 type ReportAction = "verify" | "dismiss" | "resolve" | "escalate";
 
@@ -131,27 +133,17 @@ function ReportFormDialog({
     event.preventDefault();
     if (isSubmitting) return;
 
-    if (reportedPerson.trim().length < 2) {
-      setError("Please enter the reported person or account.");
+    const parsed = reportSchema.safeParse({ reportedPerson, issue, details });
+    if (!parsed.success) {
+      setError(firstErrorMessage(parsed.error));
       return;
     }
-    if (issue.trim().length < 3) {
-      setError("Please enter a short issue summary.");
-      return;
-    }
-    if (details.trim().length < 10) {
-      setError("Please describe the issue in at least 10 characters.");
-      return;
-    }
+    const data = parsed.data;
 
     setIsSubmitting(true);
     setError(null);
     try {
-      await createReport({
-        reportedPerson: reportedPerson.trim(),
-        issue: issue.trim(),
-        details: details.trim(),
-      });
+      await createReport(data);
       onOpenChange(false);
       onSubmitted();
     } catch (caught) {
