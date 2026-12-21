@@ -37,37 +37,27 @@ import {
 import {
   getUpazilaById,
   getUpazilaByName,
-  isValidUpazilaForDistrict,
 } from "@/lib/constants/upazilas";
 import { getInitials } from "@/lib/constants/roles";
 import type { UserProfile } from "@/lib/types/user-profile";
+import { firstErrorMessage } from "@/lib/validation/form";
+import {
+  profileSchema,
+  type ProfileForm,
+} from "@/lib/validation/shared/profile";
 
 const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
-
-type ProfileFormState = {
-  name: string;
-  bloodGroup: string;
-  lastDonationDate: string;
-  phone: string;
-  donorAvailability: string;
-  districtId: string;
-  upazilaId: string;
-  avatarUrl: string;
-  donorSearchConsent: boolean;
-};
 
 // Shared field wrapper: keeps labels/inputs aligned and screen-reader friendly.
 function Field({
   label,
   hint,
   children,
-  disabled,
 }: {
   label: string;
   hint?: string;
   children: React.ReactNode;
-  disabled?: boolean;
 }) {
   return (
     <label className="flex flex-col gap-1.5">
@@ -78,13 +68,12 @@ function Field({
           {hint}
         </span>
       )}
-      {disabled ? null : null}
     </label>
   );
 }
 
 // Converts saved display names back to stable ids for the dependent selects.
-const toFormState = (profile: UserProfile): ProfileFormState => {
+const toFormState = (profile: UserProfile): ProfileForm => {
   const savedDistrict = profile.district
     ? getDistrictByName(profile.district)
     : undefined;
@@ -116,7 +105,7 @@ function ProfileForm({
   profile: UserProfile;
   onSaved: () => void;
 }) {
-  const [form, setForm] = useState<ProfileFormState>(() => toFormState(profile));
+  const [form, setForm] = useState<ProfileForm>(() => toFormState(profile));
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -131,9 +120,9 @@ function ProfileForm({
     };
   }, [avatarPreview]);
 
-  function setField<K extends keyof ProfileFormState>(
+  function setField<K extends keyof ProfileForm>(
     key: K,
-    value: ProfileFormState[K],
+    value: ProfileForm[K],
   ) {
     setForm((previous) => ({ ...previous, [key]: value }));
     setNotice(null);
@@ -173,35 +162,17 @@ function ProfileForm({
     setNotice(null);
   }
 
-  function validate(): string | null {
-    if (form.name.trim().length < 2) return "Please enter your full name.";
-    if (!form.bloodGroup) return "Please select your blood group.";
-    if (form.phone.trim() && !/^[0-9+\-\s]{7,20}$/.test(form.phone.trim())) {
-      return "Please enter a valid phone number.";
-    }
-    if (!form.districtId) return "Please select your district.";
-    if (!isValidUpazilaForDistrict(form.districtId, form.upazilaId)) {
-      return "Please select a valid upazila for your district.";
-    }
-    if (
-      form.lastDonationDate &&
-      new Date(form.lastDonationDate).getTime() > Date.now()
-    ) {
-      return "Last donation date cannot be in the future.";
-    }
-    return null;
-  }
-
   async function handleSave(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isSaving) return;
 
-    const validationError = validate();
-    if (validationError) {
-      setFormError(validationError);
+    const parsed = profileSchema.safeParse(form);
+    if (!parsed.success) {
+      setFormError(firstErrorMessage(parsed.error));
       setNotice(null);
       return;
     }
+    const data = parsed.data;
 
     setIsSaving(true);
     setFormError(null);
@@ -216,14 +187,14 @@ function ProfileForm({
       }
 
       await updateProfile({
-        name: form.name.trim(),
-        bloodGroup: form.bloodGroup,
-        lastDonationDate: form.lastDonationDate,
-        phone: form.phone.trim(),
-        donorAvailability: form.donorAvailability.trim(),
-        district: getDistrictById(form.districtId)?.name ?? "",
-        upazila: getUpazilaById(form.upazilaId)?.name ?? "",
-        donorSearchConsent: form.donorSearchConsent,
+        name: data.name,
+        bloodGroup: data.bloodGroup,
+        lastDonationDate: data.lastDonationDate,
+        phone: data.phone,
+        donorAvailability: data.donorAvailability,
+        district: getDistrictById(data.districtId)?.name ?? "",
+        upazila: getUpazilaById(data.upazilaId)?.name ?? "",
+        donorSearchConsent: data.donorSearchConsent,
       });
       setIsEditing(false);
       setNotice("Profile updated successfully.");
