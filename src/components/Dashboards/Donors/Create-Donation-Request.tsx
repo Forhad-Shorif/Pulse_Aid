@@ -34,23 +34,15 @@ import {
 } from "@/lib/constants/districts";
 import {
   getUpazilaById,
-  isValidUpazilaForDistrict,
 } from "@/lib/constants/upazilas";
 import type { UserProfile } from "@/lib/types/user-profile";
+import {
+  donationRequestSchema,
+  type DonationRequestForm,
+} from "@/lib/validation/donation-request";
+import { toFieldErrors } from "@/lib/validation/form";
 
-type RequestFormState = {
-  recipientName: string;
-  bloodGroup: string;
-  districtId: string;
-  upazilaId: string;
-  hospitalName: string;
-  fullAddress: string;
-  donationDate: string;
-  donationTime: string;
-  requestMessage: string;
-};
-
-const EMPTY_FORM: RequestFormState = {
+const EMPTY_FORM: DonationRequestForm = {
   recipientName: "",
   bloodGroup: "A+",
   districtId: getDistrictByName("Dhaka")?.id ?? "",
@@ -86,63 +78,21 @@ function FormField({
 }
 
 function CreateRequestForm({ profile }: { profile: UserProfile }) {
-  const [form, setForm] = useState<RequestFormState>(EMPTY_FORM);
+  const [form, setForm] = useState<DonationRequestForm>(EMPTY_FORM);
   const [fieldErrors, setFieldErrors] = useState<
-    Partial<Record<keyof RequestFormState, string>>
+    Partial<Record<keyof DonationRequestForm, string>>
   >({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [created, setCreated] = useState(false);
 
-  function setField<K extends keyof RequestFormState>(
+  function setField<K extends keyof DonationRequestForm>(
     key: K,
-    value: RequestFormState[K],
+    value: DonationRequestForm[K],
   ) {
     setForm((previous) => ({ ...previous, [key]: value }));
     setFieldErrors((previous) => ({ ...previous, [key]: undefined }));
     setCreated(false);
-  }
-
-  function validate(): boolean {
-    const errors: Partial<Record<keyof RequestFormState, string>> = {};
-
-    if (form.recipientName.trim().length < 2) {
-      errors.recipientName = "Enter the recipient's full name.";
-    }
-    if (!form.bloodGroup) errors.bloodGroup = "Select a blood group.";
-    if (!form.districtId) {
-      errors.districtId = "Select a district.";
-    }
-    if (!form.upazilaId) {
-      errors.upazilaId = "Select an upazila.";
-    } else if (!isValidUpazilaForDistrict(form.districtId, form.upazilaId)) {
-      errors.upazilaId = "Select an upazila from the chosen district.";
-    }
-    if (form.hospitalName.trim().length < 2) {
-      errors.hospitalName = "Enter the hospital or clinic name.";
-    }
-    if (form.fullAddress.trim().length < 6) {
-      errors.fullAddress = "Enter the full hospital address.";
-    }
-    if (!form.donationDate) {
-      errors.donationDate = "Select the donation date.";
-    } else if (
-      new Date(`${form.donationDate}T00:00:00+06:00`).getTime() <
-      new Date(
-        `${new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" })}T00:00:00+06:00`,
-      ).getTime()
-    ) {
-      errors.donationDate = "Donation date cannot be in the past.";
-    }
-    if (!form.donationTime) {
-      errors.donationTime = "Select the donation time.";
-    }
-    if (form.requestMessage.trim().length < 10) {
-      errors.requestMessage = "Describe the request in at least 10 characters.";
-    }
-
-    setFieldErrors(errors);
-    return Object.keys(errors).length === 0;
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -150,20 +100,26 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
     if (isSubmitting) return;
 
     setSubmitError(null);
-    if (!validate()) return;
+    const parsed = donationRequestSchema.safeParse(form);
+    if (!parsed.success) {
+      setFieldErrors(toFieldErrors<DonationRequestForm>(parsed.error));
+      return;
+    }
+    setFieldErrors({});
+    const data = parsed.data;
 
     setIsSubmitting(true);
     try {
       await createBloodRequest({
-        recipientName: form.recipientName.trim(),
-        bloodGroup: form.bloodGroup,
-        recipientDistrict: getDistrictById(form.districtId)?.name ?? "",
-        recipientUpazila: getUpazilaById(form.upazilaId)?.name ?? "",
-        hospitalName: form.hospitalName.trim(),
-        fullAddress: form.fullAddress.trim(),
-        donationDate: form.donationDate,
-        donationTime: form.donationTime,
-        requestMessage: form.requestMessage.trim(),
+        recipientName: data.recipientName,
+        bloodGroup: data.bloodGroup,
+        recipientDistrict: getDistrictById(data.districtId)?.name ?? "",
+        recipientUpazila: getUpazilaById(data.upazilaId)?.name ?? "",
+        hospitalName: data.hospitalName,
+        fullAddress: data.fullAddress,
+        donationDate: data.donationDate,
+        donationTime: data.donationTime,
+        requestMessage: data.requestMessage,
       });
       setCreated(true);
       setForm(EMPTY_FORM);
