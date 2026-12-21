@@ -28,6 +28,11 @@ import {
 } from "@/lib/api/Dashboard_Api";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
 import type { Review, ReviewRole } from "@/lib/types/review";
+import { toFieldErrors } from "@/lib/validation/form";
+import {
+  communityReviewSchema,
+  type CommunityReviewForm,
+} from "@/lib/validation/public/community-review";
 import { cn } from "@/lib/utils";
 
 const ROLE_META: Record<
@@ -66,10 +71,6 @@ const FILTERS: { value: "all" | ReviewRole; label: string }[] = [
 
 const inputClass =
   "w-full rounded-lg border border-outline-variant bg-surface-lowest px-3.5 py-2.5 text-sm text-foreground outline-none transition placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/15";
-
-type ReviewFormErrors = Partial<
-  Record<"name" | "district" | "text", string>
->;
 
 // Formats review dates safely; returns empty string for missing/invalid values.
 function formatReviewDate(value: string): string {
@@ -234,7 +235,9 @@ export function CommunityReviews() {
   const [district, setDistrict] = useState("");
   const [bloodGroup, setBloodGroup] = useState("O+");
   const [text, setText] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<ReviewFormErrors>({});
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<Record<keyof CommunityReviewForm, string>>
+  >({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -276,37 +279,31 @@ export function CommunityReviews() {
     }
   }
 
-  function validateForm(): boolean {
-    const errors: ReviewFormErrors = {};
-    if (name.trim().length < 2) {
-      errors.name = "Please enter your name.";
-    }
-    if (district.trim().length < 2) {
-      errors.district = "Please enter your district.";
-    }
-    if (text.trim().length < 10) {
-      errors.text = "Please share at least 10 characters about your experience.";
-    }
-    setFieldErrors(errors);
-    return Object.keys(errors).length === 0;
-  }
-
   async function handleSubmitReview(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isSubmitting) return;
 
     setSubmitError(null);
     setSuccessMessage(null);
-    if (!validateForm()) return;
+    const parsed = communityReviewSchema.safeParse({ name, district, text });
+    if (!parsed.success) {
+      setFieldErrors(
+        toFieldErrors<Record<keyof CommunityReviewForm, string>>(
+          parsed.error,
+        ),
+      );
+      return;
+    }
+    setFieldErrors({});
 
     setIsSubmitting(true);
     try {
       await submitReview({
-        name: name.trim(),
+        name: parsed.data.name,
         role,
-        district: district.trim(),
+        district: parsed.data.district,
         bloodGroup,
-        review: text.trim(),
+        review: parsed.data.text,
       });
       resetForm();
       setModalOpen(false);
