@@ -50,15 +50,13 @@ import {
   announcementCategoryLabel,
 } from "@/lib/constants/announcements";
 import type { Announcement } from "@/lib/types/announcement";
+import {
+  announcementSchema,
+  type AnnouncementForm,
+} from "@/lib/validation/volunteer/announcement";
+import { firstErrorMessage } from "@/lib/validation/form";
 
-type AnnouncementFormState = {
-  title: string;
-  category: string;
-  priority: string;
-  details: string;
-};
-
-function initialAnnouncementForm(item: Announcement | null): AnnouncementFormState {
+function initialAnnouncementForm(item: Announcement | null): AnnouncementForm {
   return {
     title: item?.title ?? "",
     category: item?.category || "emergency_alert",
@@ -79,15 +77,15 @@ function AnnouncementFormDialog({
   onOpenChange: (open: boolean) => void;
   onSaved: () => void;
 }) {
-  const [form, setForm] = useState<AnnouncementFormState>(() =>
+  const [form, setForm] = useState<AnnouncementForm>(() =>
     initialAnnouncementForm(item),
   );
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  function setField<K extends keyof AnnouncementFormState>(
+  function setField<K extends keyof AnnouncementForm>(
     key: K,
-    value: AnnouncementFormState[K],
+    value: AnnouncementForm[K],
   ) {
     setForm((previous) => ({ ...previous, [key]: value }));
   }
@@ -96,22 +94,20 @@ function AnnouncementFormDialog({
     event.preventDefault();
     if (isSaving) return;
 
-    if (form.title.trim().length < 3) {
-      setError("Please enter an announcement title.");
+    const parsed = announcementSchema.safeParse(form);
+    if (!parsed.success) {
+      setError(firstErrorMessage(parsed.error));
       return;
     }
-    if (form.details.trim().length < 10) {
-      setError("Please write announcement details (at least 10 characters).");
-      return;
-    }
+    const data = parsed.data;
 
     setIsSaving(true);
     setError(null);
     const body = {
-      title: form.title.trim(),
-      category: form.category,
-      priority: form.priority,
-      body: form.details.trim(),
+      title: data.title,
+      category: data.category,
+      priority: data.priority,
+      body: data.details,
     };
 
     try {
