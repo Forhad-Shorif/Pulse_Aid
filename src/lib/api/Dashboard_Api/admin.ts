@@ -4,12 +4,15 @@ import type { AdminUser } from "@/lib/types/admin-user";
 import type { PagedResult } from "@/lib/types/api-response";
 import type { AssignableRole } from "@/lib/types/auth-user";
 import type { BloodRequest, RequestStatus } from "@/lib/types/blood-request";
+import type { MessageThread } from "@/lib/types/message-thread";
 
 import {
   asRecord,
   getId,
+  mapList,
   pick,
   toPagedResult,
+  toThread,
   withQuery,
 } from "./shared";
 import { toBloodRequest } from "./donor";
@@ -126,4 +129,16 @@ export async function updateAdminAnnouncementStatus(
     `/admin/announcements/${encodeURIComponent(announcementId)}/status`,
     { method: "PATCH", body: { status } },
   );
+}
+
+// Admin inbox: only admin-directed/escalated participant threads from the
+// restricted admin endpoint, never unrestricted donor conversations.
+export async function getAdminMessageThreads(
+  signal: AbortSignal,
+): Promise<MessageThread[]> {
+  const data = await apiFetch<unknown>(
+    withQuery("/admin/messages", { limit: 50 }),
+    { signal },
+  );
+  return mapList(data, toThread);
 }
