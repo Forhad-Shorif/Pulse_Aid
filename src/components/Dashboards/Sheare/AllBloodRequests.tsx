@@ -19,6 +19,7 @@ import {
   EmptyState,
   ErrorState,
   FilterTabs,
+  getErrorMessage,
   LoadingPanel,
   PageHeader,
   Pagination,
@@ -155,9 +156,10 @@ export function AllBloodRequestsView({
       query.refetch();
     } catch (caught) {
       setActionError(
-        caught instanceof ApiError
-          ? caught.message
-          : "Could not update the request status. Please try again.",
+        getErrorMessage(
+          caught,
+          "Could not update the request status. Please try again.",
+        ),
       );
       // A 409 means another actor changed the request; refresh the queue.
       if (caught instanceof ApiError && caught.status === 409) {

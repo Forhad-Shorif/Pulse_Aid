@@ -21,6 +21,11 @@ import {
 import { ApiError } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 
+// Returns a safe user-facing message from an API or unexpected error.
+export function getErrorMessage(caught: unknown, fallback: string): string {
+  return caught instanceof ApiError ? caught.message : fallback;
+}
+
 export const dashboardInputClass =
   "h-10 w-full rounded-lg border border-outline-variant bg-surface-lowest px-3 text-sm text-foreground outline-none transition placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/15 aria-invalid:border-danger";
 
@@ -277,41 +282,6 @@ export function EmptyState({
   );
 }
 
-// Role-aware access notice for UI-only guards (backend remains authoritative).
-export function AccessDenied({
-  requiredRole,
-  onGoBack,
-}: {
-  requiredRole: string;
-  onGoBack?: () => void;
-}) {
-  return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-outline-variant bg-surface-lowest px-5 py-12 text-center">
-      <span className="grid size-12 place-items-center rounded-full bg-danger/10 text-danger">
-        <AlertCircle className="size-5" aria-hidden="true" />
-      </span>
-      <div className="max-w-md">
-        <h1 className="font-heading text-lg font-bold text-foreground">
-          Access denied
-        </h1>
-        <p className="mt-1 text-sm text-on-surface-variant">
-          This page is only available to {requiredRole} accounts. Your current
-          account does not have permission to view it.
-        </p>
-      </div>
-      {onGoBack && (
-        <button
-          type="button"
-          onClick={onGoBack}
-          className="rounded-lg border border-outline-variant bg-surface-lowest px-4 py-2 text-xs font-semibold text-foreground hover:bg-surface-low"
-        >
-          Back to dashboard
-        </button>
-      )}
-    </div>
-  );
-}
-
 export function Pagination({
   page,
   totalPages,
@@ -423,9 +393,10 @@ function ConfirmDialogContent({
       onOpenChange(false);
     } catch (caught) {
       setError(
-        caught instanceof ApiError
-          ? caught.message
-          : "The action could not be completed. Please try again.",
+        getErrorMessage(
+          caught,
+          "The action could not be completed. Please try again.",
+        ),
       );
     } finally {
       setIsPending(false);
@@ -503,29 +474,34 @@ function ConfirmDialogContent({
   );
 }
 
+// Reusable formatters keep date rendering fast inside long lists/tables.
+const dhakaDateFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Dhaka",
+});
+
+const dhakaDateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Asia/Dhaka",
+});
+
 // Formats API date/ISO values in Asia/Dhaka for consistent Bangladesh time.
 export function formatDhakaDate(value?: string | null): string {
   if (!value) return "—";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Dhaka",
-  }).format(date);
+  return Number.isNaN(date.getTime()) ? value : dhakaDateFormatter.format(date);
 }
 
 export function formatDhakaDateTime(value?: string | null): string {
   if (!value) return "—";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Asia/Dhaka",
-  }).format(date);
+  return Number.isNaN(date.getTime())
+    ? value
+    : dhakaDateTimeFormatter.format(date);
 }

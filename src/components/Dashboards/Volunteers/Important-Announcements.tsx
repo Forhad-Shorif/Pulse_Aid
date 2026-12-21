@@ -24,6 +24,7 @@ import {
   EmptyState,
   ErrorState,
   formatDhakaDate,
+  getErrorMessage,
   LoadingPanel,
   PageHeader,
   StatusBadge,
@@ -37,7 +38,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useApiQuery } from "@/hooks/useApiQuery";
-import { ApiError } from "@/lib/api/client";
 import {
   archiveAnnouncement,
   createAnnouncement,
@@ -124,9 +124,10 @@ function AnnouncementFormDialog({
       onSaved();
     } catch (caught) {
       setError(
-        caught instanceof ApiError
-          ? caught.message
-          : "Could not publish the announcement. Please try again.",
+        getErrorMessage(
+          caught,
+          "Could not publish the announcement. Please try again.",
+        ),
       );
     } finally {
       setIsSaving(false);

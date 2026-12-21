@@ -7,7 +7,6 @@ import {
   BarChart3,
   Droplet,
   Loader2,
-  RefreshCw,
   Users,
   Wallet,
 } from "lucide-react";
@@ -23,7 +22,7 @@ import { useApiQuery } from "@/hooks/useApiQuery";
 import { getAllRequests, getVolunteerAnalytics } from "@/lib/api/Dashboard_Api";
 import { authClient } from "@/lib/auth/client";
 import { ROLE_LABELS } from "@/lib/constants/roles";
-import type { SessionUser, UserRole } from "@/lib/types/auth-user";
+import type { SessionUser } from "@/lib/types/auth-user";
 
 import { dashboardPath } from "@/app/components/Dashboard-SideBar";
 
@@ -78,27 +77,40 @@ function SectionHeader({
   );
 }
 
+// Reusable formatters for analytics bucket labels.
+const monthLabelFormatter = new Intl.DateTimeFormat("en-GB", {
+  month: "short",
+  year: "2-digit",
+  timeZone: "UTC",
+});
+
+const dayLabelFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  timeZone: "UTC",
+});
+
 // Short bucket label for daily/weekly (`YYYY-MM-DD`) and monthly (`YYYY-MM`)
 // labels returned by the analytics API.
 function formatBucketLabel(label: string): string {
-  if (/^\d{4}-\d{2}$/.test(label)) {
-    const date = new Date(`${label}-01T00:00:00Z`);
-    return Number.isNaN(date.getTime())
-      ? label
-      : new Intl.DateTimeFormat("en-GB", {
-          month: "short",
-          year: "2-digit",
-          timeZone: "UTC",
-        }).format(date);
-  }
-  const date = new Date(`${label}T00:00:00Z`);
-  return Number.isNaN(date.getTime())
-    ? label
-    : new Intl.DateTimeFormat("en-GB", {
-        day: "2-digit",
-        month: "short",
-        timeZone: "UTC",
-      }).format(date);
+  const monthly = /^\d{4}-\d{2}$/.test(label);
+  const date = new Date(monthly ? `${label}-01T00:00:00Z` : `${label}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return label;
+  return (monthly ? monthLabelFormatter : dayLabelFormatter).format(date);
+}
+
+// Reusable loading panel for the analytics widgets.
+function LoadingBlock({ label }: { label: string }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-dashed border-outline-variant bg-surface-low/60 px-4 py-8 text-xs text-on-surface-variant"
+    >
+      <Loader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
+      {label}
+    </div>
+  );
 }
 
 // Formats KPI counts/currency without inventing a value for missing data.
@@ -181,7 +193,7 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
       <section className="flex flex-col gap-2 border-b border-outline-variant pb-6">
         <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-surface-low px-2.5 py-1 text-[11px] font-semibold text-primary">
           <Activity className="size-3.5" aria-hidden="true" />
-          {ROLE_LABELS[role as UserRole]} · {roleBadge}
+          {ROLE_LABELS[role]} · {roleBadge}
         </span>
         <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           Welcome back, {name}
@@ -275,14 +287,7 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
 
           {isVolunteer ? (
             analyticsQuery.isLoading && !analytics ? (
-              <div
-                role="status"
-                aria-live="polite"
-                className="flex min-h-48 flex-1 items-center justify-center gap-2 rounded-lg border border-dashed border-outline-variant bg-surface-low/60 px-4 py-8 text-xs text-on-surface-variant"
-              >
-                <Loader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
-                Loading request analytics...
-              </div>
+              <LoadingBlock label="Loading request analytics..." />
             ) : analyticsQuery.error ? (
               <ErrorState
                 message={analyticsQuery.error}
@@ -369,31 +374,12 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
 
           {isVolunteer ? (
             analyticsQuery.isLoading && !analytics ? (
-              <div
-                role="status"
-                aria-live="polite"
-                className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-dashed border-outline-variant bg-surface-low/60 px-4 py-8 text-xs text-on-surface-variant"
-              >
-                <Loader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
-                Loading breakdown...
-              </div>
+              <LoadingBlock label="Loading breakdown..." />
             ) : analyticsQuery.error ? (
-              <div
-                role="alert"
-                className="flex flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-danger/25 bg-danger/5 px-4 py-6 text-center"
-              >
-                <p className="text-xs font-medium text-danger">
-                  {analyticsQuery.error}
-                </p>
-                <button
-                  type="button"
-                  onClick={analyticsQuery.refetch}
-                  className="inline-flex items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-3 py-1.5 text-[11px] font-semibold text-foreground hover:bg-surface-low"
-                >
-                  <RefreshCw className="size-3" aria-hidden="true" />
-                  Retry
-                </button>
-              </div>
+              <ErrorState
+                message={analyticsQuery.error}
+                onRetry={analyticsQuery.refetch}
+              />
             ) : analytics ? (
               <div className="flex flex-1 flex-col gap-3">
                 <ul className="flex flex-col gap-2.5">

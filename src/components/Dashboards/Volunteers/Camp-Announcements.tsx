@@ -25,6 +25,7 @@ import {
   ErrorState,
   FilterTabs,
   formatDhakaDate,
+  getErrorMessage,
   LoadingPanel,
   PageHeader,
   StatusBadge,
@@ -39,7 +40,6 @@ import {
 } from "@/components/ui/dialog";
 import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
 import { useApiQuery } from "@/hooks/useApiQuery";
-import { ApiError } from "@/lib/api/client";
 import {
   archiveBloodCamp,
   createBloodCamp,
@@ -207,9 +207,10 @@ function CampFormDialog({
       onSaved();
     } catch (caught) {
       setError(
-        caught instanceof ApiError
-          ? caught.message
-          : "Could not save the camp announcement. Please try again.",
+        getErrorMessage(
+          caught,
+          "Could not save the camp announcement. Please try again.",
+        ),
       );
     } finally {
       setIsSaving(false);

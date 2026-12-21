@@ -33,44 +33,37 @@ const STATUS_MESSAGES: Record<number, string> = {
 };
 
 type RequestOptions = Omit<RequestInit, "body"> & {
-  body?: BodyInit | Record<string, unknown>;
+  body?: Record<string, unknown>;
 };
 
 type EnvelopeResult<T> = { data: T; meta?: ApiMeta };
 
-// What: single HTTP transport shared by every PulseAid business API call.
-// Why: keeps base URL, `/api/v1` prefix, credentials, JSON parsing and error
-// normalization in one place while components stay free of raw fetch.
-// How: prefixes the path, sends session cookies, converts plain objects to JSON,
-// and unwraps the backend `{ success, data, meta }` envelope.
+// What: single JSON HTTP transport shared by every PulseAid business API call.
+// Why: keeps base URL, `/api/v1` prefix, cookies and error normalization in
+// one place while components stay free of raw fetch handling.
+// How: sends credentials, wraps plain-object bodies as JSON, unwraps the
+// `{ success, data, meta }` envelope, and turns failures into ApiError.
 async function requestEnvelope<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<EnvelopeResult<T>> {
   const { body, headers, ...rest } = options;
-  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
-  const isPlainObject =
-    body !== undefined && !isFormData && typeof body === "object" && body !== null;
-
-  const url = `${API_BASE_URL}/api/v1${path.startsWith("/") ? path : `/${path}`}`;
-
   let response: Response;
+
   try {
-    response = await fetch(url, {
-      ...rest,
-      credentials: "include",
-      headers: {
-        Accept: "application/json",
-        ...(isPlainObject ? { "Content-Type": "application/json" } : {}),
-        ...headers,
+    response = await fetch(
+      `${API_BASE_URL}/api/v1${path.startsWith("/") ? path : `/${path}`}`,
+      {
+        ...rest,
+        credentials: "include",
+        headers: {
+          Accept: "application/json",
+          ...(body ? { "Content-Type": "application/json" } : {}),
+          ...headers,
+        },
+        body: body ? JSON.stringify(body) : undefined,
       },
-      body:
-        body === undefined
-          ? undefined
-          : isPlainObject
-            ? JSON.stringify(body)
-            : (body as BodyInit),
-    });
+    );
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw new ApiError(
@@ -84,25 +77,21 @@ async function requestEnvelope<T>(
     | ApiFailure
     | null;
 
-  if (!response.ok || payload?.success === false) {
-    const failure = payload && payload.success === false ? payload : null;
+  if (!response.ok || !payload || payload.success === false) {
+    const failure = payload?.success === false ? payload.error : undefined;
     throw new ApiError(
-      failure?.error?.message ||
+      failure?.message ||
         STATUS_MESSAGES[response.status] ||
         "Something went wrong. Please try again.",
       {
         status: response.status,
-        code: failure?.error?.code || `HTTP_${response.status}`,
-        details: failure?.error?.details,
+        code: failure?.code || `HTTP_${response.status}`,
+        details: failure?.details,
       },
     );
   }
 
-  if (payload && typeof payload === "object" && "data" in payload) {
-    return { data: payload.data as T, meta: payload.meta };
-  }
-
-  return { data: payload as T };
+  return { data: payload.data, meta: payload.meta };
 }
 
 // Standard business call: returns only the unwrapped `data` value.
