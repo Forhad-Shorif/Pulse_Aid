@@ -10,10 +10,9 @@ import { uploadAvatar } from "@/features/auth/uploads";
 import { authClient } from "@/lib/auth/client";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
 import { getDistrictById, getDistrictByName } from "@/lib/constants/districts";
-import {
-  getUpazilaById,
-  isValidUpazilaForDistrict,
-} from "@/lib/constants/upazilas";
+import { getUpazilaById } from "@/lib/constants/upazilas";
+import { firstErrorMessage } from "@/lib/validation/form";
+import { registerSchema } from "@/lib/validation/auth/register";
 
 const inputClass =
   "w-full rounded-lg border border-outline-variant bg-surface-lowest px-3.5 py-2.5 text-sm text-foreground outline-none transition placeholder:text-on-surface-variant/70 focus:border-primary focus:ring-2 focus:ring-primary/15";
@@ -103,50 +102,33 @@ export function RegisterForm() {
     if (isSubmitting) return;
 
     const formData = new FormData(event.currentTarget);
-    const email = String(formData.get("email") ?? "").trim();
+    const parsed = registerSchema.safeParse({
+      fullName,
+      email: String(formData.get("email") ?? ""),
+      password,
+      confirmPassword,
+      bloodGroup,
+      districtId,
+      upazilaId,
+    });
 
-    if (fullName.trim().length < 3) {
-      setMessage({ text: "Please enter your full name.", tone: "error" });
+    if (!parsed.success) {
+      setMessage({ text: firstErrorMessage(parsed.error), tone: "error" });
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setMessage({ text: "Please enter a valid email address.", tone: "error" });
-      return;
-    }
-
-    if (password.length < 8) {
-      setMessage({
-        text: "Password must be at least 8 characters long.",
-        tone: "error",
-      });
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setMessage({ text: "Passwords do not match.", tone: "error" });
-      return;
-    }
-
-    if (!isValidUpazilaForDistrict(districtId, upazilaId)) {
-      setMessage({
-        text: "Please select your district and upazila.",
-        tone: "error",
-      });
-      return;
-    }
-
-    const district = getDistrictById(districtId)?.name ?? "";
-    const upazila = getUpazilaById(upazilaId)?.name ?? "";
+    const data = parsed.data;
+    const district = getDistrictById(data.districtId)?.name ?? "";
+    const upazila = getUpazilaById(data.upazilaId)?.name ?? "";
 
     setIsSubmitting(true);
     setMessage(null);
 
     const { error } = await authClient.signUp.email({
-      name: fullName.trim(),
-      email,
-      password,
-      bloodGroup,
+      name: data.fullName,
+      email: data.email,
+      password: data.password,
+      bloodGroup: data.bloodGroup,
       district,
       upazila,
     });
