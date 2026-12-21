@@ -52,9 +52,13 @@ import {
 import {
   getUpazilaById,
   getUpazilaByName,
-  isValidUpazilaForDistrict,
 } from "@/lib/constants/upazilas";
 import type { BloodRequest } from "@/lib/types/blood-request";
+import {
+  donationRequestEditSchema,
+  type DonationRequestEditForm,
+} from "@/lib/validation/donor/request-edit";
+import { firstErrorMessage } from "@/lib/validation/form";
 
 type StatusTab = "all" | "pending" | "in_progress" | "done" | "canceled";
 
@@ -106,7 +110,7 @@ function EditRequestDialog({
   onOpenChange: (open: boolean) => void;
   onUpdated: () => void;
 }) {
-  const [form, setForm] = useState(() => {
+  const [form, setForm] = useState<DonationRequestEditForm>(() => {
     const location = locationIdsForRequest(request);
     return {
       recipientName: request?.recipientName ?? "",
@@ -121,7 +125,7 @@ function EditRequestDialog({
 
   if (!request) return null;
 
-  function setField(key: keyof typeof form, value: string) {
+  function setField(key: keyof DonationRequestEditForm, value: string) {
     setForm((previous) => ({ ...previous, [key]: value }));
   }
 
@@ -129,32 +133,22 @@ function EditRequestDialog({
     event.preventDefault();
     if (!request || isSaving) return;
 
-    if (form.recipientName.trim().length < 2) {
-      setError("Please enter the recipient name.");
+    const parsed = donationRequestEditSchema.safeParse(form);
+    if (!parsed.success) {
+      setError(firstErrorMessage(parsed.error));
       return;
     }
-    if (!isValidUpazilaForDistrict(form.districtId, form.upazilaId)) {
-      setError("Please select a valid district and upazila.");
-      return;
-    }
-    if (
-      form.donationDate &&
-      new Date(`${form.donationDate}T00:00:00+06:00`).getTime() <
-        new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }) + "T00:00:00+06:00").getTime()
-    ) {
-      setError("Donation date cannot be in the past.");
-      return;
-    }
+    const data = parsed.data;
 
     setIsSaving(true);
     setError(null);
     try {
       await updateBloodRequest(request.id, {
-        recipientName: form.recipientName.trim(),
-        recipientDistrict: getDistrictById(form.districtId)?.name ?? "",
-        recipientUpazila: getUpazilaById(form.upazilaId)?.name ?? "",
-        donationDate: form.donationDate,
-        donationTime: form.donationTime,
+        recipientName: data.recipientName,
+        recipientDistrict: getDistrictById(data.districtId)?.name ?? "",
+        recipientUpazila: getUpazilaById(data.upazilaId)?.name ?? "",
+        donationDate: data.donationDate,
+        donationTime: data.donationTime,
       });
       onOpenChange(false);
       onUpdated();
