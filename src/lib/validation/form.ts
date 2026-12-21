@@ -13,3 +13,8 @@ export function toFieldErrors<T extends object>(
   }
   return errors;
 }
+
+// Returns the first Zod message for forms that show one inline error.
+export function firstErrorMessage(error: ZodError): string {
+  return error.issues[0]?.message ?? "Please check the form fields.";
+}

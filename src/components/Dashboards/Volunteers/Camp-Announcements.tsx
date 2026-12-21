@@ -53,9 +53,10 @@ import {
 import {
   getUpazilaById,
   getUpazilaByName,
-  isValidUpazilaForDistrict,
 } from "@/lib/constants/upazilas";
 import type { BloodCamp } from "@/lib/types/blood-camp";
+import { bloodCampSchema, type BloodCampForm } from "@/lib/validation/volunteer/blood-camp";
+import { firstErrorMessage } from "@/lib/validation/form";
 
 type CampTab = "all" | "upcoming" | "completed";
 
@@ -74,18 +75,6 @@ const PRIORITY_GROUP_OPTIONS = [
 
 const PRIORITY_GROUPS = PRIORITY_GROUP_OPTIONS.map((option) => option.label);
 
-type CampFormState = {
-  title: string;
-  districtId: string;
-  priorityGroup: string;
-  venue: string;
-  upazilaId: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  instructions: string;
-};
-
 // Maps stored priority groups back to the select label used by the form.
 function priorityGroupLabel(groups: BloodCamp["priorityGroups"]): string {
   if (groups === "all") return "All Groups";
@@ -98,7 +87,7 @@ function priorityGroupLabel(groups: BloodCamp["priorityGroups"]): string {
   return match?.label ?? "All Groups";
 }
 
-function initialCampForm(camp: BloodCamp | null): CampFormState {
+function initialCampForm(camp: BloodCamp | null): BloodCampForm {
   const savedDistrict = camp?.district
     ? getDistrictByName(camp.district)
     : undefined;
@@ -131,13 +120,13 @@ function CampFormDialog({
   onOpenChange: (open: boolean) => void;
   onSaved: () => void;
 }) {
-  const [form, setForm] = useState<CampFormState>(() => initialCampForm(camp));
+  const [form, setForm] = useState<BloodCampForm>(() => initialCampForm(camp));
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  function setField<K extends keyof CampFormState>(
+  function setField<K extends keyof BloodCampForm>(
     key: K,
-    value: CampFormState[K],
+    value: BloodCampForm[K],
   ) {
     setForm((previous) => ({ ...previous, [key]: value }));
   }
@@ -146,55 +135,33 @@ function CampFormDialog({
     event.preventDefault();
     if (isSaving) return;
 
-    if (form.title.trim().length < 3) {
-      setError("Please enter a camp title.");
+    const parsed = bloodCampSchema.safeParse(form);
+    if (!parsed.success) {
+      setError(firstErrorMessage(parsed.error));
       return;
     }
-    if (form.venue.trim().length < 2) {
-      setError("Please enter the hospital or venue.");
-      return;
-    }
-    if (!isValidUpazilaForDistrict(form.districtId, form.upazilaId)) {
-      setError("Please select a valid district and upazila.");
-      return;
-    }
-    if (!form.date) {
-      setError("Please select the camp date.");
-      return;
-    }
-    if (!form.startTime || !form.endTime) {
-      setError("Please set the start and end time.");
-      return;
-    }
-    if (form.endTime <= form.startTime) {
-      setError("End time must be later than start time.");
-      return;
-    }
-    if (form.instructions.trim().length < 10) {
-      setError("Please add instructions for donors (at least 10 characters).");
-      return;
-    }
+    const data = parsed.data;
 
     setIsSaving(true);
     setError(null);
     const selectedPriority =
       PRIORITY_GROUP_OPTIONS.find(
-        (option) => option.label === form.priorityGroup,
+        (option) => option.label === data.priorityGroup,
       ) ?? PRIORITY_GROUP_OPTIONS[0];
     const priorityGroups: string[] | "all" =
       selectedPriority.value === "all"
         ? "all"
         : [...selectedPriority.value];
     const body: Record<string, string | string[]> = {
-      title: form.title.trim(),
-      district: getDistrictById(form.districtId)?.name ?? "",
+      title: data.title,
+      district: getDistrictById(data.districtId)?.name ?? "",
       priorityGroups,
-      venue: form.venue.trim(),
-      upazila: getUpazilaById(form.upazilaId)?.name ?? "",
-      date: form.date,
-      startTime: form.startTime,
-      endTime: form.endTime,
-      instructions: form.instructions.trim(),
+      venue: data.venue,
+      upazila: getUpazilaById(data.upazilaId)?.name ?? "",
+      date: data.date,
+      startTime: data.startTime,
+      endTime: data.endTime,
+      instructions: data.instructions,
     };
 
     try {
