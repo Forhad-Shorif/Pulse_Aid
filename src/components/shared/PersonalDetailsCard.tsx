@@ -27,17 +27,11 @@ import {
   dashboardTextareaClass,
 } from "../Dashboards/DashboardUi";
 
-export type PersonalDetails = {
-  profession: string;
-  organization: string;
-  dateOfBirth: string;
-  gender: string;
-  emergencyContact: string;
-  nationalId: string;
-  presentAddress: string;
-  permanentAddress: string;
-  bio: string;
-};
+import type { PersonalDetails } from "@/lib/types/user-profile";
+import { firstErrorMessage } from "@/lib/validation/form";
+import {
+  personalDetailsSchema,
+} from "@/lib/validation/shared/personal-details";
 
 const EMPTY_DETAILS: PersonalDetails = {
   profession: "",
@@ -105,37 +99,13 @@ function PersonalDetailsForm({
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!form.profession.trim()) {
-      setError("Please enter your profession or occupation.");
-      return;
-    }
-    if (!form.dateOfBirth) {
-      setError("Please enter your date of birth.");
-      return;
-    }
-    if (!form.emergencyContact.trim()) {
-      setError("Please enter an emergency contact number.");
-      return;
-    }
-    if (!form.presentAddress.trim()) {
-      setError("Please enter your present address.");
+    const parsed = personalDetailsSchema.safeParse(form);
+    if (!parsed.success) {
+      setError(firstErrorMessage(parsed.error));
       return;
     }
 
-    const payload: PersonalDetails = {
-      profession: form.profession.trim(),
-      organization: form.organization.trim(),
-      dateOfBirth: form.dateOfBirth,
-      gender: form.gender,
-      emergencyContact: form.emergencyContact.trim(),
-      nationalId: form.nationalId.trim(),
-      presentAddress: form.presentAddress.trim(),
-      permanentAddress: form.permanentAddress.trim(),
-      bio: form.bio.trim(),
-    };
-
-    console.log("[PulseAid][PersonalDetails] submit", payload);
-    onSave(payload);
+    onSave(parsed.data);
   }
 
   return (
