@@ -13,7 +13,7 @@ import {
   StatusBadge,
 } from "@/components/Dashboards/DashboardUi";
 import { useApiQuery } from "@/hooks/useApiQuery";
-import { getPublishedAnnouncements } from "@/lib/api/dashboard";
+import { getPublishedAnnouncements } from "@/lib/api/Dashboard_Api";
 import { announcementCategoryLabel } from "@/lib/constants/announcements";
 
 // What: donor read-only feed of published notices.

@@ -20,7 +20,7 @@ import {
 } from "@/components/Dashboards/DashboardUi";
 import { InitialsAvatar } from "@/components/shared/InitialsAvatar";
 import { useApiQuery } from "@/hooks/useApiQuery";
-import { getPublicAvailabilityById } from "@/lib/api/dashboard";
+import { getPublicAvailabilityById } from "@/lib/api/Dashboard_Api";
 import {
   BLOOD_GROUPS,
   CAN_DONATE_TO,

@@ -36,7 +36,7 @@ import {
   applyReportAction,
   createReport,
   getReports,
-} from "@/lib/api/dashboard";
+} from "@/lib/api/Dashboard_Api";
 import { authClient } from "@/lib/auth/client";
 import { normalizeRole } from "@/lib/constants/roles";
 

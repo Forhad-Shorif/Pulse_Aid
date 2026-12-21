@@ -1,0 +1,116 @@
+import { apiFetch, apiFetchPage } from "@/lib/api/client";
+import type { VolunteerAnalytics } from "@/lib/types/admin-analytics";
+import type { AdminUser } from "@/lib/types/admin-user";
+import type { PagedResult } from "@/lib/types/api-response";
+import type { AssignableRole } from "@/lib/types/auth-user";
+import type { BloodRequest, RequestStatus } from "@/lib/types/blood-request";
+
+import {
+  asRecord,
+  signalOption,
+  toAdminUser,
+  toBloodRequest,
+  toPagedResult,
+  toStaffAnalytics,
+  withQuery,
+} from "./shared";
+
+// Admin-only user management, dashboard aggregate, request moderation and
+// camp/announcement status controls (Docs/06). Backend enforces admin role.
+
+export async function getAdminUsers(
+  filters: {
+    status?: string;
+    role?: AssignableRole;
+    search?: string;
+    page?: number;
+    limit?: number;
+  },
+  signal: AbortSignal,
+): Promise<PagedResult<AdminUser>> {
+  const { data, meta } = await apiFetchPage<unknown>(
+    withQuery("/admin/users", { ...filters, limit: filters.limit ?? 8 }),
+    signalOption(signal),
+  );
+  return toPagedResult(data, meta, toAdminUser);
+}
+
+export async function updateUserStatus(
+  userId: string,
+  status: "active" | "blocked",
+) {
+  return apiFetch<unknown>(`/admin/users/${encodeURIComponent(userId)}/status`, {
+    method: "PATCH",
+    body: { status },
+  });
+}
+
+export async function updateUserRole(userId: string, role: AssignableRole) {
+  return apiFetch<unknown>(`/admin/users/${encodeURIComponent(userId)}/role`, {
+    method: "PATCH",
+    body: { role },
+  });
+}
+
+export async function getAdminAnalytics(
+  range: "day" | "week" | "month",
+  signal: AbortSignal,
+): Promise<VolunteerAnalytics> {
+  const data = await apiFetch<unknown>(
+    withQuery("/analytics/admin", { range }),
+    signalOption(signal),
+  );
+  return toStaffAnalytics(asRecord(data), range);
+}
+
+export async function getAdminRequests(
+  filters: {
+    status?: string;
+    bloodGroup?: string;
+    district?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+  },
+  signal: AbortSignal,
+): Promise<PagedResult<BloodRequest>> {
+  const { data, meta } = await apiFetchPage<unknown>(
+    withQuery("/admin/requests", { ...filters, limit: filters.limit ?? 8 }),
+    signalOption(signal),
+  );
+  return toPagedResult(data, meta, toBloodRequest);
+}
+
+// Admin can manage request status through the audited admin endpoint.
+export async function updateAdminRequestStatus(
+  requestId: string,
+  status: RequestStatus,
+) {
+  return apiFetch<unknown>(`/admin/requests/${encodeURIComponent(requestId)}`, {
+    method: "PATCH",
+    body: { status },
+  });
+}
+
+export async function deleteAdminRequest(requestId: string) {
+  return apiFetch<unknown>(`/admin/requests/${encodeURIComponent(requestId)}`, {
+    method: "DELETE",
+  });
+}
+
+export async function updateAdminCampStatus(campId: string, status: string) {
+  return apiFetch<unknown>(
+    `/admin/blood-camps/${encodeURIComponent(campId)}/status`,
+    { method: "PATCH", body: { status } },
+  );
+}
+
+export async function updateAdminAnnouncementStatus(
+  announcementId: string,
+  status: string,
+) {
+  return apiFetch<unknown>(
+    `/admin/announcements/${encodeURIComponent(announcementId)}/status`,
+    { method: "PATCH", body: { status } },
+  );
+}

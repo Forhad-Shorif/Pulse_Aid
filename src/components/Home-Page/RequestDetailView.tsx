@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/dialog";
 import { clearApiQueryCache, useApiQuery } from "@/hooks/useApiQuery";
 import { ApiError } from "@/lib/api/client";
-import { acceptRequest, getRequestById } from "@/lib/api/dashboard";
+import { acceptRequest, getRequestById } from "@/lib/api/Dashboard_Api";
 import {
   CAN_RECEIVE_FROM,
   formatCompatibilityGroups,

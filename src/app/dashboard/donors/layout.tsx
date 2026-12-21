@@ -1,7 +1,7 @@
-import { DashboardRoleGate } from "@/components/Dashboards/DashboardContent";
+import { DashboardRoleGate } from "@/components/Dashboards/DashboardRoleGate";
 
 // Donor portal layout: guards the donor route subtree for the donor role.
-export default function DonorsDashboardLayout({
+export default async function DonorsDashboardLayout({
   children,
 }: {
   children: React.ReactNode;

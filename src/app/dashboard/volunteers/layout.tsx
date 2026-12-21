@@ -1,7 +1,7 @@
-import { DashboardRoleGate } from "@/components/Dashboards/DashboardContent";
+import { DashboardRoleGate } from "@/components/Dashboards/DashboardRoleGate";
 
 // Volunteer portal layout: guards the volunteer route subtree for the volunteer role.
-export default function VolunteersDashboardLayout({
+export default async function VolunteersDashboardLayout({
   children,
 }: {
   children: React.ReactNode;

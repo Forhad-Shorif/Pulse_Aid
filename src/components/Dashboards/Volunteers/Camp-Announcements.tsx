@@ -45,7 +45,7 @@ import {
   createBloodCamp,
   getMyCamps,
   updateBloodCamp,
-} from "@/lib/api/dashboard";
+} from "@/lib/api/Dashboard_Api";
 import {
   getDistrictById,
   getDistrictByName,

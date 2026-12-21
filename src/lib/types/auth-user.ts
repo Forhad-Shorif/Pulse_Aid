@@ -1,6 +1,10 @@
 // Roles and the Better Auth session user shape shared across auth/dashboards.
 
+// Frontend-normalized role used by routes, navigation and role-aware UI.
 export type UserRole = "donor" | "volunteer" | "admin";
+
+// Backend role values accepted by admin assignment endpoints.
+export type AssignableRole = "donors" | "volunteers" | "admin";
 
 export type SessionUser = {
   name?: string | null;
