@@ -37,13 +37,18 @@ import {
   getAdminUsers,
   updateUserRole,
   updateUserStatus,
-} from "@/lib/api/dashboard";
+} from "@/lib/api/Dashboard_Api";
 import { authClient } from "@/lib/auth/client";
-import { normalizeRole } from "@/lib/constants/roles";
+import {
+  ASSIGNABLE_ROLE_OPTIONS,
+  normalizeRole,
+  ROLE_LABELS,
+  toAssignableRole,
+} from "@/lib/constants/roles";
 import type { AdminUser } from "@/lib/types/admin-user";
+import type { AssignableRole } from "@/lib/types/auth-user";
 
 type StatusTab = "all" | "active" | "blocked";
-type AssignableRole = "donor" | "volunteer" | "admin";
 
 const STATUS_TABS: { label: string; value: StatusTab }[] = [
   { label: "All Users", value: "all" },
@@ -51,25 +56,12 @@ const STATUS_TABS: { label: string; value: StatusTab }[] = [
   { label: "Blocked", value: "blocked" },
 ];
 
-const ROLE_OPTIONS: { label: string; value: string }[] = [
+const ROLE_OPTIONS: { label: string; value: "" | AssignableRole }[] = [
   { label: "All Roles", value: "" },
-  { label: "Donor", value: "donor" },
-  { label: "Volunteer", value: "volunteer" },
-  { label: "Admin", value: "admin" },
+  ...ASSIGNABLE_ROLE_OPTIONS,
 ];
 
 const PAGE_LIMIT = 8;
-
-const ROLE_LABEL: Record<string, string> = {
-  donor: "Donor",
-  volunteer: "Volunteer",
-  admin: "Admin",
-};
-
-const toAssignableRole = (role: string): AssignableRole => {
-  const normalized = normalizeRole(role);
-  return normalized ?? "donor";
-};
 
 // Role-change modal: explicit confirmation + API error text (e.g. last admin).
 function RoleChangeDialog({
@@ -83,7 +75,7 @@ function RoleChangeDialog({
   onOpenChange: (open: boolean) => void;
   onSaved: () => void;
 }) {
-  const currentRole = toAssignableRole(user?.role ?? "donor");
+  const currentRole = toAssignableRole(user?.role ?? "donors");
   const [nextRole, setNextRole] = useState<AssignableRole>(currentRole);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -149,9 +141,11 @@ function RoleChangeDialog({
               }}
               className={dashboardSelectClass}
             >
-              <option value="donor">Donor</option>
-              <option value="volunteer">Volunteer</option>
-              <option value="admin">Admin</option>
+              {ASSIGNABLE_ROLE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
           </label>
 
@@ -194,12 +188,11 @@ export function AllUsersPage() {
   const sessionRole = normalizeRole(
     (session?.user as { role?: string } | undefined)?.role,
   );
-  // UI-only guard. While auth is not connected yet (no session), allow admin
-  // preview; the backend still rejects every unauthorized API call with 403.
-  const isAdminPreview = !session?.user || sessionRole === "admin";
+  // Page-level guard mirrors the server layout gate; backend still enforces 403.
+  const isAdmin = sessionRole === "admin";
 
   const [statusTab, setStatusTab] = useState<StatusTab>("all");
-  const [roleFilter, setRoleFilter] = useState("");
+  const [roleFilter, setRoleFilter] = useState<"" | AssignableRole>("");
   const [searchDraft, setSearchDraft] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -207,7 +200,7 @@ export function AllUsersPage() {
   const [roleTarget, setRoleTarget] = useState<AdminUser | null>(null);
 
   const query = useApiQuery(
-    isAdminPreview
+    isAdmin
       ? `admin-users:${statusTab}:${roleFilter}:${appliedSearch}:${page}`
       : null,
     (signal) =>
@@ -228,7 +221,7 @@ export function AllUsersPage() {
   const totalPages = meta ? Math.max(1, Math.ceil(meta.total / meta.limit)) : 1;
 
   if (sessionLoading) return <LoadingPanel rows={5} />;
-  if (!isAdminPreview) {
+  if (!isAdmin) {
     return (
       <AccessDenied
         requiredRole="admin"
@@ -285,7 +278,7 @@ export function AllUsersPage() {
           <select
             value={roleFilter}
             onChange={(event) => {
-              setRoleFilter(event.target.value);
+              setRoleFilter(event.target.value as "" | AssignableRole);
               setPage(1);
             }}
             className={dashboardSelectClass}
@@ -352,7 +345,7 @@ export function AllUsersPage() {
                       <td className="px-4 py-3">
                         <span className="inline-flex items-center gap-1 rounded-full border border-outline-variant bg-surface-low px-2.5 py-1 text-[11px] font-semibold text-foreground">
                           <ShieldCheck className="size-3" aria-hidden="true" />
-                          {ROLE_LABEL[user.role] || user.role}
+                          {ROLE_LABELS[normalizeRole(user.role) ?? "donor"]}
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -413,7 +406,7 @@ export function AllUsersPage() {
                       {[user.district, user.upazila].filter(Boolean).join(", ") || "—"}
                     </span>
                     <span className="rounded-full border border-outline-variant bg-surface-low px-2 py-0.5 font-semibold text-foreground">
-                      {ROLE_LABEL[user.role] || user.role}
+                      {ROLE_LABELS[normalizeRole(user.role) ?? "donor"]}
                     </span>
                   </div>
                   <div className="flex gap-2">

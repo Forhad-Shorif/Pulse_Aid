@@ -27,7 +27,7 @@ import { useApiQuery } from "@/hooks/useApiQuery";
 import {
   cancelDonationCommitment,
   getMyDonations,
-} from "@/lib/api/dashboard";
+} from "@/lib/api/Dashboard_Api";
 import type { DonationRecord } from "@/lib/types/donation";
 
 type DonationTab = "all" | "in_progress" | "done" | "canceled";

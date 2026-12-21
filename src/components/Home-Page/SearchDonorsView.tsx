@@ -33,7 +33,7 @@ import { useApiQuery } from "@/hooks/useApiQuery";
 import {
   getPublicAvailability,
   getRegisteredDonors,
-} from "@/lib/api/dashboard";
+} from "@/lib/api/Dashboard_Api";
 import {
   BLOOD_GROUPS,
   CAN_RECEIVE_FROM,

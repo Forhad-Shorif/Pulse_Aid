@@ -19,7 +19,7 @@ import {
   PageHeader,
 } from "@/components/Dashboards/DashboardUi";
 import { useApiQuery } from "@/hooks/useApiQuery";
-import { getPublishedCamps } from "@/lib/api/dashboard";
+import { getPublishedCamps } from "@/lib/api/Dashboard_Api";
 
 export function BloodCampsPage() {
   const query = useApiQuery("blood-camps:published", getPublishedCamps);

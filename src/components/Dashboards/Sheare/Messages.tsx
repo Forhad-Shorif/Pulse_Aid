@@ -39,7 +39,7 @@ import {
   getMessageThreads,
   markThreadReviewed,
   replyToThread,
-} from "@/lib/api/dashboard";
+} from "@/lib/api/Dashboard_Api";
 import { authClient } from "@/lib/auth/client";
 import { ROLE_LABELS, normalizeRole } from "@/lib/constants/roles";
 import type { UserRole } from "@/lib/types/auth-user";

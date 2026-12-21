@@ -43,7 +43,7 @@ import {
   createAnnouncement,
   getMyAnnouncements,
   updateAnnouncement,
-} from "@/lib/api/dashboard";
+} from "@/lib/api/Dashboard_Api";
 import {
   ANNOUNCEMENT_CATEGORIES,
   ANNOUNCEMENT_PRIORITIES,

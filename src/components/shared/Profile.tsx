@@ -27,7 +27,7 @@ import { useApiQuery } from "@/hooks/useApiQuery";
 import {
   getProfile,
   updateProfile,
-} from "@/lib/api/dashboard";
+} from "@/lib/api/Dashboard_Api";
 import { authClient } from "@/lib/auth/client";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
 import {

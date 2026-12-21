@@ -2,7 +2,7 @@ import {
   apiFetch,
   apiFetchPage,
 } from "@/lib/api/client";
-import type { AdminAnalytics, VolunteerAnalytics } from "@/lib/types/admin-analytics";
+import type { VolunteerAnalytics } from "@/lib/types/admin-analytics";
 import type { AdminUser } from "@/lib/types/admin-user";
 import type { Announcement } from "@/lib/types/announcement";
 import type {
@@ -15,7 +15,7 @@ import type {
   PaginationMeta,
 } from "@/lib/types/api-response";
 import type { BloodCamp } from "@/lib/types/blood-camp";
-import type { BloodRequest, RequestStatus } from "@/lib/types/blood-request";
+import type { BloodRequest } from "@/lib/types/blood-request";
 import type { DonationRecord } from "@/lib/types/donation";
 import type { MessageThread } from "@/lib/types/message-thread";
 import type { RegisteredDonor } from "@/lib/types/public-directory";
@@ -30,17 +30,17 @@ import type { UserProfile } from "@/lib/types/user-profile";
 
 type RawRecord = Record<string, unknown>;
 
-const asRecord = (value: unknown): RawRecord =>
+export const asRecord = (value: unknown): RawRecord =>
   value && typeof value === "object" ? (value as RawRecord) : {};
 
-const text = (value: unknown): string =>
+export const text = (value: unknown): string =>
   typeof value === "string"
     ? value
     : typeof value === "number"
     ? String(value)
     : "";
 
-const pick = (record: RawRecord, ...keys: string[]): string => {
+export const pick = (record: RawRecord, ...keys: string[]): string => {
   for (const key of keys) {
     const value = text(record[key]);
     if (value) return value;
@@ -48,10 +48,10 @@ const pick = (record: RawRecord, ...keys: string[]): string => {
   return "";
 };
 
-const normalizeStatus = (value: string): string =>
+export const normalizeStatus = (value: string): string =>
   value.trim().toLowerCase().replace(/[\s-]+/g, "_");
 
-const toMeta = (meta: ApiMeta | undefined, count: number): PaginationMeta => {
+export const toMeta = (meta: ApiMeta | undefined, count: number): PaginationMeta => {
   const page = Number(meta?.page);
   const limit = Number(meta?.limit);
   const total = Number(meta?.total);
@@ -68,7 +68,7 @@ const toMeta = (meta: ApiMeta | undefined, count: number): PaginationMeta => {
 // with top-level `meta`, or `data: { items: [...], meta }`.
 // Why: components should always receive one pagination shape.
 // How: unwraps array/items/results and maps fields through the adapter.
-function toPagedResult<T>(
+export function toPagedResult<T>(
   payload: unknown,
   meta: ApiMeta | undefined,
   mapItem: (record: RawRecord) => T,
@@ -100,9 +100,9 @@ function toPagedResult<T>(
   };
 }
 
-const getId = (record: RawRecord): string => pick(record, "id", "_id");
+export const getId = (record: RawRecord): string => pick(record, "id", "_id");
 
-const toBloodRequest = (raw: RawRecord): BloodRequest => {
+export const toBloodRequest = (raw: RawRecord): BloodRequest => {
   const donor = asRecord(raw.donor ?? raw.assignedDonor);
   const requester = asRecord(raw.requester);
 
@@ -127,7 +127,7 @@ const toBloodRequest = (raw: RawRecord): BloodRequest => {
   };
 };
 
-const toRegisteredDonor = (raw: RawRecord): RegisteredDonor => ({
+export const toRegisteredDonor = (raw: RawRecord): RegisteredDonor => ({
   id: getId(raw),
   name: pick(raw, "name"),
   bloodGroup: pick(raw, "bloodGroup", "group"),
@@ -136,7 +136,7 @@ const toRegisteredDonor = (raw: RawRecord): RegisteredDonor => ({
   image: pick(raw, "image") || null,
 });
 
-const toAvailabilityPost = (raw: RawRecord): AvailabilityPost => {
+export const toAvailabilityPost = (raw: RawRecord): AvailabilityPost => {
   const status = normalizeStatus(pick(raw, "status"));
   return {
     id: getId(raw),
@@ -155,7 +155,7 @@ const toAvailabilityPost = (raw: RawRecord): AvailabilityPost => {
   };
 };
 
-const toPublicAvailabilityPost = (raw: RawRecord): PublicAvailabilityPost => ({
+export const toPublicAvailabilityPost = (raw: RawRecord): PublicAvailabilityPost => ({
   id: getId(raw),
   name: pick(raw, "name", "donorName"),
   bloodGroup: pick(raw, "bloodGroup", "group"),
@@ -171,7 +171,7 @@ const toPublicAvailabilityPost = (raw: RawRecord): PublicAvailabilityPost => ({
   updatedAt: pick(raw, "updatedAt"),
 });
 
-const toDonation = (raw: RawRecord): DonationRecord => {
+export const toDonation = (raw: RawRecord): DonationRecord => {
   const request = asRecord(raw.request ?? raw.donationRequest);
 
   return {
@@ -193,7 +193,7 @@ const toDonation = (raw: RawRecord): DonationRecord => {
   };
 };
 
-const toCamp = (raw: RawRecord): BloodCamp => {
+export const toCamp = (raw: RawRecord): BloodCamp => {
   const groups = raw.priorityGroups ?? raw.targetGroups ?? raw.bloodGroups;
   const priorityGroups: string[] | "all" =
     groups === "all"
@@ -224,7 +224,7 @@ const toCamp = (raw: RawRecord): BloodCamp => {
   };
 };
 
-const toAnnouncement = (raw: RawRecord): Announcement => {
+export const toAnnouncement = (raw: RawRecord): Announcement => {
   const author = asRecord(raw.author ?? raw.createdBy);
 
   return {
@@ -239,7 +239,7 @@ const toAnnouncement = (raw: RawRecord): Announcement => {
   };
 };
 
-const toAdminUser = (raw: RawRecord): AdminUser => ({
+export const toAdminUser = (raw: RawRecord): AdminUser => ({
   id: getId(raw),
   name: pick(raw, "name", "fullName"),
   email: pick(raw, "email"),
@@ -250,7 +250,7 @@ const toAdminUser = (raw: RawRecord): AdminUser => ({
   status: (pick(raw, "status", "accountStatus") || "active").toLowerCase(),
 });
 
-const toThread = (raw: RawRecord): MessageThread => {
+export const toThread = (raw: RawRecord): MessageThread => {
   const rawMessages = Array.isArray(raw.messages)
     ? raw.messages
     : Array.isArray(raw.replies)
@@ -276,7 +276,7 @@ const toThread = (raw: RawRecord): MessageThread => {
   };
 };
 
-const toReport = (raw: RawRecord): ReportRecord => {
+export const toReport = (raw: RawRecord): ReportRecord => {
   const reported = asRecord(raw.reportedPerson ?? raw.reportedUser);
   const details = pick(raw, "details", "description");
   return {
@@ -293,7 +293,7 @@ const toReport = (raw: RawRecord): ReportRecord => {
   };
 };
 
-const toProfile = (raw: RawRecord): UserProfile => ({
+export const toProfile = (raw: RawRecord): UserProfile => ({
   id: getId(raw),
   name: pick(raw, "name", "fullName"),
   email: pick(raw, "email"),
@@ -312,7 +312,7 @@ const toProfile = (raw: RawRecord): UserProfile => ({
 });
 
 // Builds `/path?k=v` while dropping empty and undefined query values.
-function withQuery(
+export function withQuery(
   path: string,
   params: Record<string, string | number | boolean | undefined | null> = {},
 ): string {
@@ -327,9 +327,16 @@ function withQuery(
   return query ? `${path}?${query}` : path;
 }
 
-const signalOption = (signal: AbortSignal) => ({ signal });
+export const signalOption = (signal: AbortSignal) => ({ signal });
 
-// ─── Profile ────────────────────────────────────────────────────────────────
+export type RequestFilters = {
+  status?: string;
+  bloodGroup?: string;
+  district?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+};
 
 export async function getProfile(signal: AbortSignal): Promise<UserProfile> {
   const data = await apiFetch<unknown>("/users/me/profile", signalOption(signal));
@@ -344,28 +351,6 @@ export async function updateProfile(
     body,
   });
   return toProfile(asRecord(data));
-}
-
-// ─── Requests ───────────────────────────────────────────────────────────────
-
-type RequestFilters = {
-  status?: string;
-  bloodGroup?: string;
-  district?: string;
-  search?: string;
-  page?: number;
-  limit?: number;
-};
-
-export async function getMyRequests(
-  filters: RequestFilters,
-  signal: AbortSignal,
-): Promise<PagedResult<BloodRequest>> {
-  const { data, meta } = await apiFetchPage<unknown>(
-    withQuery("/requests/mine", { ...filters, limit: filters.limit ?? 8 }),
-    signalOption(signal),
-  );
-  return toPagedResult(data, meta, toBloodRequest);
 }
 
 export async function getAllRequests(
@@ -397,151 +382,6 @@ export async function getRequestById(
   return toBloodRequest(record);
 }
 
-export async function createBloodRequest(body: Record<string, string>) {
-  return apiFetch<unknown>("/requests", { method: "POST", body });
-}
-
-export async function updateBloodRequest(
-  requestId: string,
-  body: Record<string, string>,
-) {
-  return apiFetch<unknown>(`/requests/${encodeURIComponent(requestId)}`, {
-    method: "PATCH",
-    body,
-  });
-}
-
-export async function acceptRequest(requestId: string) {
-  return apiFetch<unknown>(
-    `/requests/${encodeURIComponent(requestId)}/accept`,
-    { method: "POST" },
-  );
-}
-
-export async function updateRequestStatus(
-  requestId: string,
-  status: RequestStatus,
-) {
-  return apiFetch<unknown>(
-    `/requests/${encodeURIComponent(requestId)}/status`,
-    { method: "PATCH", body: { status } },
-  );
-}
-
-export async function deleteBloodRequest(requestId: string) {
-  return apiFetch<unknown>(`/requests/${encodeURIComponent(requestId)}`, {
-    method: "DELETE",
-  });
-}
-
-// ─── Donations ──────────────────────────────────────────────────────────────
-
-export async function getMyDonations(
-  filters: { status?: string; page?: number; limit?: number },
-  signal: AbortSignal,
-): Promise<PagedResult<DonationRecord>> {
-  const { data, meta } = await apiFetchPage<unknown>(
-    withQuery("/donations/mine", { ...filters, limit: filters.limit ?? 8 }),
-    signalOption(signal),
-  );
-  return toPagedResult(data, meta, toDonation);
-}
-
-export async function cancelDonationCommitment(donationId: string) {
-  return apiFetch<unknown>(
-    `/donations/${encodeURIComponent(donationId)}/status`,
-    { method: "PATCH", body: { status: "canceled" } },
-  );
-}
-
-// ─── Availability ─────────────────────────────────────────────────────────
-
-export async function getMyAvailability(
-  signal: AbortSignal,
-): Promise<AvailabilityPost[]> {
-  const data = await apiFetch<unknown>(
-    "/availability/my",
-    signalOption(signal),
-  );
-  return Array.isArray(data)
-    ? data.map((item) => toAvailabilityPost(asRecord(item)))
-    : [];
-}
-
-export async function createAvailability(
-  body: Record<string, string | boolean>,
-): Promise<AvailabilityPost> {
-  const data = await apiFetch<unknown>("/availability", {
-    method: "POST",
-    body,
-  });
-  return toAvailabilityPost(asRecord(data));
-}
-
-export async function updateAvailability(
-  availabilityId: string,
-  body: Record<string, string | boolean>,
-): Promise<AvailabilityPost> {
-  const data = await apiFetch<unknown>(
-    `/availability/${encodeURIComponent(availabilityId)}`,
-    { method: "PATCH", body },
-  );
-  return toAvailabilityPost(asRecord(data));
-}
-
-export async function deleteAvailability(availabilityId: string) {
-  return apiFetch<unknown>(
-    `/availability/${encodeURIComponent(availabilityId)}`,
-    { method: "DELETE" },
-  );
-}
-
-type PublicAvailabilityFilters = {
-  bloodGroup?: string;
-  district?: string;
-  upazila?: string;
-  includeCompatible?: boolean;
-  page?: number;
-  limit?: number;
-};
-
-// Public registered donor search; only consented active donors with safe
-// fields (no phone/email) are returned by the backend.
-export async function getRegisteredDonors(
-  filters: PublicAvailabilityFilters,
-  signal: AbortSignal,
-): Promise<PagedResult<RegisteredDonor>> {
-  const { data, meta } = await apiFetchPage<unknown>(
-    withQuery("/donors/search", { ...filters, limit: filters.limit ?? 50 }),
-    signalOption(signal),
-  );
-  return toPagedResult(data, meta, toRegisteredDonor);
-}
-
-// Public live directory; only active, consent-shared posts come back.
-export async function getPublicAvailability(
-  filters: PublicAvailabilityFilters,
-  signal: AbortSignal,
-): Promise<PagedResult<PublicAvailabilityPost>> {
-  const { data, meta } = await apiFetchPage<unknown>(
-    withQuery("/availability", { ...filters, limit: filters.limit ?? 50 }),
-    signalOption(signal),
-  );
-  return toPagedResult(data, meta, toPublicAvailabilityPost);
-}
-
-// Public detail for one live availability post by shareable id.
-export async function getPublicAvailabilityById(
-  availabilityId: string,
-  signal: AbortSignal,
-): Promise<PublicAvailabilityPost> {
-  const data = await apiFetch<unknown>(
-    `/availability/${encodeURIComponent(availabilityId)}`,
-    signalOption(signal),
-  );
-  return toPublicAvailabilityPost(asRecord(data));
-}
-
 // ─── Blood camps ────────────────────────────────────────────────────────────
 
 export async function getPublishedCamps(
@@ -554,39 +394,6 @@ export async function getPublishedCamps(
   return toPagedResult(data, undefined, toCamp).items;
 }
 
-export async function getMyCamps(
-  status: string | undefined,
-  signal: AbortSignal,
-): Promise<BloodCamp[]> {
-  const { data } = await apiFetchPage<unknown>(
-    withQuery("/blood-camps/mine", { status }),
-    signalOption(signal),
-  );
-  return toPagedResult(data, undefined, toCamp).items;
-}
-
-export async function createBloodCamp(
-  body: Record<string, string | string[]>,
-) {
-  return apiFetch<unknown>("/blood-camps", { method: "POST", body });
-}
-
-export async function updateBloodCamp(
-  campId: string,
-  body: Record<string, string | string[]>,
-) {
-  return apiFetch<unknown>(`/blood-camps/${encodeURIComponent(campId)}`, {
-    method: "PATCH",
-    body,
-  });
-}
-
-export async function archiveBloodCamp(campId: string) {
-  return apiFetch<unknown>(`/blood-camps/${encodeURIComponent(campId)}`, {
-    method: "DELETE",
-  });
-}
-
 // ─── Announcements ──────────────────────────────────────────────────────────
 
 export async function getPublishedAnnouncements(
@@ -597,108 +404,6 @@ export async function getPublishedAnnouncements(
     signalOption(signal),
   );
   return toPagedResult(data, undefined, toAnnouncement).items;
-}
-
-export async function getMyAnnouncements(
-  signal: AbortSignal,
-): Promise<Announcement[]> {
-  const { data } = await apiFetchPage<unknown>(
-    "/announcements/mine",
-    signalOption(signal),
-  );
-  return toPagedResult(data, undefined, toAnnouncement).items;
-}
-
-export async function createAnnouncement(body: Record<string, string>) {
-  return apiFetch<unknown>("/announcements", { method: "POST", body });
-}
-
-export async function updateAnnouncement(
-  announcementId: string,
-  body: Record<string, string>,
-) {
-  return apiFetch<unknown>(
-    `/announcements/${encodeURIComponent(announcementId)}`,
-    { method: "PATCH", body },
-  );
-}
-
-export async function archiveAnnouncement(announcementId: string) {
-  return apiFetch<unknown>(
-    `/announcements/${encodeURIComponent(announcementId)}`,
-    { method: "DELETE" },
-  );
-}
-
-// ─── Admin users & analytics ────────────────────────────────────────────────
-
-export async function getAdminUsers(
-  filters: {
-    status?: string;
-    role?: string;
-    search?: string;
-    page?: number;
-    limit?: number;
-  },
-  signal: AbortSignal,
-): Promise<PagedResult<AdminUser>> {
-  const { data, meta } = await apiFetchPage<unknown>(
-    withQuery("/admin/users", { ...filters, limit: filters.limit ?? 8 }),
-    signalOption(signal),
-  );
-  return toPagedResult(data, meta, toAdminUser);
-}
-
-export async function updateUserStatus(userId: string, status: "active" | "blocked") {
-  return apiFetch<unknown>(`/admin/users/${encodeURIComponent(userId)}/status`, {
-    method: "PATCH",
-    body: { status },
-  });
-}
-
-export async function updateUserRole(
-  userId: string,
-  role: "donor" | "volunteer" | "admin",
-) {
-  return apiFetch<unknown>(`/admin/users/${encodeURIComponent(userId)}/role`, {
-    method: "PATCH",
-    body: { role },
-  });
-}
-
-export async function getAdminAnalytics(
-  range: "day" | "week" | "month",
-  signal: AbortSignal,
-): Promise<AdminAnalytics> {
-  const data = asRecord(
-    await apiFetch<unknown>(
-      withQuery("/analytics/admin", { range }),
-      signalOption(signal),
-    ),
-  );
-  const totals = asRecord(data.totals ?? data);
-  const numberOrNull = (value: unknown): number | null => {
-    const parsed = Number(value);
-    return typeof value !== "boolean" && Number.isFinite(parsed) ? parsed : null;
-  };
-  const rawGroups = Array.isArray(data.pendingByGroup)
-    ? data.pendingByGroup
-    : Array.isArray(data.pendingByBloodGroup)
-      ? data.pendingByBloodGroup
-      : [];
-
-  return {
-    totalDonors: numberOrNull(totals.totalDonors),
-    totalFunding: numberOrNull(totals.totalFunding ?? totals.totalFunds),
-    totalRequests: numberOrNull(totals.totalRequests ?? totals.totalBloodRequests),
-    pendingByGroup: rawGroups.map((entry) => {
-      const group = asRecord(entry);
-      return {
-        bloodGroup: pick(group, "bloodGroup", "group", "label"),
-        count: numberOrNull(group.count) ?? 0,
-      };
-    }),
-  };
 }
 
 // ─── Messages ───────────────────────────────────────────────────────────────
@@ -750,14 +455,6 @@ export async function getReports(
   return toPagedResult(data, undefined, toReport).items;
 }
 
-export async function createReport(body: {
-  reportedPerson: string;
-  issue: string;
-  details: string;
-}) {
-  return apiFetch<unknown>("/reports", { method: "POST", body });
-}
-
 export async function applyReportAction(
   reportId: string,
   action: "verify" | "dismiss" | "resolve" | "escalate",
@@ -768,17 +465,12 @@ export async function applyReportAction(
   );
 }
 
-// Volunteer dashboard aggregate (totals, status counts, pending chart, trend).
-export async function getVolunteerAnalytics(
-  range: "day" | "week" | "month",
-  signal: AbortSignal,
-): Promise<VolunteerAnalytics> {
-  const data = asRecord(
-    await apiFetch<unknown>(
-      withQuery("/analytics/volunteer", { range }),
-      signalOption(signal),
-    ),
-  );
+// Shared parser for staff dashboard aggregate payloads (volunteer and admin).
+export function toStaffAnalytics(
+  raw: unknown,
+  fallbackRange: "day" | "week" | "month",
+): VolunteerAnalytics {
+  const data = asRecord(raw);
   const totals = asRecord(data.totals);
   const statuses = asRecord(data.statusCounts);
   const numberValue = (value: unknown): number => {
@@ -789,7 +481,10 @@ export async function getVolunteerAnalytics(
   const trend = Array.isArray(data.trend) ? data.trend : [];
 
   return {
-    range: data.range === "day" || data.range === "month" ? data.range : "week",
+    range:
+      data.range === "day" || data.range === "week" || data.range === "month"
+        ? data.range
+        : fallbackRange,
     totals: {
       totalDonors: numberValue(totals.totalDonors),
       totalFunding: numberValue(totals.totalFunding),

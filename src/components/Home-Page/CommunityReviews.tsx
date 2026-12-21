@@ -25,7 +25,7 @@ import { ApiError } from "@/lib/api/client";
 import {
   getApprovedReviews,
   submitReview,
-} from "@/lib/api/dashboard";
+} from "@/lib/api/Dashboard_Api";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
 import type { Review, ReviewRole } from "@/lib/types/review";
 import { cn } from "@/lib/utils";
