@@ -36,6 +36,7 @@ import {
 import { useApiQuery } from "@/hooks/useApiQuery";
 import {
   createMessageThread,
+  getAdminMessageThreads,
   getMessageThreads,
   markThreadReviewed,
   replyToThread,
@@ -482,7 +483,13 @@ export function MessagesPage({ role }: { role: UserRole }) {
   const [composeOpen, setComposeOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const query = useApiQuery(`message-threads:${role}`, getMessageThreads);
+  // Admin inbox uses the restricted admin endpoint; donor/volunteer portals
+  // keep the participant-scoped thread list.
+  const query = useApiQuery(`message-threads:${role}`, (signal) =>
+    role === "admin"
+      ? getAdminMessageThreads(signal)
+      : getMessageThreads(signal),
+  );
   const threads = query.data ?? [];
   const copy = ROLE_COPY[role];
 

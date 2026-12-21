@@ -28,8 +28,10 @@ import {
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { ApiError } from "@/lib/api/client";
 import {
-  deleteBloodRequest,
+  deleteAdminRequest,
+  getAdminRequests,
   getAllRequests,
+  updateAdminRequestStatus,
   updateRequestStatus,
 } from "@/lib/api/Dashboard_Api";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
@@ -42,6 +44,15 @@ type StatusTab = "all" | RequestStatus;
 
 const TABS: { label: string; value: StatusTab }[] = [
   { label: "All", value: "all" },
+  { label: "Pending", value: "pending" },
+  { label: "In Progress", value: "in_progress" },
+  { label: "Done", value: "done" },
+  { label: "Canceled", value: "canceled" },
+];
+
+// Admin can move any active request to a new status; terminal states stay
+// closed because reopening done/canceled requests is rejected by the backend.
+const ADMIN_STATUS_OPTIONS: { label: string; value: RequestStatus }[] = [
   { label: "Pending", value: "pending" },
   { label: "In Progress", value: "in_progress" },
   { label: "Done", value: "done" },
@@ -88,8 +99,7 @@ function nextStatusActions(
 }
 
 // Explains why a row has no status buttons without exposing hidden powers.
-function statusHint(status: string, role: "admin" | "volunteer"): string {
-  if (role !== "volunteer") return "";
+function statusHint(status: string): string {
   if (status === "pending") return "Awaiting donor";
   if (status === "done") return "Completed";
   if (status === "canceled") return "Closed";
@@ -115,19 +125,21 @@ export function AllBloodRequestsView({
 
   const isAdmin = role === "admin";
 
+  // Admin queue uses the moderation endpoint; volunteers use the staff queue.
   const query = useApiQuery(
-    `all-requests:${status}:${bloodGroup}:${appliedSearch}:${page}`,
-    (signal) =>
-      getAllRequests(
-        {
-          status: status === "all" ? undefined : status,
-          bloodGroup: bloodGroup || undefined,
-          search: appliedSearch || undefined,
-          page,
-          limit: PAGE_LIMIT,
-        },
-        signal,
-      ),
+    `all-requests:${role}:${status}:${bloodGroup}:${appliedSearch}:${page}`,
+    (signal) => {
+      const filters = {
+        status: status === "all" ? undefined : status,
+        bloodGroup: bloodGroup || undefined,
+        search: appliedSearch || undefined,
+        page,
+        limit: PAGE_LIMIT,
+      };
+      return isAdmin
+        ? getAdminRequests(filters, signal)
+        : getAllRequests(filters, signal);
+    },
   );
 
   const items = query.data?.items ?? [];
@@ -152,7 +164,11 @@ export function AllBloodRequestsView({
     setBusyId(request.id);
     setActionError(null);
     try {
-      await updateRequestStatus(request.id, target);
+      // Admin updates go through the audited moderation endpoint so donation
+      // commitments stay consistent inside the server transaction.
+      await (isAdmin
+        ? updateAdminRequestStatus(request.id, target)
+        : updateRequestStatus(request.id, target));
       query.refetch();
     } catch (caught) {
       setActionError(
@@ -170,6 +186,43 @@ export function AllBloodRequestsView({
     }
   }
 
+  // Admin status control: active requests can move within the allowed workflow,
+  // while terminal done/canceled requests stay read-only.
+  function renderAdminStatusControl(request: BloodRequest, busy: boolean) {
+    if (request.status === "done" || request.status === "canceled") {
+      return (
+        <span className="text-xs text-on-surface-variant">
+          {statusHint(request.status)}
+        </span>
+      );
+    }
+
+    return (
+      <label>
+        <span className="sr-only">
+          Update status for {request.recipientName || "this request"}
+        </span>
+        <select
+          value={request.status}
+          disabled={busy}
+          onChange={(event) => {
+            const next = event.target.value as RequestStatus;
+            if (next !== request.status) {
+              void handleStatusChange(request, next);
+            }
+          }}
+          className="h-8 rounded-lg border border-outline-variant bg-surface-lowest px-2.5 text-xs font-semibold text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-50"
+        >
+          {ADMIN_STATUS_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  }
+
   return (
     <>
       <PageHeader
@@ -177,7 +230,7 @@ export function AllBloodRequestsView({
         title="All Blood Donation Requests"
         description={
           isAdmin
-            ? "Full administrative oversight of every blood donation request across the platform. Filter by status, update progress, edit, or delete requests."
+            ? "Full administrative oversight of every blood donation request across the platform. Filter by status, update progress, or remove requests."
             : "Filter requests and update donation statuses as donors complete or cancel scheduled donations."
         }
         action={
@@ -284,7 +337,7 @@ export function AllBloodRequestsView({
               <tbody>
                 {items.map((request) => {
                   const actions = nextStatusActions(request.status, role);
-                  const hint = statusHint(request.status, role);
+                  const hint = statusHint(request.status);
                   const busy = busyId === request.id;
                   return (
                     <tr
@@ -324,22 +377,24 @@ export function AllBloodRequestsView({
                               aria-hidden="true"
                             />
                           )}
-                          {!busy &&
-                            actions.map((action) => (
-                              <button
-                                key={action.target}
-                                type="button"
-                                onClick={() => handleStatusChange(request, action.target)}
-                                className={
-                                  action.tone === "danger"
-                                    ? "inline-flex h-8 items-center rounded-lg border border-danger/25 bg-danger/5 px-2.5 text-xs font-semibold text-danger hover:bg-danger/10"
-                                    : "inline-flex h-8 items-center rounded-lg border border-outline-variant bg-surface-lowest px-2.5 text-xs font-semibold text-foreground hover:bg-surface-low"
-                                }
-                              >
-                                {action.label}
-                              </button>
-                            ))}
-                          {!busy && actions.length === 0 && hint && (
+                          {isAdmin
+                            ? renderAdminStatusControl(request, busy)
+                            : !busy &&
+                              actions.map((action) => (
+                                <button
+                                  key={action.target}
+                                  type="button"
+                                  onClick={() => handleStatusChange(request, action.target)}
+                                  className={
+                                    action.tone === "danger"
+                                      ? "inline-flex h-8 items-center rounded-lg border border-danger/25 bg-danger/5 px-2.5 text-xs font-semibold text-danger hover:bg-danger/10"
+                                      : "inline-flex h-8 items-center rounded-lg border border-outline-variant bg-surface-lowest px-2.5 text-xs font-semibold text-foreground hover:bg-surface-low"
+                                  }
+                                >
+                                  {action.label}
+                                </button>
+                              ))}
+                          {!isAdmin && !busy && actions.length === 0 && hint && (
                             <span className="text-xs text-on-surface-variant">{hint}</span>
                           )}
                           {isAdmin && (
@@ -366,7 +421,7 @@ export function AllBloodRequestsView({
           <ul className="flex flex-col divide-y divide-outline-variant lg:hidden">
             {items.map((request) => {
               const actions = nextStatusActions(request.status, role);
-              const hint = statusHint(request.status, role);
+              const hint = statusHint(request.status);
               const busy = busyId === request.id;
               return (
                 <li key={request.id} className="flex flex-col gap-3 p-4">
@@ -406,22 +461,24 @@ export function AllBloodRequestsView({
                         aria-hidden="true"
                       />
                     )}
-                    {!busy &&
-                      actions.map((action) => (
-                        <button
-                          key={action.target}
-                          type="button"
-                          onClick={() => handleStatusChange(request, action.target)}
-                          className={
-                            action.tone === "danger"
-                              ? "inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-danger/25 bg-danger/5 px-3 text-xs font-semibold text-danger"
-                              : "inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-outline-variant bg-surface-lowest px-3 text-xs font-semibold text-foreground"
-                          }
-                        >
-                          {action.label}
-                        </button>
-                      ))}
-                    {!busy && actions.length === 0 && hint && (
+                    {isAdmin
+                      ? renderAdminStatusControl(request, busy)
+                      : !busy &&
+                        actions.map((action) => (
+                          <button
+                            key={action.target}
+                            type="button"
+                            onClick={() => handleStatusChange(request, action.target)}
+                            className={
+                              action.tone === "danger"
+                                ? "inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-danger/25 bg-danger/5 px-3 text-xs font-semibold text-danger"
+                                : "inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-outline-variant bg-surface-lowest px-3 text-xs font-semibold text-foreground"
+                            }
+                          >
+                            {action.label}
+                          </button>
+                        ))}
+                    {!isAdmin && !busy && actions.length === 0 && hint && (
                       <span className="text-xs font-medium text-on-surface-variant">
                         {hint}
                       </span>
@@ -465,14 +522,22 @@ export function AllBloodRequestsView({
           title="Delete donation request?"
           description={
             deleting
-              ? `Are you sure you want to delete the blood donation request for ${deleting.recipientName || "this recipient"}? This action cannot be undone.`
+              ? `Are you sure you want to delete the blood donation request for ${deleting.recipientName || "this recipient"}? Any active donor commitment will be canceled and this request will be hidden from the queue.`
               : ""
           }
           confirmLabel="Confirm Delete"
           onConfirm={async () => {
             if (!deleting) return;
-            await deleteBloodRequest(deleting.id);
-            query.refetch();
+            try {
+              await deleteAdminRequest(deleting.id);
+              query.refetch();
+            } catch (caught) {
+              // A 409 stale state refreshes the queue while the dialog shows why.
+              if (caught instanceof ApiError && caught.status === 409) {
+                query.refetch();
+              }
+              throw caught;
+            }
           }}
         />
       )}
