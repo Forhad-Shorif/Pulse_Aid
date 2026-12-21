@@ -1,32 +1,18 @@
-import {
-  apiFetch,
-  apiFetchPage,
-} from "@/lib/api/client";
-import type { VolunteerAnalytics } from "@/lib/types/admin-analytics";
-import type { AdminUser } from "@/lib/types/admin-user";
-import type { Announcement } from "@/lib/types/announcement";
-import type {
-  AvailabilityPost,
-  PublicAvailabilityPost,
-} from "@/lib/types/availability";
+import { apiFetch, apiFetchPage } from "@/lib/api/client";
 import type {
   ApiMeta,
   PagedResult,
   PaginationMeta,
 } from "@/lib/types/api-response";
-import type { BloodCamp } from "@/lib/types/blood-camp";
-import type { BloodRequest } from "@/lib/types/blood-request";
-import type { DonationRecord } from "@/lib/types/donation";
 import type { MessageThread } from "@/lib/types/message-thread";
-import type { RegisteredDonor } from "@/lib/types/public-directory";
 import type { ReportRecord } from "@/lib/types/report";
 import type { Review, ReviewRole } from "@/lib/types/review";
 import type { UserProfile } from "@/lib/types/user-profile";
 
-// Shared dashboard DTOs and thin request functions.
-// Endpoint families come from Docs/06; exact query/body fields stay mirrored
-// here so backend contract changes only touch this file. Every page reads the
-// normalized shapes below instead of raw backend records.
+// Shared dashboard API plumbing for every role module.
+// Role-owned endpoints and DTO mappers live in donor.ts / volunteer.ts /
+// admin.ts; only generic helpers and cross-role endpoints stay here so this
+// file remains small and stable as role modules grow.
 
 type RawRecord = Record<string, unknown>;
 
@@ -102,153 +88,60 @@ export function toPagedResult<T>(
 
 export const getId = (record: RawRecord): string => pick(record, "id", "_id");
 
-export const toBloodRequest = (raw: RawRecord): BloodRequest => {
-  const donor = asRecord(raw.donor ?? raw.assignedDonor);
-  const requester = asRecord(raw.requester);
+// Builds `/path?k=v` while dropping empty and undefined query values.
+export function withQuery(
+  path: string,
+  params: Record<string, string | number | boolean | undefined | null> = {},
+): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null) continue;
+    const serialized = String(value).trim();
+    if (!serialized) continue;
+    search.set(key, serialized);
+  }
+  const query = search.toString();
+  return query ? `${path}?${query}` : path;
+}
 
-  return {
-    id: getId(raw),
-    recipientName: pick(raw, "recipientName", "patientName", "recipient"),
-    requesterName: pick(raw, "requesterName") || pick(requester, "name"),
-    requesterEmail: pick(raw, "requesterEmail") || pick(requester, "email"),
-    bloodGroup: pick(raw, "bloodGroup", "group"),
-    district: pick(raw, "recipientDistrict", "district"),
-    upazila: pick(raw, "recipientUpazila", "upazila"),
-    hospitalName: pick(raw, "hospitalName", "hospital"),
-    fullAddress: pick(raw, "fullAddress", "address"),
-    donationDate: pick(raw, "donationDate", "date"),
-    donationTime: pick(raw, "donationTime", "time"),
-    requestMessage: pick(raw, "requestMessage", "message", "note"),
-    status: normalizeStatus(pick(raw, "status")) || "pending",
-    donorName: pick(raw, "donorName") || pick(donor, "name"),
-    donorEmail: pick(raw, "donorEmail") || pick(donor, "email"),
-    donorPhone: pick(raw, "donorPhone") || pick(donor, "phone"),
-    createdAt: pick(raw, "createdAt"),
-  };
-};
+export const signalOption = (signal: AbortSignal) => ({ signal });
 
-export const toRegisteredDonor = (raw: RawRecord): RegisteredDonor => ({
-  id: getId(raw),
-  name: pick(raw, "name"),
-  bloodGroup: pick(raw, "bloodGroup", "group"),
-  district: pick(raw, "district"),
-  upazila: pick(raw, "upazila"),
-  image: pick(raw, "image") || null,
-});
+// ─── Profile (all signed-in roles) ─────────────────────────────────────────
 
-export const toAvailabilityPost = (raw: RawRecord): AvailabilityPost => {
-  const status = normalizeStatus(pick(raw, "status"));
-  return {
-    id: getId(raw),
-    bloodGroup: pick(raw, "bloodGroup", "group"),
-    availableTime: pick(raw, "availableTime", "availableText", "window"),
-    district: pick(raw, "district"),
-    upazila: pick(raw, "upazila"),
-    area: pick(raw, "area"),
-    phone: pick(raw, "phone", "contactPhone"),
-    email: pick(raw, "email", "contactEmail"),
-    note: pick(raw, "note"),
-    status: status === "paused" ? "paused" : "active",
-    consentToShowContact: raw.consentToShowContact === true,
-    createdAt: pick(raw, "createdAt"),
-    updatedAt: pick(raw, "updatedAt"),
-  };
-};
-
-export const toPublicAvailabilityPost = (raw: RawRecord): PublicAvailabilityPost => ({
-  id: getId(raw),
-  name: pick(raw, "name", "donorName"),
-  bloodGroup: pick(raw, "bloodGroup", "group"),
-  availableTime: pick(raw, "availableTime", "availableText", "window"),
-  district: pick(raw, "district"),
-  upazila: pick(raw, "upazila"),
-  area: pick(raw, "area"),
-  phone: pick(raw, "phone", "contactPhone"),
-  email: pick(raw, "email", "contactEmail"),
-  note: pick(raw, "note"),
-  status: normalizeStatus(pick(raw, "status")) === "paused" ? "paused" : "active",
-  createdAt: pick(raw, "createdAt"),
-  updatedAt: pick(raw, "updatedAt"),
-});
-
-export const toDonation = (raw: RawRecord): DonationRecord => {
-  const request = asRecord(raw.request ?? raw.donationRequest);
-
-  return {
-    id: getId(raw),
-    requestId: pick(raw, "requestId") || getId(request),
-    recipientName:
-      pick(raw, "recipientName") || pick(request, "recipientName", "patientName"),
-    hospitalName:
-      pick(raw, "hospitalName", "hospital") || pick(request, "hospitalName", "hospital"),
-    address: pick(raw, "address") || pick(request, "fullAddress", "address"),
-    requesterName: pick(raw, "requesterName") || pick(request, "requesterName"),
-    donationDate:
-      pick(raw, "donationDate", "date") || pick(request, "donationDate", "date"),
-    donationTime:
-      pick(raw, "donationTime", "time") || pick(request, "donationTime", "time"),
-    bloodGroup:
-      pick(raw, "bloodGroup", "group") || pick(request, "bloodGroup", "group"),
-    status: normalizeStatus(pick(raw, "status")) || "in_progress",
-  };
-};
-
-export const toCamp = (raw: RawRecord): BloodCamp => {
-  const groups = raw.priorityGroups ?? raw.targetGroups ?? raw.bloodGroups;
-  const priorityGroups: string[] | "all" =
-    groups === "all"
-      ? "all"
-      : Array.isArray(groups)
-        ? groups.map((group) => text(group)).filter(Boolean)
-        : [];
-  const targetGroups =
-    groups === "all"
-      ? "All Groups"
-      : Array.isArray(groups)
-        ? groups.map((group) => text(group)).filter(Boolean).join(", ")
-        : text(groups);
-
-  return {
-    id: getId(raw),
-    title: pick(raw, "title", "campTitle", "name"),
-    district: pick(raw, "district"),
-    upazila: pick(raw, "upazila"),
-    venue: pick(raw, "venue", "hospitalVenue", "hospitalName"),
-    date: pick(raw, "date", "campDate", "startDate"),
-    startTime: pick(raw, "startTime"),
-    endTime: pick(raw, "endTime"),
-    priorityGroups,
-    targetGroups,
-    instructions: pick(raw, "instructions", "details"),
-    status: normalizeStatus(pick(raw, "status")) || "upcoming",
-  };
-};
-
-export const toAnnouncement = (raw: RawRecord): Announcement => {
-  const author = asRecord(raw.author ?? raw.createdBy);
-
-  return {
-    id: getId(raw),
-    title: pick(raw, "title"),
-    category: pick(raw, "category") || "general_update",
-    priority: (pick(raw, "priority") || "normal").toLowerCase(),
-    details: pick(raw, "body", "details", "description", "message"),
-    publishedAt: pick(raw, "publishAt", "publishedAt", "createdAt", "date"),
-    authorName: pick(raw, "authorName") || pick(author, "name"),
-    status: normalizeStatus(pick(raw, "status")) || "published",
-  };
-};
-
-export const toAdminUser = (raw: RawRecord): AdminUser => ({
+export const toProfile = (raw: RawRecord): UserProfile => ({
   id: getId(raw),
   name: pick(raw, "name", "fullName"),
   email: pick(raw, "email"),
   bloodGroup: pick(raw, "bloodGroup", "group"),
+  lastDonationDate: pick(raw, "lastDonationDate"),
+  phone: pick(raw, "phone", "phoneNumber"),
+  donorAvailability: pick(raw, "donorAvailability", "availability"),
   district: pick(raw, "district"),
   upazila: pick(raw, "upazila"),
+  avatarUrl: pick(raw, "avatarUrl", "image", "imageUrl"),
   role: (pick(raw, "role") || "donor").toLowerCase(),
-  status: (pick(raw, "status", "accountStatus") || "active").toLowerCase(),
+  isBlocked:
+    raw.isBlocked === true ||
+    normalizeStatus(pick(raw, "status", "accountStatus")) === "blocked",
+  donorSearchConsent: raw.donorSearchConsent === true,
 });
+
+export async function getProfile(signal: AbortSignal): Promise<UserProfile> {
+  const data = await apiFetch<unknown>("/users/me/profile", signalOption(signal));
+  return toProfile(asRecord(data));
+}
+
+export async function updateProfile(
+  body: Record<string, string | boolean>,
+): Promise<UserProfile> {
+  const data = await apiFetch<unknown>("/users/me/profile", {
+    method: "PATCH",
+    body,
+  });
+  return toProfile(asRecord(data));
+}
+
+// ─── Messages (all signed-in roles) ────────────────────────────────────────
 
 export const toThread = (raw: RawRecord): MessageThread => {
   const rawMessages = Array.isArray(raw.messages)
@@ -275,138 +168,6 @@ export const toThread = (raw: RawRecord): MessageThread => {
     }),
   };
 };
-
-export const toReport = (raw: RawRecord): ReportRecord => {
-  const reported = asRecord(raw.reportedPerson ?? raw.reportedUser);
-  const details = pick(raw, "details", "description");
-  return {
-    id: getId(raw),
-    reportedPerson:
-      pick(raw, "reportedPersonName", "reportedPerson", "targetId") ||
-      pick(reported, "name", "email") ||
-      "Unknown account",
-    issue: pick(raw, "issue") || details,
-    details,
-    reporterName: pick(raw, "reporterName", "submittedBy"),
-    status: normalizeStatus(pick(raw, "status")) || "submitted",
-    createdAt: pick(raw, "createdAt"),
-  };
-};
-
-export const toProfile = (raw: RawRecord): UserProfile => ({
-  id: getId(raw),
-  name: pick(raw, "name", "fullName"),
-  email: pick(raw, "email"),
-  bloodGroup: pick(raw, "bloodGroup", "group"),
-  lastDonationDate: pick(raw, "lastDonationDate"),
-  phone: pick(raw, "phone", "phoneNumber"),
-  donorAvailability: pick(raw, "donorAvailability", "availability"),
-  district: pick(raw, "district"),
-  upazila: pick(raw, "upazila"),
-  avatarUrl: pick(raw, "avatarUrl", "image", "imageUrl"),
-  role: (pick(raw, "role") || "donor").toLowerCase(),
-  isBlocked:
-    raw.isBlocked === true ||
-    normalizeStatus(pick(raw, "status", "accountStatus")) === "blocked",
-  donorSearchConsent: raw.donorSearchConsent === true,
-});
-
-// Builds `/path?k=v` while dropping empty and undefined query values.
-export function withQuery(
-  path: string,
-  params: Record<string, string | number | boolean | undefined | null> = {},
-): string {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined || value === null) continue;
-    const serialized = String(value).trim();
-    if (!serialized) continue;
-    search.set(key, serialized);
-  }
-  const query = search.toString();
-  return query ? `${path}?${query}` : path;
-}
-
-export const signalOption = (signal: AbortSignal) => ({ signal });
-
-export type RequestFilters = {
-  status?: string;
-  bloodGroup?: string;
-  district?: string;
-  search?: string;
-  page?: number;
-  limit?: number;
-};
-
-export async function getProfile(signal: AbortSignal): Promise<UserProfile> {
-  const data = await apiFetch<unknown>("/users/me/profile", signalOption(signal));
-  return toProfile(asRecord(data));
-}
-
-export async function updateProfile(
-  body: Record<string, string | boolean>,
-): Promise<UserProfile> {
-  const data = await apiFetch<unknown>("/users/me/profile", {
-    method: "PATCH",
-    body,
-  });
-  return toProfile(asRecord(data));
-}
-
-export async function getAllRequests(
-  filters: RequestFilters,
-  signal: AbortSignal,
-): Promise<PagedResult<BloodRequest>> {
-  const { data, meta } = await apiFetchPage<unknown>(
-    withQuery("/requests", { ...filters, limit: filters.limit ?? 8 }),
-    signalOption(signal),
-  );
-  return toPagedResult(data, meta, toBloodRequest);
-}
-
-// What: fetches one blood request by id for the public detail page.
-// Why: the list payload is paginated/limited and cannot reliably resolve a
-// shared deep link when the request is no longer on page 1.
-// How: calls the REST resource child `/requests/:id` and reuses the same
-// defensive DTO adapter as list items (accepts direct or `{ request }` data).
-export async function getRequestById(
-  requestId: string,
-  signal: AbortSignal,
-): Promise<BloodRequest> {
-  const data = await apiFetch<unknown>(
-    `/requests/${encodeURIComponent(requestId)}`,
-    signalOption(signal),
-  );
-  const raw = asRecord(data);
-  const record = raw.request ? asRecord(raw.request) : raw;
-  return toBloodRequest(record);
-}
-
-// ─── Blood camps ────────────────────────────────────────────────────────────
-
-export async function getPublishedCamps(
-  signal: AbortSignal,
-): Promise<BloodCamp[]> {
-  const { data } = await apiFetchPage<unknown>(
-    "/blood-camps",
-    signalOption(signal),
-  );
-  return toPagedResult(data, undefined, toCamp).items;
-}
-
-// ─── Announcements ──────────────────────────────────────────────────────────
-
-export async function getPublishedAnnouncements(
-  signal: AbortSignal,
-): Promise<Announcement[]> {
-  const { data } = await apiFetchPage<unknown>(
-    "/announcements",
-    signalOption(signal),
-  );
-  return toPagedResult(data, undefined, toAnnouncement).items;
-}
-
-// ─── Messages ───────────────────────────────────────────────────────────────
 
 export async function getMessageThreads(
   signal: AbortSignal,
@@ -440,7 +201,24 @@ export async function markThreadReviewed(threadId: string) {
   );
 }
 
-// ─── Reports ────────────────────────────────────────────────────────────────
+// ─── Reports (all signed-in roles) ─────────────────────────────────────────
+
+export const toReport = (raw: RawRecord): ReportRecord => {
+  const reported = asRecord(raw.reportedPerson ?? raw.reportedUser);
+  const details = pick(raw, "details", "description");
+  return {
+    id: getId(raw),
+    reportedPerson:
+      pick(raw, "reportedPersonName", "reportedPerson", "targetId") ||
+      pick(reported, "name", "email") ||
+      "Unknown account",
+    issue: pick(raw, "issue") || details,
+    details,
+    reporterName: pick(raw, "reporterName", "submittedBy"),
+    status: normalizeStatus(pick(raw, "status")) || "submitted",
+    createdAt: pick(raw, "createdAt"),
+  };
+};
 
 // Donors read their own submitted history; volunteers/admins read the review
 // queue. Both endpoints return the same safe report DTO shape.
@@ -463,54 +241,6 @@ export async function applyReportAction(
     `/reports/${encodeURIComponent(reportId)}/review`,
     { method: "PATCH", body: { action } },
   );
-}
-
-// Shared parser for staff dashboard aggregate payloads (volunteer and admin).
-export function toStaffAnalytics(
-  raw: unknown,
-  fallbackRange: "day" | "week" | "month",
-): VolunteerAnalytics {
-  const data = asRecord(raw);
-  const totals = asRecord(data.totals);
-  const statuses = asRecord(data.statusCounts);
-  const numberValue = (value: unknown): number => {
-    const parsed = Number(value);
-    return typeof value !== "boolean" && Number.isFinite(parsed) ? parsed : 0;
-  };
-  const groups = Array.isArray(data.pendingByGroup) ? data.pendingByGroup : [];
-  const trend = Array.isArray(data.trend) ? data.trend : [];
-
-  return {
-    range:
-      data.range === "day" || data.range === "week" || data.range === "month"
-        ? data.range
-        : fallbackRange,
-    totals: {
-      totalDonors: numberValue(totals.totalDonors),
-      totalFunding: numberValue(totals.totalFunding),
-      totalRequests: numberValue(totals.totalRequests),
-    },
-    statusCounts: {
-      pending: numberValue(statuses.pending),
-      inprogress: numberValue(statuses.inprogress),
-      done: numberValue(statuses.done),
-      canceled: numberValue(statuses.canceled),
-    },
-    pendingByGroup: groups.map((entry) => {
-      const group = asRecord(entry);
-      return {
-        bloodGroup: pick(group, "bloodGroup", "group", "label"),
-        count: numberValue(group.count),
-      };
-    }),
-    trend: trend.map((entry) => {
-      const bucket = asRecord(entry);
-      return {
-        label: pick(bucket, "label", "bucket"),
-        count: numberValue(bucket.count),
-      };
-    }),
-  };
 }
 
 // ─── Public Home Reviews ────────────────────────────────────────────────────
