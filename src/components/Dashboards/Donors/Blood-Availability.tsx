@@ -42,9 +42,13 @@ import {
 import {
   getUpazilaById,
   getUpazilaByName,
-  isValidUpazilaForDistrict,
 } from "@/lib/constants/upazilas";
 import type { AvailabilityPost } from "@/lib/types/availability";
+import {
+  availabilitySchema,
+  type AvailabilityForm,
+} from "@/lib/validation/donor/availability";
+import { firstErrorMessage } from "@/lib/validation/form";
 import { showToast } from "@/lib/utils/toast";
 
 import {
@@ -62,19 +66,7 @@ import {
 
 const DEFAULT_DISTRICT_ID = getDistrictByName("Dhaka")?.id ?? "";
 
-type AvailabilityFormValues = {
-  bloodGroup: string;
-  availableTime: string;
-  districtId: string;
-  upazilaId: string;
-  area: string;
-  phone: string;
-  email: string;
-  note: string;
-  consentToShowContact: boolean;
-};
-
-const EMPTY_FORM: AvailabilityFormValues = {
+const EMPTY_FORM: AvailabilityForm = {
   bloodGroup: "O+",
   availableTime: "",
   districtId: DEFAULT_DISTRICT_ID,
@@ -109,18 +101,18 @@ function AvailabilityForm({
   onSave,
   onCancel,
 }: {
-  initial: AvailabilityFormValues;
+  initial: AvailabilityForm;
   isEditing: boolean;
-  onSave: (values: AvailabilityFormValues) => Promise<void>;
+  onSave: (values: AvailabilityForm) => Promise<void>;
   onCancel: () => void;
 }) {
-  const [form, setForm] = useState<AvailabilityFormValues>(initial);
+  const [form, setForm] = useState<AvailabilityForm>(initial);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  function setField<K extends keyof AvailabilityFormValues>(
+  function setField<K extends keyof AvailabilityForm>(
     key: K,
-    value: AvailabilityFormValues[K],
+    value: AvailabilityForm[K],
   ) {
     setForm((previous) => ({ ...previous, [key]: value }));
   }
@@ -139,38 +131,12 @@ function AvailabilityForm({
     event.preventDefault();
     if (isSaving) return;
 
-    if (!form.availableTime.trim()) {
-      setError("Please enter when you are available.");
+    const parsed = availabilitySchema.safeParse(form);
+    if (!parsed.success) {
+      setError(firstErrorMessage(parsed.error));
       return;
     }
-    if (!isValidUpazilaForDistrict(form.districtId, form.upazilaId)) {
-      setError("Please select a valid district and upazila.");
-      return;
-    }
-    if (!form.area.trim()) {
-      setError("Please enter a nearby area or landmark.");
-      return;
-    }
-    if (!form.phone.trim()) {
-      setError("Please enter a phone or WhatsApp number.");
-      return;
-    }
-    if (!form.email.trim() || !/^\S+@\S+\.\S+$/.test(form.email.trim())) {
-      setError("Please enter a valid email address.");
-      return;
-    }
-
-    const payload: AvailabilityFormValues = {
-      bloodGroup: form.bloodGroup,
-      availableTime: form.availableTime.trim(),
-      districtId: form.districtId,
-      upazilaId: form.upazilaId,
-      area: form.area.trim(),
-      phone: form.phone.trim(),
-      email: form.email.trim(),
-      note: form.note.trim(),
-      consentToShowContact: form.consentToShowContact,
-    };
+    const payload = parsed.data;
 
     setError(null);
     setIsSaving(true);
@@ -340,7 +306,7 @@ function AvailabilityForm({
 
 // Maps a saved post back to form ids; district/upazila names resolve through
 // the shared datasets so editing never sends a mismatched pair.
-function postToFormValues(post: AvailabilityPost): AvailabilityFormValues {
+function postToFormValues(post: AvailabilityPost): AvailabilityForm {
   const district = getDistrictByName(post.district);
   const districtId = district?.id ?? DEFAULT_DISTRICT_ID;
   const upazila = getUpazilaByName(post.upazila, districtId);
@@ -389,7 +355,7 @@ export function BloodAvailabilitySection() {
     setFormOpen(true);
   }
 
-  async function handleSave(values: AvailabilityFormValues) {
+  async function handleSave(values: AvailabilityForm) {
     const body = {
       bloodGroup: values.bloodGroup,
       availableTime: values.availableTime,
