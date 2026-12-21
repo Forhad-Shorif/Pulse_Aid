@@ -17,12 +17,12 @@ import {
   dashboardSelectClass,
   dashboardTextareaClass,
   ErrorState,
+  getErrorMessage,
   LoadingPanel,
   PageHeader,
 } from "@/components/Dashboards/DashboardUi";
 import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
 import { useApiQuery } from "@/hooks/useApiQuery";
-import { ApiError } from "@/lib/api/client";
 import {
   createBloodRequest,
   getProfile,
@@ -170,9 +170,10 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
       setFieldErrors({});
     } catch (caught) {
       setSubmitError(
-        caught instanceof ApiError
-          ? caught.message
-          : "Could not create the request. Please try again.",
+        getErrorMessage(
+          caught,
+          "Could not create the request. Please try again.",
+        ),
       );
     } finally {
       setIsSubmitting(false);

@@ -1,4 +1,4 @@
-import { apiFetch, apiFetchPage } from "@/lib/api/client";
+import { apiFetch } from "@/lib/api/client";
 import type {
   ApiMeta,
   PagedResult,
@@ -9,10 +9,8 @@ import type { ReportRecord } from "@/lib/types/report";
 import type { Review, ReviewRole } from "@/lib/types/review";
 import type { UserProfile } from "@/lib/types/user-profile";
 
-// Shared dashboard API plumbing for every role module.
-// Role-owned endpoints and DTO mappers live in donor.ts / volunteer.ts /
-// admin.ts; only generic helpers and cross-role endpoints stay here so this
-// file remains small and stable as role modules grow.
+// Shared dashboard API helpers and cross-role endpoints. Role-owned endpoints
+// and mappers live in donor.ts, volunteer.ts and admin.ts.
 
 type RawRecord = Record<string, unknown>;
 
@@ -34,59 +32,11 @@ export const pick = (record: RawRecord, ...keys: string[]): string => {
   return "";
 };
 
+export const getId = (record: RawRecord): string =>
+  pick(record, "id", "_id");
+
 export const normalizeStatus = (value: string): string =>
   value.trim().toLowerCase().replace(/[\s-]+/g, "_");
-
-export const toMeta = (meta: ApiMeta | undefined, count: number): PaginationMeta => {
-  const page = Number(meta?.page);
-  const limit = Number(meta?.limit);
-  const total = Number(meta?.total);
-  const safeLimit = Number.isFinite(limit) && limit > 0 ? limit : Math.max(count, 10);
-
-  return {
-    page: Number.isFinite(page) && page > 0 ? page : 1,
-    limit: safeLimit,
-    total: Number.isFinite(total) && total >= 0 ? total : count,
-  };
-};
-
-// What: normalizes list responses whether the backend returns `data: [...]`
-// with top-level `meta`, or `data: { items: [...], meta }`.
-// Why: components should always receive one pagination shape.
-// How: unwraps array/items/results and maps fields through the adapter.
-export function toPagedResult<T>(
-  payload: unknown,
-  meta: ApiMeta | undefined,
-  mapItem: (record: RawRecord) => T,
-): PagedResult<T> {
-  const record = asRecord(payload);
-  const rawItems = Array.isArray(payload)
-    ? payload
-    : Array.isArray(record.items)
-      ? record.items
-      : Array.isArray(record.results)
-        ? record.results
-        : [];
-  const embeddedMeta = asRecord(record.meta);
-  const mergedMeta: ApiMeta = {
-    page: meta?.page ?? (embeddedMeta.page as number | undefined),
-    limit: meta?.limit ?? (embeddedMeta.limit as number | undefined),
-    total: meta?.total ?? (embeddedMeta.total as number | undefined),
-  };
-  const items = rawItems.map((item) => mapItem(asRecord(item)));
-
-  return {
-    items,
-    meta: toMeta(
-      Object.values(mergedMeta).some((value) => value !== undefined)
-        ? mergedMeta
-        : undefined,
-      items.length,
-    ),
-  };
-}
-
-export const getId = (record: RawRecord): string => pick(record, "id", "_id");
 
 // Builds `/path?k=v` while dropping empty and undefined query values.
 export function withQuery(
@@ -97,37 +47,68 @@ export function withQuery(
   for (const [key, value] of Object.entries(params)) {
     if (value === undefined || value === null) continue;
     const serialized = String(value).trim();
-    if (!serialized) continue;
-    search.set(key, serialized);
+    if (serialized) search.set(key, serialized);
   }
   const query = search.toString();
   return query ? `${path}?${query}` : path;
 }
 
-export const signalOption = (signal: AbortSignal) => ({ signal });
+// Maps a backend list payload into typed items.
+export function mapList<T>(
+  payload: unknown,
+  mapItem: (record: RawRecord) => T,
+): T[] {
+  return Array.isArray(payload)
+    ? payload.map((item) => mapItem(asRecord(item)))
+    : [];
+}
+
+// Keeps pagination values valid even when the backend omits meta.
+export const toMeta = (
+  meta: ApiMeta | undefined,
+  count: number,
+): PaginationMeta => {
+  const page = Number(meta?.page);
+  const limit = Number(meta?.limit);
+  const total = Number(meta?.total);
+
+  return {
+    page: Number.isFinite(page) && page > 0 ? page : 1,
+    limit: Number.isFinite(limit) && limit > 0 ? limit : Math.max(count, 10),
+    total: Number.isFinite(total) && total >= 0 ? total : count,
+  };
+};
+
+// Normalizes the standard `{ data: [...], meta }` list envelope.
+export function toPagedResult<T>(
+  payload: unknown,
+  meta: ApiMeta | undefined,
+  mapItem: (record: RawRecord) => T,
+): PagedResult<T> {
+  const items = mapList(payload, mapItem);
+  return { items, meta: toMeta(meta, items.length) };
+}
 
 // ─── Profile (all signed-in roles) ─────────────────────────────────────────
 
 export const toProfile = (raw: RawRecord): UserProfile => ({
   id: getId(raw),
-  name: pick(raw, "name", "fullName"),
+  name: pick(raw, "name"),
   email: pick(raw, "email"),
-  bloodGroup: pick(raw, "bloodGroup", "group"),
+  bloodGroup: pick(raw, "bloodGroup"),
   lastDonationDate: pick(raw, "lastDonationDate"),
-  phone: pick(raw, "phone", "phoneNumber"),
+  phone: pick(raw, "phone"),
   donorAvailability: pick(raw, "donorAvailability", "availability"),
   district: pick(raw, "district"),
   upazila: pick(raw, "upazila"),
-  avatarUrl: pick(raw, "avatarUrl", "image", "imageUrl"),
+  avatarUrl: pick(raw, "avatarUrl", "image"),
   role: (pick(raw, "role") || "donor").toLowerCase(),
-  isBlocked:
-    raw.isBlocked === true ||
-    normalizeStatus(pick(raw, "status", "accountStatus")) === "blocked",
+  isBlocked: raw.isBlocked === true,
   donorSearchConsent: raw.donorSearchConsent === true,
 });
 
 export async function getProfile(signal: AbortSignal): Promise<UserProfile> {
-  const data = await apiFetch<unknown>("/users/me/profile", signalOption(signal));
+  const data = await apiFetch<unknown>("/users/me/profile", { signal });
   return toProfile(asRecord(data));
 }
 
@@ -144,25 +125,20 @@ export async function updateProfile(
 // ─── Messages (all signed-in roles) ────────────────────────────────────────
 
 export const toThread = (raw: RawRecord): MessageThread => {
-  const rawMessages = Array.isArray(raw.messages)
-    ? raw.messages
-    : Array.isArray(raw.replies)
-      ? raw.replies
-      : [];
+  const messages = Array.isArray(raw.messages) ? raw.messages : [];
 
   return {
     id: getId(raw),
-    subject: pick(raw, "subject", "topic", "title") || "Conversation",
-    updatedAt: pick(raw, "updatedAt", "lastMessageAt", "createdAt"),
+    subject: pick(raw, "subject") || "Conversation",
+    updatedAt: pick(raw, "updatedAt"),
     status: normalizeStatus(pick(raw, "status")) || "open",
-    messages: rawMessages.map((entry) => {
+    messages: messages.map((entry) => {
       const message = asRecord(entry);
-      const sender = asRecord(message.sender);
       return {
         id: getId(message),
-        senderName: pick(message, "senderName") || pick(sender, "name"),
-        senderRole: (pick(message, "senderRole") || pick(sender, "role")).toLowerCase(),
-        body: pick(message, "body", "message", "text", "content"),
+        senderName: pick(message, "senderName"),
+        senderRole: pick(message, "senderRole").toLowerCase(),
+        body: pick(message, "body"),
         createdAt: pick(message, "createdAt"),
       };
     }),
@@ -172,11 +148,8 @@ export const toThread = (raw: RawRecord): MessageThread => {
 export async function getMessageThreads(
   signal: AbortSignal,
 ): Promise<MessageThread[]> {
-  const { data } = await apiFetchPage<unknown>(
-    "/messages/threads",
-    signalOption(signal),
-  );
-  return toPagedResult(data, undefined, toThread).items;
+  const data = await apiFetch<unknown>("/messages/threads", { signal });
+  return mapList(data, toThread);
 }
 
 export async function createMessageThread(body: {
@@ -203,34 +176,26 @@ export async function markThreadReviewed(threadId: string) {
 
 // ─── Reports (all signed-in roles) ─────────────────────────────────────────
 
-export const toReport = (raw: RawRecord): ReportRecord => {
-  const reported = asRecord(raw.reportedPerson ?? raw.reportedUser);
-  const details = pick(raw, "details", "description");
-  return {
-    id: getId(raw),
-    reportedPerson:
-      pick(raw, "reportedPersonName", "reportedPerson", "targetId") ||
-      pick(reported, "name", "email") ||
-      "Unknown account",
-    issue: pick(raw, "issue") || details,
-    details,
-    reporterName: pick(raw, "reporterName", "submittedBy"),
-    status: normalizeStatus(pick(raw, "status")) || "submitted",
-    createdAt: pick(raw, "createdAt"),
-  };
-};
+export const toReport = (raw: RawRecord): ReportRecord => ({
+  id: getId(raw),
+  reportedPerson: pick(raw, "reportedPerson") || "Unknown account",
+  issue: pick(raw, "issue"),
+  details: pick(raw, "details"),
+  reporterName: pick(raw, "reporterName"),
+  status: normalizeStatus(pick(raw, "status")) || "submitted",
+  createdAt: pick(raw, "createdAt"),
+});
 
-// Donors read their own submitted history; volunteers/admins read the review
-// queue. Both endpoints return the same safe report DTO shape.
+// Donors read their own submitted history; volunteers/admins read the review queue.
 export async function getReports(
   signal: AbortSignal,
   scope: "my" | "queue" = "queue",
 ): Promise<ReportRecord[]> {
-  const { data } = await apiFetchPage<unknown>(
+  const data = await apiFetch<unknown>(
     scope === "my" ? "/reports/my" : "/reports/queue",
-    signalOption(signal),
+    { signal },
   );
-  return toPagedResult(data, undefined, toReport).items;
+  return mapList(data, toReport);
 }
 
 export async function applyReportAction(
@@ -249,15 +214,19 @@ export async function applyReportAction(
 const toReviewRole = (value: string): ReviewRole => {
   const role = normalizeStatus(value);
   if (role.startsWith("donor")) return "donor";
-  if (role.includes("recipient") || role.includes("patient") || role.includes("family")) {
+  if (
+    role.includes("recipient") ||
+    role.includes("patient") ||
+    role.includes("family")
+  ) {
     return "recipient";
   }
   if (role.startsWith("volunteer")) return "volunteer";
   return "other";
 };
 
-// Normalizes one public review record; returns null for non-approved records.
-const toReview = (raw: RawRecord, index: number): Review | null => {
+// Normalizes one approved public review record; returns null otherwise.
+const toReview = (raw: RawRecord): Review | null => {
   const status = normalizeStatus(pick(raw, "status", "moderationStatus"));
   if (status && !["approved", "published", "active"].includes(status)) {
     return null;
@@ -270,8 +239,10 @@ const toReview = (raw: RawRecord, index: number): Review | null => {
       : 0;
 
   return {
-    id: getId(raw) || `review-${index}`,
-    name: pick(raw, "name", "reviewerName", "authorName", "userName") || "PulseAid community member",
+    id: getId(raw),
+    name:
+      pick(raw, "name", "reviewerName", "authorName", "userName") ||
+      "PulseAid community member",
     role: toReviewRole(pick(raw, "role", "reviewerRole", "authorRole")),
     district: pick(raw, "district", "location", "area"),
     bloodGroup: pick(raw, "bloodGroup", "blood_group", "group"),
@@ -283,24 +254,14 @@ const toReview = (raw: RawRecord, index: number): Review | null => {
 
 // What: fetches only approved community reviews for the public home page.
 // Why: public social proof must come from the moderation-backed API, never seeds.
-// How: calls `/reviews`, handles either an array or paged `{ items }` payload,
-// and drops any record whose status is not approved/published.
+// How: calls `/reviews` and drops any record that is not approved/published.
 export async function getApprovedReviews(
   signal: AbortSignal,
 ): Promise<Review[]> {
-  const { data } = await apiFetchPage<unknown>("/reviews", signalOption(signal));
-  const record = asRecord(data);
-  const list = Array.isArray(data)
-    ? data
-    : Array.isArray(record.items)
-      ? record.items
-      : Array.isArray(record.reviews)
-        ? record.reviews
-        : [];
-
-  return list
-    .map((entry, index) => toReview(asRecord(entry), index))
-    .filter((entry): entry is Review => entry !== null);
+  const data = await apiFetch<unknown>("/reviews", { signal });
+  return mapList(data, toReview).filter(
+    (entry): entry is Review => entry !== null,
+  );
 }
 
 // What: submits a home-page community review to the backend moderation queue.

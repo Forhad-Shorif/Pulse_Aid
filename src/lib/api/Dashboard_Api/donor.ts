@@ -11,15 +11,15 @@ import type { RegisteredDonor } from "@/lib/types/public-directory";
 import {
   asRecord,
   getId,
+  mapList,
   normalizeStatus,
   pick,
-  signalOption,
   toPagedResult,
   withQuery,
 } from "./shared";
 
 // Donor-owned profile data, requests, commitments and availability.
-// Every function here uses donor-scoped backend endpoints from Docs/04.
+// Endpoints and response shapes follow the backend Docs/04 contract.
 
 type RawRecord = Record<string, unknown>;
 
@@ -43,82 +43,60 @@ type PublicAvailabilityFilters = {
 
 // ─── Blood requests + donations ────────────────────────────────────────────
 
-export const toBloodRequest = (raw: RawRecord): BloodRequest => {
-  const donor = asRecord(raw.donor ?? raw.assignedDonor);
-  const requester = asRecord(raw.requester);
+export const toBloodRequest = (raw: RawRecord): BloodRequest => ({
+  id: getId(raw),
+  recipientName: pick(raw, "recipientName"),
+  requesterName: pick(raw, "requesterName"),
+  requesterEmail: pick(raw, "requesterEmail"),
+  bloodGroup: pick(raw, "bloodGroup"),
+  district: pick(raw, "recipientDistrict"),
+  upazila: pick(raw, "recipientUpazila"),
+  hospitalName: pick(raw, "hospitalName"),
+  fullAddress: pick(raw, "fullAddress"),
+  donationDate: pick(raw, "donationDate"),
+  donationTime: pick(raw, "donationTime"),
+  requestMessage: pick(raw, "requestMessage"),
+  status: normalizeStatus(pick(raw, "status")) || "pending",
+  donorName: pick(raw, "donorName"),
+  donorEmail: pick(raw, "donorEmail"),
+  donorPhone: pick(raw, "donorPhone"),
+  createdAt: pick(raw, "createdAt"),
+});
 
-  return {
-    id: getId(raw),
-    recipientName: pick(raw, "recipientName", "patientName", "recipient"),
-    requesterName: pick(raw, "requesterName") || pick(requester, "name"),
-    requesterEmail: pick(raw, "requesterEmail") || pick(requester, "email"),
-    bloodGroup: pick(raw, "bloodGroup", "group"),
-    district: pick(raw, "recipientDistrict", "district"),
-    upazila: pick(raw, "recipientUpazila", "upazila"),
-    hospitalName: pick(raw, "hospitalName", "hospital"),
-    fullAddress: pick(raw, "fullAddress", "address"),
-    donationDate: pick(raw, "donationDate", "date"),
-    donationTime: pick(raw, "donationTime", "time"),
-    requestMessage: pick(raw, "requestMessage", "message", "note"),
-    status: normalizeStatus(pick(raw, "status")) || "pending",
-    donorName: pick(raw, "donorName") || pick(donor, "name"),
-    donorEmail: pick(raw, "donorEmail") || pick(donor, "email"),
-    donorPhone: pick(raw, "donorPhone") || pick(donor, "phone"),
-    createdAt: pick(raw, "createdAt"),
-  };
-};
+export const toDonation = (raw: RawRecord): DonationRecord => ({
+  id: getId(raw),
+  requestId: pick(raw, "requestId"),
+  recipientName: pick(raw, "recipientName"),
+  hospitalName: pick(raw, "hospitalName"),
+  address: pick(raw, "address"),
+  requesterName: pick(raw, "requesterName"),
+  donationDate: pick(raw, "donationDate"),
+  donationTime: pick(raw, "donationTime"),
+  bloodGroup: pick(raw, "bloodGroup"),
+  status: normalizeStatus(pick(raw, "status")) || "in_progress",
+});
 
-export const toDonation = (raw: RawRecord): DonationRecord => {
-  const request = asRecord(raw.request ?? raw.donationRequest);
-
-  return {
-    id: getId(raw),
-    requestId: pick(raw, "requestId") || getId(request),
-    recipientName:
-      pick(raw, "recipientName") || pick(request, "recipientName", "patientName"),
-    hospitalName:
-      pick(raw, "hospitalName", "hospital") || pick(request, "hospitalName", "hospital"),
-    address: pick(raw, "address") || pick(request, "fullAddress", "address"),
-    requesterName: pick(raw, "requesterName") || pick(request, "requesterName"),
-    donationDate:
-      pick(raw, "donationDate", "date") || pick(request, "donationDate", "date"),
-    donationTime:
-      pick(raw, "donationTime", "time") || pick(request, "donationTime", "time"),
-    bloodGroup:
-      pick(raw, "bloodGroup", "group") || pick(request, "bloodGroup", "group"),
-    status: normalizeStatus(pick(raw, "status")) || "in_progress",
-  };
-};
-
-// Public/shared request directory used by donor pages and the shared request
-// view; the backend applies role-aware visibility rules.
+// Public/shared request directory; the backend applies role-aware visibility.
 export async function getAllRequests(
   filters: RequestFilters,
   signal: AbortSignal,
 ): Promise<PagedResult<BloodRequest>> {
   const { data, meta } = await apiFetchPage<unknown>(
     withQuery("/requests", { ...filters, limit: filters.limit ?? 8 }),
-    signalOption(signal),
+    { signal },
   );
   return toPagedResult(data, meta, toBloodRequest);
 }
 
-// What: fetches one blood request by id for the public detail page.
-// Why: the list payload is paginated/limited and cannot reliably resolve a
-// shared deep link when the request is no longer on page 1.
-// How: calls the REST resource child `/requests/:id` and reuses the same
-// defensive DTO adapter as list items (accepts direct or `{ request }` data).
 export async function getRequestById(
   requestId: string,
   signal: AbortSignal,
 ): Promise<BloodRequest> {
   const data = await apiFetch<unknown>(
     `/requests/${encodeURIComponent(requestId)}`,
-    signalOption(signal),
+    { signal },
   );
-  const raw = asRecord(data);
-  const record = raw.request ? asRecord(raw.request) : raw;
-  return toBloodRequest(record);
+  return toBloodRequest(asRecord(data));
 }
 
 export async function getMyRequests(
@@ -127,7 +105,7 @@ export async function getMyRequests(
 ): Promise<PagedResult<BloodRequest>> {
   const { data, meta } = await apiFetchPage<unknown>(
     withQuery("/requests/mine", { ...filters, limit: filters.limit ?? 8 }),
-    signalOption(signal),
+    { signal },
   );
   return toPagedResult(data, meta, toBloodRequest);
 }
@@ -165,7 +143,7 @@ export async function getMyDonations(
 ): Promise<PagedResult<DonationRecord>> {
   const { data, meta } = await apiFetchPage<unknown>(
     withQuery("/donations/mine", { ...filters, limit: filters.limit ?? 8 }),
-    signalOption(signal),
+    { signal },
   );
   return toPagedResult(data, meta, toDonation);
 }
@@ -179,37 +157,39 @@ export async function cancelDonationCommitment(donationId: string) {
 
 // ─── Donor availability + public directory ─────────────────────────────────
 
-export const toAvailabilityPost = (raw: RawRecord): AvailabilityPost => {
-  const status = normalizeStatus(pick(raw, "status"));
-  return {
-    id: getId(raw),
-    bloodGroup: pick(raw, "bloodGroup", "group"),
-    availableTime: pick(raw, "availableTime", "availableText", "window"),
-    district: pick(raw, "district"),
-    upazila: pick(raw, "upazila"),
-    area: pick(raw, "area"),
-    phone: pick(raw, "phone", "contactPhone"),
-    email: pick(raw, "email", "contactEmail"),
-    note: pick(raw, "note"),
-    status: status === "paused" ? "paused" : "active",
-    consentToShowContact: raw.consentToShowContact === true,
-    createdAt: pick(raw, "createdAt"),
-    updatedAt: pick(raw, "updatedAt"),
-  };
-};
+const availabilityStatus = (raw: RawRecord): "active" | "paused" =>
+  normalizeStatus(pick(raw, "status")) === "paused" ? "paused" : "active";
 
-export const toPublicAvailabilityPost = (raw: RawRecord): PublicAvailabilityPost => ({
+export const toAvailabilityPost = (raw: RawRecord): AvailabilityPost => ({
   id: getId(raw),
-  name: pick(raw, "name", "donorName"),
-  bloodGroup: pick(raw, "bloodGroup", "group"),
-  availableTime: pick(raw, "availableTime", "availableText", "window"),
+  bloodGroup: pick(raw, "bloodGroup"),
+  availableTime: pick(raw, "availableTime"),
   district: pick(raw, "district"),
   upazila: pick(raw, "upazila"),
   area: pick(raw, "area"),
-  phone: pick(raw, "phone", "contactPhone"),
-  email: pick(raw, "email", "contactEmail"),
+  phone: pick(raw, "phone"),
+  email: pick(raw, "email"),
   note: pick(raw, "note"),
-  status: normalizeStatus(pick(raw, "status")) === "paused" ? "paused" : "active",
+  status: availabilityStatus(raw),
+  consentToShowContact: raw.consentToShowContact === true,
+  createdAt: pick(raw, "createdAt"),
+  updatedAt: pick(raw, "updatedAt"),
+});
+
+export const toPublicAvailabilityPost = (
+  raw: RawRecord,
+): PublicAvailabilityPost => ({
+  id: getId(raw),
+  name: pick(raw, "name"),
+  bloodGroup: pick(raw, "bloodGroup"),
+  availableTime: pick(raw, "availableTime"),
+  district: pick(raw, "district"),
+  upazila: pick(raw, "upazila"),
+  area: pick(raw, "area"),
+  phone: pick(raw, "phone"),
+  email: pick(raw, "email"),
+  note: pick(raw, "note"),
+  status: availabilityStatus(raw),
   createdAt: pick(raw, "createdAt"),
   updatedAt: pick(raw, "updatedAt"),
 });
@@ -217,7 +197,7 @@ export const toPublicAvailabilityPost = (raw: RawRecord): PublicAvailabilityPost
 export const toRegisteredDonor = (raw: RawRecord): RegisteredDonor => ({
   id: getId(raw),
   name: pick(raw, "name"),
-  bloodGroup: pick(raw, "bloodGroup", "group"),
+  bloodGroup: pick(raw, "bloodGroup"),
   district: pick(raw, "district"),
   upazila: pick(raw, "upazila"),
   image: pick(raw, "image") || null,
@@ -226,13 +206,8 @@ export const toRegisteredDonor = (raw: RawRecord): RegisteredDonor => ({
 export async function getMyAvailability(
   signal: AbortSignal,
 ): Promise<AvailabilityPost[]> {
-  const data = await apiFetch<unknown>(
-    "/availability/my",
-    signalOption(signal),
-  );
-  return Array.isArray(data)
-    ? data.map((item) => toAvailabilityPost(asRecord(item)))
-    : [];
+  const data = await apiFetch<unknown>("/availability/my", { signal });
+  return mapList(data, toAvailabilityPost);
 }
 
 export async function createAvailability(
@@ -263,39 +238,37 @@ export async function deleteAvailability(availabilityId: string) {
   );
 }
 
-// Public registered donor search; only consented active donors with safe
-// fields (no phone/email) are returned by the backend.
+// Public registered donor search; only consented active donors are returned.
 export async function getRegisteredDonors(
   filters: PublicAvailabilityFilters,
   signal: AbortSignal,
 ): Promise<PagedResult<RegisteredDonor>> {
   const { data, meta } = await apiFetchPage<unknown>(
     withQuery("/donors/search", { ...filters, limit: filters.limit ?? 50 }),
-    signalOption(signal),
+    { signal },
   );
   return toPagedResult(data, meta, toRegisteredDonor);
 }
 
-// Public live directory; only active, consent-shared posts come back.
+// Public live availability directory; only active, consent-shared posts return.
 export async function getPublicAvailability(
   filters: PublicAvailabilityFilters,
   signal: AbortSignal,
 ): Promise<PagedResult<PublicAvailabilityPost>> {
   const { data, meta } = await apiFetchPage<unknown>(
     withQuery("/availability", { ...filters, limit: filters.limit ?? 50 }),
-    signalOption(signal),
+    { signal },
   );
   return toPagedResult(data, meta, toPublicAvailabilityPost);
 }
 
-// Public detail for one live availability post by shareable id.
 export async function getPublicAvailabilityById(
   availabilityId: string,
   signal: AbortSignal,
 ): Promise<PublicAvailabilityPost> {
   const data = await apiFetch<unknown>(
     `/availability/${encodeURIComponent(availabilityId)}`,
-    signalOption(signal),
+    { signal },
   );
   return toPublicAvailabilityPost(asRecord(data));
 }

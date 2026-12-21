@@ -1,5 +1,5 @@
 import { MessagesPage } from "@/components/Dashboards/Sheare/Messages";
 
 export default function DonorsMessagesRoute() {
-  return <MessagesPage />;
+  return <MessagesPage role="donor" />;
 }

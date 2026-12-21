@@ -20,6 +20,7 @@ import {
   EmptyState,
   ErrorState,
   formatDhakaDateTime,
+  getErrorMessage,
   LoadingPanel,
   PageHeader,
   StatusBadge,
@@ -33,14 +34,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useApiQuery } from "@/hooks/useApiQuery";
-import { ApiError } from "@/lib/api/client";
 import {
   createMessageThread,
   getMessageThreads,
   markThreadReviewed,
   replyToThread,
 } from "@/lib/api/Dashboard_Api";
-import { authClient } from "@/lib/auth/client";
 import { ROLE_LABELS, normalizeRole } from "@/lib/constants/roles";
 import type { UserRole } from "@/lib/types/auth-user";
 import type { MessageThread } from "@/lib/types/message-thread";
@@ -97,9 +96,7 @@ function ComposeDialog({ role, open, onOpenChange, onSent }: ComposeProps) {
       onSent();
     } catch (caught) {
       setError(
-        caught instanceof ApiError
-          ? caught.message
-          : "Could not send your message. Please try again.",
+        getErrorMessage(caught, "Could not send your message. Please try again."),
       );
     } finally {
       setIsSending(false);
@@ -262,9 +259,7 @@ function ThreadWorkspace({
       onChanged();
     } catch (caught) {
       setActionError(
-        caught instanceof ApiError
-          ? caught.message
-          : "Could not send your reply. Please try again.",
+        getErrorMessage(caught, "Could not send your reply. Please try again."),
       );
     } finally {
       setIsReplying(false);
@@ -282,9 +277,7 @@ function ThreadWorkspace({
       onChanged();
     } catch (caught) {
       setActionError(
-        caught instanceof ApiError
-          ? caught.message
-          : "Could not mark this thread as reviewed.",
+        getErrorMessage(caught, "Could not mark this thread as reviewed."),
       );
     } finally {
       setIsReviewing(false);
@@ -477,20 +470,13 @@ const ROLE_COPY: Record<
   },
 };
 
-export function MessagesPage() {
-  const { data: session, isPending } = authClient.useSession();
-  const role: UserRole =
-    normalizeRole((session?.user as { role?: string } | undefined)?.role) ??
-    "donor";
-
+export function MessagesPage({ role }: { role: UserRole }) {
   const [composeOpen, setComposeOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const query = useApiQuery("message-threads", getMessageThreads);
+  const query = useApiQuery(`message-threads:${role}`, getMessageThreads);
   const threads = query.data ?? [];
   const copy = ROLE_COPY[role];
-
-  if (isPending) return <LoadingPanel rows={4} />;
 
   return (
     <>

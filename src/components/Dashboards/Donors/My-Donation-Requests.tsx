@@ -23,6 +23,7 @@ import {
   EmptyState,
   ErrorState,
   FilterTabs,
+  getErrorMessage,
   LoadingPanel,
   PageHeader,
   Pagination,
@@ -38,7 +39,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useApiQuery } from "@/hooks/useApiQuery";
-import { ApiError } from "@/lib/api/client";
 import {
   deleteBloodRequest,
   getMyRequests,
@@ -160,9 +160,7 @@ function EditRequestDialog({
       onUpdated();
     } catch (caught) {
       setError(
-        caught instanceof ApiError
-          ? caught.message
-          : "Could not update the request. Please try again.",
+        getErrorMessage(caught, "Could not update the request. Please try again."),
       );
     } finally {
       setIsSaving(false);

@@ -9,7 +9,6 @@ import {
   asRecord,
   getId,
   pick,
-  signalOption,
   toPagedResult,
   withQuery,
 } from "./shared";
@@ -23,13 +22,13 @@ type RawRecord = Record<string, unknown>;
 
 export const toAdminUser = (raw: RawRecord): AdminUser => ({
   id: getId(raw),
-  name: pick(raw, "name", "fullName"),
+  name: pick(raw, "name"),
   email: pick(raw, "email"),
-  bloodGroup: pick(raw, "bloodGroup", "group"),
+  bloodGroup: pick(raw, "bloodGroup"),
   district: pick(raw, "district"),
   upazila: pick(raw, "upazila"),
-  role: (pick(raw, "role") || "donor").toLowerCase(),
-  status: (pick(raw, "status", "accountStatus") || "active").toLowerCase(),
+  role: (pick(raw, "role") || "donors").toLowerCase(),
+  status: (pick(raw, "status") || "blocked").toLowerCase(),
 });
 
 export async function getAdminUsers(
@@ -44,7 +43,7 @@ export async function getAdminUsers(
 ): Promise<PagedResult<AdminUser>> {
   const { data, meta } = await apiFetchPage<unknown>(
     withQuery("/admin/users", { ...filters, limit: filters.limit ?? 8 }),
-    signalOption(signal),
+    { signal },
   );
   return toPagedResult(data, meta, toAdminUser);
 }
@@ -72,7 +71,7 @@ export async function getAdminAnalytics(
 ): Promise<VolunteerAnalytics> {
   const data = await apiFetch<unknown>(
     withQuery("/analytics/admin", { range }),
-    signalOption(signal),
+    { signal },
   );
   return toStaffAnalytics(asRecord(data), range);
 }
@@ -90,7 +89,7 @@ export async function getAdminRequests(
 ): Promise<PagedResult<BloodRequest>> {
   const { data, meta } = await apiFetchPage<unknown>(
     withQuery("/admin/requests", { ...filters, limit: filters.limit ?? 8 }),
-    signalOption(signal),
+    { signal },
   );
   return toPagedResult(data, meta, toBloodRequest);
 }

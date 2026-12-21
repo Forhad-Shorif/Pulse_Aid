@@ -28,7 +28,6 @@ import {
 
 import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
 import { clearApiQueryCache, useApiQuery } from "@/hooks/useApiQuery";
-import { ApiError } from "@/lib/api/client";
 import {
   createAvailability,
   deleteAvailability,
@@ -56,6 +55,7 @@ import {
   dashboardTextareaClass,
   EmptyState,
   ErrorState,
+  getErrorMessage,
   LoadingPanel,
   StatusBadge,
 } from "@/components/Dashboards/DashboardUi";
@@ -178,9 +178,10 @@ function AvailabilityForm({
       await onSave(payload);
     } catch (caught) {
       setError(
-        caught instanceof ApiError
-          ? caught.message
-          : "Could not save this availability post. Please try again.",
+        getErrorMessage(
+          caught,
+          "Could not save this availability post. Please try again.",
+        ),
       );
     } finally {
       setIsSaving(false);
@@ -425,9 +426,7 @@ export function BloodAvailabilitySection() {
       );
     } catch (caught) {
       showToast.error(
-        caught instanceof ApiError
-          ? caught.message
-          : "Could not update this availability post.",
+        getErrorMessage(caught, "Could not update this availability post."),
       );
     }
   }
@@ -442,9 +441,7 @@ export function BloodAvailabilitySection() {
       setDeletingPost(null);
     } catch (caught) {
       showToast.error(
-        caught instanceof ApiError
-          ? caught.message
-          : "Could not remove this availability post.",
+        getErrorMessage(caught, "Could not remove this availability post."),
       );
     }
   }

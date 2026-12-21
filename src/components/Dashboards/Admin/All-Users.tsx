@@ -10,7 +10,6 @@ import {
 import { useState } from "react";
 
 import {
-  AccessDenied,
   ConfirmDialog,
   dashboardCardClass,
   dashboardInputClass,
@@ -18,6 +17,7 @@ import {
   EmptyState,
   ErrorState,
   FilterTabs,
+  getErrorMessage,
   LoadingPanel,
   PageHeader,
   Pagination,
@@ -32,13 +32,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useApiQuery } from "@/hooks/useApiQuery";
-import { ApiError } from "@/lib/api/client";
 import {
   getAdminUsers,
   updateUserRole,
   updateUserStatus,
 } from "@/lib/api/Dashboard_Api";
-import { authClient } from "@/lib/auth/client";
 import {
   ASSIGNABLE_ROLE_OPTIONS,
   normalizeRole,
@@ -62,6 +60,11 @@ const ROLE_OPTIONS: { label: string; value: "" | AssignableRole }[] = [
 ];
 
 const PAGE_LIMIT = 8;
+
+function roleLabel(role: string): string {
+  const normalized = normalizeRole(role);
+  return normalized ? ROLE_LABELS[normalized] : "Donor";
+}
 
 // Role-change modal: explicit confirmation + API error text (e.g. last admin).
 function RoleChangeDialog({
@@ -97,9 +100,10 @@ function RoleChangeDialog({
       onSaved();
     } catch (caught) {
       setError(
-        caught instanceof ApiError
-          ? caught.message
-          : "Could not change the user role. Please try again.",
+        getErrorMessage(
+          caught,
+          "Could not change the user role. Please try again.",
+        ),
       );
     } finally {
       setIsSaving(false);
@@ -184,13 +188,6 @@ function RoleChangeDialog({
 }
 
 export function AllUsersPage() {
-  const { data: session, isPending: sessionLoading } = authClient.useSession();
-  const sessionRole = normalizeRole(
-    (session?.user as { role?: string } | undefined)?.role,
-  );
-  // Page-level guard mirrors the server layout gate; backend still enforces 403.
-  const isAdmin = sessionRole === "admin";
-
   const [statusTab, setStatusTab] = useState<StatusTab>("all");
   const [roleFilter, setRoleFilter] = useState<"" | AssignableRole>("");
   const [searchDraft, setSearchDraft] = useState("");
@@ -200,9 +197,7 @@ export function AllUsersPage() {
   const [roleTarget, setRoleTarget] = useState<AdminUser | null>(null);
 
   const query = useApiQuery(
-    isAdmin
-      ? `admin-users:${statusTab}:${roleFilter}:${appliedSearch}:${page}`
-      : null,
+    `admin-users:${statusTab}:${roleFilter}:${appliedSearch}:${page}`,
     (signal) =>
       getAdminUsers(
         {
@@ -219,16 +214,6 @@ export function AllUsersPage() {
   const items = query.data?.items ?? [];
   const meta = query.data?.meta;
   const totalPages = meta ? Math.max(1, Math.ceil(meta.total / meta.limit)) : 1;
-
-  if (sessionLoading) return <LoadingPanel rows={5} />;
-  if (!isAdmin) {
-    return (
-      <AccessDenied
-        requiredRole="admin"
-        onGoBack={() => window.history.back()}
-      />
-    );
-  }
 
   function applyFilters(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -345,7 +330,7 @@ export function AllUsersPage() {
                       <td className="px-4 py-3">
                         <span className="inline-flex items-center gap-1 rounded-full border border-outline-variant bg-surface-low px-2.5 py-1 text-[11px] font-semibold text-foreground">
                           <ShieldCheck className="size-3" aria-hidden="true" />
-                          {ROLE_LABELS[normalizeRole(user.role) ?? "donor"]}
+                          {roleLabel(user.role)}
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -406,7 +391,7 @@ export function AllUsersPage() {
                       {[user.district, user.upazila].filter(Boolean).join(", ") || "—"}
                     </span>
                     <span className="rounded-full border border-outline-variant bg-surface-low px-2 py-0.5 font-semibold text-foreground">
-                      {ROLE_LABELS[normalizeRole(user.role) ?? "donor"]}
+                      {roleLabel(user.role)}
                     </span>
                   </div>
                   <div className="flex gap-2">

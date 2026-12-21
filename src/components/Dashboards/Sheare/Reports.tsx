@@ -18,6 +18,7 @@ import {
   ErrorState,
   FilterTabs,
   formatDhakaDate,
+  getErrorMessage,
   LoadingPanel,
   PageHeader,
   StatusBadge,
@@ -31,16 +32,50 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useApiQuery } from "@/hooks/useApiQuery";
-import { ApiError } from "@/lib/api/client";
 import {
   applyReportAction,
   createReport,
   getReports,
 } from "@/lib/api/Dashboard_Api";
-import { authClient } from "@/lib/auth/client";
-import { normalizeRole } from "@/lib/constants/roles";
+import type { UserRole } from "@/lib/types/auth-user";
 
 type ReportAction = "verify" | "dismiss" | "resolve" | "escalate";
+
+// Page heading and empty-state copy for each portal role.
+const REPORT_COPY: Record<
+  UserRole,
+  {
+    title: string;
+    description: string;
+    emptyTitle: string;
+    emptyDescription: string;
+  }
+> = {
+  donor: {
+    title: "My Reports",
+    description:
+      "Report suspicious accounts or fake requests. Reports are routed to the Volunteer review queue.",
+    emptyTitle: "You have not submitted any reports",
+    emptyDescription:
+      "If you see a fake request or suspicious account, submit a report so Volunteers can review it.",
+  },
+  volunteer: {
+    title: "Volunteer Reports Review",
+    description:
+      "Review reports submitted by donors, verify valid cases, and escalate them to Admin for final action.",
+    emptyTitle: "No reports to review",
+    emptyDescription:
+      "Donor reports routed to the volunteer queue will appear here.",
+  },
+  admin: {
+    title: "Admin Reports Queue",
+    description:
+      "Review donor reports, handle escalated cases, and record final resolution decisions.",
+    emptyTitle: "No verified reports pending",
+    emptyDescription:
+      "Reports verified by Volunteers will appear here for final resolution.",
+  },
+};
 
 const ACTION_COPY: Record<
   ReportAction,
@@ -121,9 +156,10 @@ function ReportFormDialog({
       onSubmitted();
     } catch (caught) {
       setError(
-        caught instanceof ApiError
-          ? caught.message
-          : "Could not submit the report. Please try again.",
+        getErrorMessage(
+          caught,
+          "Could not submit the report. Please try again.",
+        ),
       );
     } finally {
       setIsSubmitting(false);
@@ -231,12 +267,7 @@ function ReportFormDialog({
   );
 }
 
-export function ReportsPage() {
-  const { data: session, isPending: sessionLoading } = authClient.useSession();
-  const role =
-    normalizeRole((session?.user as { role?: string } | undefined)?.role) ??
-    "donor";
-
+export function ReportsPage({ role }: { role: UserRole }) {
   const [formOpen, setFormOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [pendingAction, setPendingAction] = useState<{
@@ -246,9 +277,8 @@ export function ReportsPage() {
   } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const query = useApiQuery(
-    sessionLoading ? null : `reports:${role}`,
-    (signal) => getReports(signal, role === "donor" ? "my" : "queue"),
+  const query = useApiQuery(`reports:${role}`, (signal) =>
+    getReports(signal, role === "donor" ? "my" : "queue"),
   );
   const allReports = query.data ?? [];
 
@@ -277,26 +307,7 @@ export function ReportsPage() {
     return [];
   }
 
-  if (sessionLoading) return <LoadingPanel rows={4} />;
-
-  const copy =
-    role === "admin"
-      ? {
-          title: "Admin Reports Queue",
-          description:
-            "Review donor reports, handle escalated cases, and record final resolution decisions.",
-        }
-      : role === "volunteer"
-        ? {
-            title: "Volunteer Reports Review",
-            description:
-              "Review reports submitted by donors, verify valid cases, and escalate them to Admin for final action.",
-          }
-        : {
-            title: "My Reports",
-            description:
-              "Report suspicious accounts or fake requests. Reports are routed to the Volunteer review queue.",
-          };
+  const copy = REPORT_COPY[role];
 
   return (
     <>
@@ -353,20 +364,8 @@ export function ReportsPage() {
         <ErrorState message={query.error} onRetry={query.refetch} />
       ) : reports.length === 0 ? (
         <EmptyState
-          title={
-            role === "admin"
-              ? "No verified reports pending"
-              : role === "volunteer"
-                ? "No reports to review"
-                : "You have not submitted any reports"
-          }
-          description={
-            role === "admin"
-              ? "Reports verified by Volunteers will appear here for final resolution."
-              : role === "volunteer"
-                ? "Donor reports routed to the volunteer queue will appear here."
-                : "If you see a fake request or suspicious account, submit a report so Volunteers can review it."
-          }
+          title={copy.emptyTitle}
+          description={copy.emptyDescription}
           action={
             role === "donor" ? (
               <button
