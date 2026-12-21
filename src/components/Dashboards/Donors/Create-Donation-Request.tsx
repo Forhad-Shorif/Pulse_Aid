@@ -39,7 +39,7 @@ import type { UserProfile } from "@/lib/types/user-profile";
 import {
   donationRequestSchema,
   type DonationRequestForm,
-} from "@/lib/validation/donation-request";
+} from "@/lib/validation/donor/donation-request";
 import { toFieldErrors } from "@/lib/validation/form";
 
 const EMPTY_FORM: DonationRequestForm = {
