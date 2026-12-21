@@ -4,6 +4,8 @@ import { CheckCircle2, Loader2, MapPin, PhoneCall, Send } from "lucide-react";
 import { useState } from "react";
 
 import { apiFetch, ApiError } from "@/lib/api/client";
+import { contactSchema } from "@/lib/validation/public/contact";
+import { toFieldErrors } from "@/lib/validation/form";
 
 type FieldErrors = Partial<Record<"name" | "email" | "message", string>>;
 
@@ -24,40 +26,24 @@ export function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function validate(): boolean {
-    const errors: FieldErrors = {};
-
-    if (name.trim().length < 2) {
-      errors.name = "Please enter your full name.";
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      errors.email = "Please enter a valid email address.";
-    }
-    if (message.trim().length < 10) {
-      errors.message = "Please describe your message in at least 10 characters.";
-    }
-
-    setFieldErrors(errors);
-    return Object.keys(errors).length === 0;
-  }
-
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isSubmitting) return;
 
     setSubmitted(false);
     setSubmitError(null);
-    if (!validate()) return;
+    const parsed = contactSchema.safeParse({ name, email, message });
+    if (!parsed.success) {
+      setFieldErrors(toFieldErrors<FieldErrors>(parsed.error));
+      return;
+    }
+    setFieldErrors({});
 
     setIsSubmitting(true);
     try {
       await apiFetch("/contact-messages", {
         method: "POST",
-        body: {
-          name: name.trim(),
-          email: email.trim(),
-          message: message.trim(),
-        },
+        body: parsed.data,
       });
       setSubmitted(true);
       setName("");
