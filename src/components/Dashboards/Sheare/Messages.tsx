@@ -43,6 +43,11 @@ import {
 import { ROLE_LABELS, normalizeRole } from "@/lib/constants/roles";
 import type { UserRole } from "@/lib/types/auth-user";
 import type { MessageThread } from "@/lib/types/message-thread";
+import { firstErrorMessage } from "@/lib/validation/form";
+import {
+  newThreadSchema,
+  replySchema,
+} from "@/lib/validation/shared/message";
 
 // Maps API role values (donors/volunteers/admin) to readable sender labels.
 function senderRoleLabel(role: string): string {
@@ -78,17 +83,19 @@ function ComposeDialog({ role, open, onOpenChange, onSent }: ComposeProps) {
     event.preventDefault();
     if (isSending) return;
 
-    if (message.trim().length < 5) {
-      setError("Please write your message (at least 5 characters).");
+    const parsed = newThreadSchema.safeParse({ topic, message });
+    if (!parsed.success) {
+      setError(firstErrorMessage(parsed.error));
       return;
     }
+    const data = parsed.data;
 
     setIsSending(true);
     setError(null);
     try {
       await createMessageThread({
-        subject: isVolunteer ? topic.trim() || "Message to Admin" : topic,
-        message: message.trim(),
+        subject: isVolunteer ? data.topic.trim() || "Message to Admin" : data.topic,
+        message: data.message,
         recipientPolicy: isVolunteer ? "admin" : "volunteer_desk",
       });
       setMessage("");
@@ -245,8 +252,9 @@ function ThreadWorkspace({
     event.preventDefault();
     if (!activeThread || isReplying) return;
 
-    if (replyText.trim().length < 1) {
-      setActionError("Please write a reply first.");
+    const parsed = replySchema.safeParse({ replyText });
+    if (!parsed.success) {
+      setActionError(firstErrorMessage(parsed.error));
       return;
     }
 
@@ -254,7 +262,7 @@ function ThreadWorkspace({
     setActionError(null);
     setNotice(null);
     try {
-      await replyToThread(activeThread.id, replyText.trim());
+      await replyToThread(activeThread.id, parsed.data.replyText);
       setReplyText("");
       onChanged();
     } catch (caught) {
