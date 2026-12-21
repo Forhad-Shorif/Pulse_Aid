@@ -8,6 +8,8 @@ import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { dashboardPath } from "@/app/components/Dashboard-SideBar";
 import { authClient } from "@/lib/auth/client";
 import { normalizeRole } from "@/lib/constants/roles";
+import { firstErrorMessage } from "@/lib/validation/form";
+import { loginSchema } from "@/lib/validation/auth/login";
 
 const inputClass =
   "w-full rounded-lg border border-outline-variant bg-surface-lowest py-2.5 pr-3.5 pl-10 text-sm text-foreground outline-none transition placeholder:text-on-surface-variant/70 focus:border-primary focus:ring-2 focus:ring-primary/15";
@@ -27,26 +29,20 @@ export function LoginForm() {
     if (isSubmitting) return;
 
     const formData = new FormData(event.currentTarget);
-    const email = String(formData.get("email") ?? "").trim();
-    const password = String(formData.get("password") ?? "");
+    const parsed = loginSchema.safeParse({
+      email: String(formData.get("email") ?? ""),
+      password: String(formData.get("password") ?? ""),
+    });
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setMessage({ text: "Please enter a valid email address.", tone: "error" });
-      return;
-    }
-
-    if (password.length < 8) {
-      setMessage({
-        text: "Password must be at least 8 characters long.",
-        tone: "error",
-      });
+    if (!parsed.success) {
+      setMessage({ text: firstErrorMessage(parsed.error), tone: "error" });
       return;
     }
 
     setIsSubmitting(true);
     setMessage(null);
 
-    const { error } = await authClient.signIn.email({ email, password });
+    const { error } = await authClient.signIn.email(parsed.data);
 
     if (error) {
       setMessage({
