@@ -7,16 +7,30 @@ import type { BloodRequest, RequestStatus } from "@/lib/types/blood-request";
 
 import {
   asRecord,
+  getId,
+  pick,
   signalOption,
-  toAdminUser,
-  toBloodRequest,
   toPagedResult,
-  toStaffAnalytics,
   withQuery,
 } from "./shared";
+import { toBloodRequest } from "./donor";
+import { toStaffAnalytics } from "./volunteer";
 
 // Admin-only user management, dashboard aggregate, request moderation and
 // camp/announcement status controls (Docs/06). Backend enforces admin role.
+
+type RawRecord = Record<string, unknown>;
+
+export const toAdminUser = (raw: RawRecord): AdminUser => ({
+  id: getId(raw),
+  name: pick(raw, "name", "fullName"),
+  email: pick(raw, "email"),
+  bloodGroup: pick(raw, "bloodGroup", "group"),
+  district: pick(raw, "district"),
+  upazila: pick(raw, "upazila"),
+  role: (pick(raw, "role") || "donor").toLowerCase(),
+  status: (pick(raw, "status", "accountStatus") || "active").toLowerCase(),
+});
 
 export async function getAdminUsers(
   filters: {
