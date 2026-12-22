@@ -39,6 +39,9 @@ export const toCamp = (raw: RawRecord): BloodCamp => ({
   targetGroups: pick(raw, "targetGroups"),
   instructions: pick(raw, "instructions"),
   status: normalizeStatus(pick(raw, "status")) || "upcoming",
+  interestedCount:
+    typeof raw.interestedCount === "number" ? raw.interestedCount : 0,
+  interested: raw.interested === true,
 });
 
 export const toAnnouncement = (raw: RawRecord): Announcement => ({
@@ -52,12 +55,23 @@ export const toAnnouncement = (raw: RawRecord): Announcement => ({
   status: normalizeStatus(pick(raw, "status")) || "published",
 });
 
-// Public donor-facing camp list; only published/upcoming camps are served.
+// Public donor-facing camp list; only published camps are served, and signed-in
+// donors receive their own `interested` flag plus total interest count.
 export async function getPublishedCamps(
   signal: AbortSignal,
 ): Promise<BloodCamp[]> {
   const data = await apiFetch<unknown>("/blood-camps", { signal });
   return mapList(data, toCamp);
+}
+
+// What: toggles the signed-in donor's interest in one published camp.
+// Why: the camp card CTA must persist real attendance interest.
+// How: POST adds interest, DELETE removes it; backend enforces donor role.
+export async function setCampInterest(campId: string, interested: boolean) {
+  return apiFetch<unknown>(
+    `/blood-camps/${encodeURIComponent(campId)}/interest`,
+    { method: interested ? "POST" : "DELETE" },
+  );
 }
 
 // Public donor-facing announcement list; only active notices are served.

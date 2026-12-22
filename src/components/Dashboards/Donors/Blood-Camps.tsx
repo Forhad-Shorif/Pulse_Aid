@@ -3,27 +3,55 @@
 import Link from "next/link";
 import {
   CalendarDays,
+  Check,
   Clock,
   Droplet,
+  Heart,
+  Loader2,
   MapPin,
   Megaphone,
   MessageSquarePlus,
 } from "lucide-react";
+import { useState } from "react";
 
 import {
   dashboardCardClass,
   EmptyState,
   ErrorState,
   formatDhakaDate,
+  getErrorMessage,
   LoadingPanel,
   PageHeader,
 } from "@/components/Dashboards/DashboardUi";
 import { useApiQuery } from "@/hooks/useApiQuery";
-import { getPublishedCamps } from "@/lib/api/Dashboard_Api";
+import {
+  getPublishedCamps,
+  setCampInterest,
+} from "@/lib/api/Dashboard_Api";
+import type { BloodCamp } from "@/lib/types/blood-camp";
 
 export function BloodCampsPage() {
   const query = useApiQuery("blood-camps:published", getPublishedCamps);
   const camps = query.data ?? [];
+  const [busyCampId, setBusyCampId] = useState<string | null>(null);
+  const [interestError, setInterestError] = useState<string | null>(null);
+
+  // Persists the donor's interest toggle and refreshes the live count/fill state.
+  async function handleToggleInterest(camp: BloodCamp) {
+    if (busyCampId) return;
+    setBusyCampId(camp.id);
+    setInterestError(null);
+    try {
+      await setCampInterest(camp.id, !camp.interested);
+      query.refetch();
+    } catch (caught) {
+      setInterestError(
+        getErrorMessage(caught, "Could not update your camp interest."),
+      );
+    } finally {
+      setBusyCampId(null);
+    }
+  }
 
   return (
     <>
@@ -46,6 +74,15 @@ export function BloodCampsPage() {
         <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
         Announced by Volunteers
       </p>
+
+      {interestError && (
+        <p
+          role="alert"
+          className="rounded-lg border border-danger/25 bg-danger/10 px-4 py-3 text-sm font-medium text-danger"
+        >
+          {interestError}
+        </p>
+      )}
 
       {query.isLoading && !query.data ? (
         <LoadingPanel rows={4} />
@@ -125,11 +162,39 @@ export function BloodCampsPage() {
 
                 <button
                   type="button"
-                  disabled
-                  title="Interest tracking will be enabled once the backend attendance contract is ready."
-                  className="inline-flex h-9 w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-outline-variant bg-surface-low text-xs font-semibold text-on-surface-variant opacity-80"
+                  onClick={() => handleToggleInterest(camp)}
+                  disabled={busyCampId === camp.id}
+                  aria-pressed={camp.interested}
+                  title={
+                    camp.interested
+                      ? "Click to withdraw your interest"
+                      : "Let volunteers know you plan to attend"
+                  }
+                  className={
+                    camp.interested
+                      ? "inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-primary bg-primary/10 px-4 text-xs font-semibold text-primary transition-colors hover:bg-primary/15 disabled:cursor-not-allowed disabled:opacity-60"
+                      : "pulse-btn inline-flex h-9 w-full items-center justify-center gap-2 px-4 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-65"
+                  }
                 >
-                  I&apos;m Interested · Coming Soon
+                  {busyCampId === camp.id ? (
+                    <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  ) : camp.interested ? (
+                    <Check className="size-3.5" aria-hidden="true" />
+                  ) : (
+                    <Heart className="size-3.5" aria-hidden="true" />
+                  )}
+                  {camp.interested ? "Interested" : "I'm Interested"}
+                  {camp.interestedCount > 0 && (
+                    <span
+                      className={
+                        camp.interested
+                          ? "rounded-full bg-primary px-1.5 py-0.5 font-mono text-[10px] text-primary-foreground"
+                          : "rounded-full bg-white/20 px-1.5 py-0.5 font-mono text-[10px]"
+                      }
+                    >
+                      {camp.interestedCount}
+                    </span>
+                  )}
                 </button>
               </div>
             </article>
