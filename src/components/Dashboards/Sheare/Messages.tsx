@@ -420,7 +420,7 @@ function ThreadWorkspace({
                             onClick={() =>
                               setMessageToDeleteId(message.id)
                             }
-                            aria-label="Delete message"
+                            aria-label="Delete your message"
                             title="Delete message"
                             className="inline-flex size-7 items-center justify-center rounded-md text-on-surface-variant transition-colors hover:bg-danger/10 hover:text-danger"
                           >
@@ -671,7 +671,7 @@ function PublicMessagesPanel({
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(item)}
-                  aria-label="Delete public message"
+                  aria-label={`Delete public message from ${item.name || "sender"}`}
                   title="Delete message"
                   className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-danger/10 hover:text-danger"
                 >
@@ -818,6 +818,8 @@ export function MessagesPage({ role }: { role: UserRole }) {
           <button
             type="button"
             role="tab"
+            id="messages-tab-internal"
+            aria-controls="messages-panel-internal"
             aria-selected={inboxTab === "internal"}
             onClick={() => setInboxTab("internal")}
             className={
@@ -832,6 +834,8 @@ export function MessagesPage({ role }: { role: UserRole }) {
           <button
             type="button"
             role="tab"
+            id="messages-tab-public"
+            aria-controls="messages-panel-public"
             aria-selected={inboxTab === "public"}
             onClick={() => setInboxTab("public")}
             className={
@@ -851,44 +855,56 @@ export function MessagesPage({ role }: { role: UserRole }) {
         </div>
       )}
 
-      {showPublicInbox ? (
-        <PublicMessagesPanel
-          messages={contactQuery.data ?? []}
-          isLoading={contactQuery.isLoading && !contactQuery.data}
-          error={contactQuery.error}
-          onRetry={contactQuery.refetch}
-          onChanged={contactQuery.refetch}
-        />
-      ) : query.isLoading && !query.data ? (
-        <LoadingPanel rows={5} />
-      ) : query.error ? (
-        <ErrorState message={query.error} onRetry={query.refetch} />
-      ) : threads.length === 0 ? (
-        <EmptyState
-          title="No message threads yet"
-          description={
-            role === "admin"
-              ? "Escalated or volunteer-to-admin conversations will appear here when volunteers send them."
-              : role === "volunteer"
-                ? "Donor messages and Admin communications will appear here. You can also start a message to Admin."
-                : "Start a conversation with the Volunteer Desk about volunteering, a blood camp event, or general help."
-          }
-          action={
-            copy.composeLabel ? (
-              <button
-                type="button"
-                onClick={() => setComposeOpen(true)}
-                className="pulse-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
-              >
-                <MessagesSquare className="size-4" aria-hidden="true" />
-                {copy.composeLabel}
-              </button>
-            ) : undefined
-          }
-        />
-      ) : (
-        <ThreadWorkspace threads={threads} role={role} onChanged={query.refetch} />
-      )}
+      <div
+        role={role === "volunteer" ? "tabpanel" : undefined}
+        id={role === "volunteer" ? `messages-panel-${inboxTab}` : undefined}
+        aria-labelledby={
+          role === "volunteer" ? `messages-tab-${inboxTab}` : undefined
+        }
+      >
+        {showPublicInbox ? (
+          <PublicMessagesPanel
+            messages={contactQuery.data ?? []}
+            isLoading={contactQuery.isLoading && !contactQuery.data}
+            error={contactQuery.error}
+            onRetry={contactQuery.refetch}
+            onChanged={contactQuery.refetch}
+          />
+        ) : query.isLoading && !query.data ? (
+          <LoadingPanel rows={5} />
+        ) : query.error ? (
+          <ErrorState message={query.error} onRetry={query.refetch} />
+        ) : threads.length === 0 ? (
+          <EmptyState
+            title="No message threads yet"
+            description={
+              role === "admin"
+                ? "Escalated or volunteer-to-admin conversations will appear here when volunteers send them."
+                : role === "volunteer"
+                  ? "Donor messages and Admin communications will appear here. You can also start a message to Admin."
+                  : "Start a conversation with the Volunteer Desk about volunteering, a blood camp event, or general help."
+            }
+            action={
+              copy.composeLabel ? (
+                <button
+                  type="button"
+                  onClick={() => setComposeOpen(true)}
+                  className="pulse-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
+                >
+                  <MessagesSquare className="size-4" aria-hidden="true" />
+                  {copy.composeLabel}
+                </button>
+              ) : undefined
+            }
+          />
+        ) : (
+          <ThreadWorkspace
+            threads={threads}
+            role={role}
+            onChanged={query.refetch}
+          />
+        )}
+      </div>
 
       {composeOpen && (role === "donor" || role === "volunteer") && (
         <ComposeDialog
