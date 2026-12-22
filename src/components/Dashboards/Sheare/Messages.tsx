@@ -2,8 +2,10 @@
 
 import {
   CheckCircle2,
+  Globe,
   Loader2,
   Lock,
+  Megaphone,
   MessageSquare,
   MessagesSquare,
   PlusCircle,
@@ -11,6 +13,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import {
@@ -38,15 +41,19 @@ import {
 import { useApiQuery } from "@/hooks/useApiQuery";
 import {
   createMessageThread,
+  deleteContactMessage,
   deleteMessageThread,
   deleteThreadMessage,
   getAdminMessageThreads,
+  getContactMessages,
   getMessageThreads,
+  markContactMessageReviewed,
   markThreadReviewed,
   replyToThread,
 } from "@/lib/api/Dashboard_Api";
 import { ROLE_LABELS, normalizeRole } from "@/lib/constants/roles";
 import type { UserRole } from "@/lib/types/auth-user";
+import type { ContactMessage } from "@/lib/types/contact-message";
 import type { MessageThread } from "@/lib/types/message-thread";
 import { firstErrorMessage } from "@/lib/validation/form";
 import {
@@ -552,9 +559,197 @@ const ROLE_COPY: Record<
   },
 };
 
+// Public Messages tab content for volunteers: home-page contact form queue
+// with reviewed tracking, notices shortcut, and soft delete.
+function PublicMessagesPanel({
+  messages,
+  isLoading,
+  error,
+  onRetry,
+  onChanged,
+}: {
+  messages: ContactMessage[];
+  isLoading: boolean;
+  error: string | null;
+  onRetry: () => void;
+  onChanged: () => void;
+}) {
+  const [reviewingId, setReviewingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ContactMessage | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  async function handleMarkReviewed(item: ContactMessage) {
+    if (reviewingId || item.status === "reviewed") return;
+    setReviewingId(item.id);
+    setActionError(null);
+    setNotice(null);
+    try {
+      await markContactMessageReviewed(item.id);
+      setNotice("Public message marked as reviewed.");
+      onChanged();
+    } catch (caught) {
+      setActionError(
+        getErrorMessage(caught, "Could not mark this message as reviewed."),
+      );
+    } finally {
+      setReviewingId(null);
+    }
+  }
+
+  if (isLoading) return <LoadingPanel rows={4} />;
+  if (error) return <ErrorState message={error} onRetry={onRetry} />;
+  if (messages.length === 0) {
+    return (
+      <EmptyState
+        title="No public messages yet"
+        description="Messages sent from the home page contact form will appear here for volunteer review."
+      />
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-start gap-3 rounded-xl border border-outline-variant bg-surface-low p-4">
+        <MessageSquare
+          className="mt-0.5 size-4 shrink-0 text-primary"
+          aria-hidden="true"
+        />
+        <p className="text-xs leading-relaxed text-on-surface-variant sm:text-sm">
+          Incoming messages from the home page{" "}
+          <strong className="font-semibold text-foreground">
+            Need urgent coordination?
+          </strong>{" "}
+          form. Public inquiries have no direct reply—publish urgent blood
+          needs to Important Notices, or mark other inquiries as reviewed.
+        </p>
+      </div>
+
+      {notice && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-4 py-3 text-sm font-medium text-on-success-container"
+        >
+          <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+          {notice}
+        </p>
+      )}
+      {actionError && (
+        <p
+          role="alert"
+          className="rounded-lg border border-danger/25 bg-danger/10 px-4 py-3 text-sm font-medium text-danger"
+        >
+          {actionError}
+        </p>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {messages.map((item) => {
+          const isReviewed = item.status === "reviewed";
+          const isReviewing = reviewingId === item.id;
+          return (
+            <article
+              key={item.id}
+              className={`${dashboardCardClass} flex flex-col gap-4 p-5`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={
+                      isReviewed
+                        ? "inline-flex w-fit items-center rounded-full bg-success-container px-2.5 py-1 text-[11px] font-semibold text-on-success-container"
+                        : "inline-flex w-fit items-center rounded-full bg-info-container px-2.5 py-1 text-[11px] font-semibold text-on-info-container"
+                    }
+                  >
+                    {isReviewed ? "Reviewed" : "New Inquiry"}
+                  </span>
+                  <span className="font-mono text-[11px] text-on-surface-variant">
+                    {formatDhakaDateTime(item.createdAt)}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(item)}
+                  aria-label="Delete public message"
+                  title="Delete message"
+                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-danger/10 hover:text-danger"
+                >
+                  <Trash2 className="size-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <h3 className="font-heading text-base font-bold text-foreground">
+                  {item.name}
+                </h3>
+                <a
+                  href={`mailto:${item.email}`}
+                  className="w-fit break-all font-mono text-xs text-on-surface-variant hover:text-primary"
+                >
+                  {item.email}
+                </a>
+              </div>
+
+              <p className="flex-1 text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                {item.message}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2 border-t border-outline-variant pt-3">
+                <Link
+                  href="/dashboard/volunteers/important-announcements"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                >
+                  <Megaphone className="size-3.5" aria-hidden="true" />
+                  Post to Important Notices
+                </Link>
+                <button
+                  type="button"
+                  disabled={isReviewed || isReviewing}
+                  onClick={() => handleMarkReviewed(item)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-outline-variant px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-surface-low disabled:cursor-default disabled:opacity-60"
+                >
+                  {isReviewing ? (
+                    <Loader2
+                      className="size-3.5 animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                  )}
+                  {isReviewed ? "Reviewed" : "Mark Reviewed"}
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Delete this public message?"
+        description="It will be removed from the volunteer public inbox. The sender's original submission stays in audit history."
+        confirmLabel="Delete message"
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          await deleteContactMessage(deleteTarget.id);
+          setDeleteTarget(null);
+          setActionError(null);
+          setNotice("Public message deleted.");
+          onChanged();
+        }}
+      />
+    </div>
+  );
+}
+
 export function MessagesPage({ role }: { role: UserRole }) {
   const [composeOpen, setComposeOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [inboxTab, setInboxTab] = useState<"internal" | "public">("internal");
 
   // Admin inbox uses the restricted admin endpoint; donor/volunteer portals
   // keep the participant-scoped thread list.
@@ -563,8 +758,17 @@ export function MessagesPage({ role }: { role: UserRole }) {
       ? getAdminMessageThreads(signal)
       : getMessageThreads(signal),
   );
+  // Volunteer-only public inbox backed by home-page contact submissions.
+  const contactQuery = useApiQuery(
+    role === "volunteer" ? "contact-messages:volunteer" : null,
+    (signal) => getContactMessages(signal),
+  );
   const threads = query.data ?? [];
   const copy = ROLE_COPY[role];
+  const showPublicInbox = role === "volunteer" && inboxTab === "public";
+  const publicCount = contactQuery.isLoading && !contactQuery.data
+    ? undefined
+    : contactQuery.data?.length;
 
   return (
     <>
@@ -605,7 +809,57 @@ export function MessagesPage({ role }: { role: UserRole }) {
         </p>
       )}
 
-      {query.isLoading && !query.data ? (
+      {role === "volunteer" && (
+        <div
+          role="tablist"
+          aria-label="Message inbox type"
+          className="inline-flex w-fit flex-wrap items-center gap-1 rounded-full border border-outline-variant bg-surface-low p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={inboxTab === "internal"}
+            onClick={() => setInboxTab("internal")}
+            className={
+              inboxTab === "internal"
+                ? "inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-lowest px-4 py-2 text-xs font-semibold text-primary shadow-sm"
+                : "inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-on-surface-variant transition-colors hover:text-foreground"
+            }
+          >
+            <MessageSquare className="size-4" aria-hidden="true" />
+            Donor &amp; Admin Messages
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={inboxTab === "public"}
+            onClick={() => setInboxTab("public")}
+            className={
+              inboxTab === "public"
+                ? "inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-lowest px-4 py-2 text-xs font-semibold text-primary shadow-sm"
+                : "inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-on-surface-variant transition-colors hover:text-foreground"
+            }
+          >
+            <Globe className="size-4" aria-hidden="true" />
+            Public Messages
+            {typeof publicCount === "number" && (
+              <span className="rounded-full bg-primary px-2 py-0.5 font-mono text-[10px] text-primary-foreground">
+                {publicCount}
+              </span>
+            )}
+          </button>
+        </div>
+      )}
+
+      {showPublicInbox ? (
+        <PublicMessagesPanel
+          messages={contactQuery.data ?? []}
+          isLoading={contactQuery.isLoading && !contactQuery.data}
+          error={contactQuery.error}
+          onRetry={contactQuery.refetch}
+          onChanged={contactQuery.refetch}
+        />
+      ) : query.isLoading && !query.data ? (
         <LoadingPanel rows={5} />
       ) : query.error ? (
         <ErrorState message={query.error} onRetry={query.refetch} />
