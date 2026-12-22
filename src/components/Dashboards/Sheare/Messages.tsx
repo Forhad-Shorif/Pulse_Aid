@@ -62,21 +62,11 @@ import {
 } from "@/lib/validation/shared/message";
 
 // Maps API role values (donors/volunteers/admin) to readable sender labels.
-// Categories that belong to admin-directed conversations; everything else is
-// a donor/volunteer-desk thread for the current portal.
-const ADMIN_THREAD_CATEGORIES = new Set([
-  "admin_support",
-  "report_escalation",
-  "verification_request",
-]);
-
-// Small inbox label so volunteers can tell Admin threads from Donor threads
-// before opening them; other portals get the matching counterpart label.
-function threadCounterpartLabel(category: string, role: UserRole): string {
-  const isAdminThread = ADMIN_THREAD_CATEGORIES.has(category);
-  if (role === "volunteer") return isAdminThread ? "Admin" : "Donor";
-  if (role === "donor") return isAdminThread ? "Admin" : "Volunteer";
-  return isAdminThread ? "Volunteer" : "Donor";
+// Uses the backend-resolved counterpart participant role so a volunteer sees
+// "Donor" for donor conversations and "Admin" for admin conversations.
+function threadCounterpartLabel(role: string): string {
+  const normalized = normalizeRole(role);
+  return normalized ? ROLE_LABELS[normalized] : "Participant";
 }
 
 // Compact pill styles keep Admin/Donor badges scannable in the thread list.
@@ -360,10 +350,10 @@ function ThreadWorkspace({
                   <span className="flex min-w-0 items-center gap-1.5">
                     <span
                       className={threadBadgeClass(
-                        threadCounterpartLabel(thread.category, role),
+                        threadCounterpartLabel(thread.counterpartRole),
                       )}
                     >
-                      {threadCounterpartLabel(thread.category, role)}
+                      {threadCounterpartLabel(thread.counterpartRole)}
                     </span>
                     <span className="truncate text-sm font-semibold text-foreground">
                       {thread.subject}
@@ -389,10 +379,10 @@ function ThreadWorkspace({
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className={threadBadgeClass(
-                      threadCounterpartLabel(activeThread.category, role),
+                      threadCounterpartLabel(activeThread.counterpartRole),
                     )}
                   >
-                    {threadCounterpartLabel(activeThread.category, role)}
+                    {threadCounterpartLabel(activeThread.counterpartRole)}
                   </span>
                   <h2 className="font-heading text-base font-bold text-foreground">
                     {activeThread.subject}

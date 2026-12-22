@@ -4,6 +4,7 @@ export type MessageThread = {
   id: string;
   subject: string;
   category: string;
+  counterpartRole: string;
   updatedAt: string;
   status: string;
   messages: {
