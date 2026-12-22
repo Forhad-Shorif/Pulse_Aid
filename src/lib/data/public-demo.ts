@@ -13,13 +13,6 @@ export const INITIAL_CONTRIBUTIONS: ContributionRecord[] = [
     date: "2026-12-16",
   },
   {
-    id: "fd-2",
-    donorName: "Samira Chowdhury",
-    amount: 2500,
-    gateway: "Stripe",
-    date: "2026-12-14",
-  },
-  {
     id: "fd-3",
     donorName: "Kamrul Hasan",
     amount: 1000,
