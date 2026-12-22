@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 
-import { API_BASE_URL } from "@/lib/api/config";
+import { BACKEND_API_URL } from "@/lib/api/backend";
 import type { SessionUser } from "@/lib/types/auth-user";
 
 // Session response returned by the backend Better Auth endpoint.
@@ -18,7 +18,7 @@ export async function ServerUser(): Promise<SessionUser | null> {
     const cookie = requestHeaders.get("cookie");
     if (!cookie) return null;
 
-    const response = await fetch(`${API_BASE_URL}/api/auth/get-session`, {
+    const response = await fetch(`${BACKEND_API_URL}/api/auth/get-session`, {
       method: "GET",
       headers: { accept: "application/json", cookie },
       cache: "no-store",
