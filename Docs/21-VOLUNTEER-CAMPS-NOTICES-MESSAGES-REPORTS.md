@@ -21,7 +21,7 @@ Form fields: title, category, priority, details। Edit own notice; publish/arch
 Sections:
 - Message Admin
 - Donor & Admin Messages
-- Public/assigned messages
+- Public Messages (home-page contact form queue via `/contact-messages`: list, Mark Reviewed, Delete, Post to Important Notices shortcut)
 
 Volunteer can reply/mark reviewed only where authorized. No arbitrary thread access।
 

@@ -2,7 +2,7 @@
 
 ## 1. Donor Blood Camps
 
-Screen: Upcoming Blood Donation Camps। Card fields: title, district/upazila, venue, date/time, target blood group, instructions, Interest CTA if backend supports attendee interest. Backend final collection `bloodCamps`; current schema does not include attendance/RSVP collection, তাই “I'm Interested” UI click tracking persist করার আগে backend contract update লাগবে। Fake success দেখানো যাবে না।
+Screen: Upcoming Blood Donation Camps। Card fields: title, district/upazila, venue, date/time, target blood group, instructions, Interest CTA। Backend collection `bloodCamps` with separate `Camp_Interests` collection (`campId`, `donorUserId` unique pair)। Public `GET /blood-camps` includes `interestedCount` and, for signed-in donors, `interested`। Active donor interest toggle uses idempotent `POST /blood-camps/:id/interest` and `DELETE /blood-camps/:id/interest`; fake success দেখানো যাবে না।
 
 ## 2. Volunteer Camp Management
 

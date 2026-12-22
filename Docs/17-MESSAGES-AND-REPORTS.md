@@ -16,7 +16,8 @@ Recipient fixed by route/allowed recipient policy; Topic/Subject; Message। Use
 
 - Thread list + active thread.
 - Send reply mutation.
-- Delete UI only if backend supports own-message soft delete; otherwise no delete affordance.
+- Own-message delete: sender-only soft delete (`DELETE /messages/threads/:id/messages/:messageId`); backend DTO exposes `canDelete` so trash icon appears only on own messages.
+- Conversation delete: participant-scoped soft delete of thread + all messages (`DELETE /messages/threads/:id`), confirmed via dialog before refetch.
 - Mark Reviewed only volunteer authorized thread action.
 - Unread badge only API count থেকে।
 
