@@ -4,6 +4,7 @@ import type {
   PagedResult,
   PaginationMeta,
 } from "@/lib/types/api-response";
+import type { ContactMessage } from "@/lib/types/contact-message";
 import type { MessageThread } from "@/lib/types/message-thread";
 import type { ReportRecord } from "@/lib/types/report";
 import type { Review, ReviewRole } from "@/lib/types/review";
@@ -191,6 +192,47 @@ export async function deleteThreadMessage(threadId: string, messageId: string) {
 export async function deleteMessageThread(threadId: string) {
   return apiFetch<unknown>(
     `/messages/threads/${encodeURIComponent(threadId)}`,
+    { method: "DELETE" },
+  );
+}
+
+// ─── Contact messages (volunteer/admin public inquiry desk) ─────────────────
+
+const toContactMessage = (raw: RawRecord): ContactMessage => ({
+  id: getId(raw),
+  name: pick(raw, "name"),
+  email: pick(raw, "email"),
+  message: pick(raw, "message"),
+  status: normalizeStatus(pick(raw, "status")) === "reviewed" ? "reviewed" : "new",
+  reviewedAt: pick(raw, "reviewedAt") || null,
+  createdAt: pick(raw, "createdAt"),
+});
+
+// What: loads home-page contact submissions for the volunteer public inbox.
+// Why: public inquiries need real backend records instead of Figma samples.
+// How: fetches the newest page from `/contact-messages` and maps safe fields.
+export async function getContactMessages(
+  signal: AbortSignal,
+): Promise<ContactMessage[]> {
+  const data = await apiFetch<unknown>(
+    withQuery("/contact-messages", { limit: 50 }),
+    { signal },
+  );
+  return mapList(data, toContactMessage);
+}
+
+// Marks one public inquiry reviewed so volunteers can track handled messages.
+export async function markContactMessageReviewed(contactMessageId: string) {
+  return apiFetch<unknown>(
+    `/contact-messages/${encodeURIComponent(contactMessageId)}/review`,
+    { method: "PATCH", body: { status: "reviewed" } },
+  );
+}
+
+// Soft-deletes one public inquiry from the volunteer review desk.
+export async function deleteContactMessage(contactMessageId: string) {
+  return apiFetch<unknown>(
+    `/contact-messages/${encodeURIComponent(contactMessageId)}`,
     { method: "DELETE" },
   );
 }
