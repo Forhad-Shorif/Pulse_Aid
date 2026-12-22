@@ -62,6 +62,30 @@ import {
 } from "@/lib/validation/shared/message";
 
 // Maps API role values (donors/volunteers/admin) to readable sender labels.
+// Categories that belong to admin-directed conversations; everything else is
+// a donor/volunteer-desk thread for the current portal.
+const ADMIN_THREAD_CATEGORIES = new Set([
+  "admin_support",
+  "report_escalation",
+  "verification_request",
+]);
+
+// Small inbox label so volunteers can tell Admin threads from Donor threads
+// before opening them; other portals get the matching counterpart label.
+function threadCounterpartLabel(category: string, role: UserRole): string {
+  const isAdminThread = ADMIN_THREAD_CATEGORIES.has(category);
+  if (role === "volunteer") return isAdminThread ? "Admin" : "Donor";
+  if (role === "donor") return isAdminThread ? "Admin" : "Volunteer";
+  return isAdminThread ? "Volunteer" : "Donor";
+}
+
+// Compact pill styles keep Admin/Donor badges scannable in the thread list.
+function threadBadgeClass(label: string): string {
+  return label === "Admin"
+    ? "shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary"
+    : "shrink-0 rounded-full bg-info-container px-2 py-0.5 text-[10px] font-semibold text-on-info-container";
+}
+
 function senderRoleLabel(role: string): string {
   const normalized = normalizeRole(role);
   return normalized ? ROLE_LABELS[normalized] : role;
@@ -332,9 +356,18 @@ function ThreadWorkspace({
                     : "flex flex-col gap-1.5 px-4 py-3 text-left transition-colors hover:bg-surface-low/60"
                 }
               >
-                <span className="flex items-start justify-between gap-2">
-                  <span className="line-clamp-1 text-sm font-semibold text-foreground">
-                    {thread.subject}
+                <span className="flex min-w-0 items-start justify-between gap-2">
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span
+                      className={threadBadgeClass(
+                        threadCounterpartLabel(thread.category, role),
+                      )}
+                    >
+                      {threadCounterpartLabel(thread.category, role)}
+                    </span>
+                    <span className="truncate text-sm font-semibold text-foreground">
+                      {thread.subject}
+                    </span>
                   </span>
                   <StatusBadge status={thread.status} />
                 </span>
@@ -352,10 +385,19 @@ function ThreadWorkspace({
         {activeThread ? (
           <>
             <header className="flex flex-wrap items-start justify-between gap-3 border-b border-outline-variant px-5 py-4">
-              <div>
-                <h2 className="font-heading text-base font-bold text-foreground">
-                  {activeThread.subject}
-                </h2>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={threadBadgeClass(
+                      threadCounterpartLabel(activeThread.category, role),
+                    )}
+                  >
+                    {threadCounterpartLabel(activeThread.category, role)}
+                  </span>
+                  <h2 className="font-heading text-base font-bold text-foreground">
+                    {activeThread.subject}
+                  </h2>
+                </div>
                 <p className="mt-0.5 text-xs text-on-surface-variant">
                   Conversation messages are only visible to authorized participants.
                 </p>

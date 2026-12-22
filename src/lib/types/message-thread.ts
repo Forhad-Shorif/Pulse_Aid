@@ -3,6 +3,7 @@
 export type MessageThread = {
   id: string;
   subject: string;
+  category: string;
   updatedAt: string;
   status: string;
   messages: {
