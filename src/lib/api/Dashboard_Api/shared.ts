@@ -140,6 +140,7 @@ export const toThread = (raw: RawRecord): MessageThread => {
         senderRole: pick(message, "senderRole").toLowerCase(),
         body: pick(message, "body"),
         createdAt: pick(message, "createdAt"),
+        canDelete: Boolean(message.canDelete),
       };
     }),
   };
@@ -171,6 +172,26 @@ export async function markThreadReviewed(threadId: string) {
   return apiFetch<unknown>(
     `/messages/threads/${encodeURIComponent(threadId)}/close`,
     { method: "PATCH" },
+  );
+}
+
+// What: removes one of the caller's own messages from a thread.
+// Why: Figma shows a delete control only on the signed-in user's messages.
+// How: calls the sender-scoped delete endpoint; backend rejects foreign ids.
+export async function deleteThreadMessage(threadId: string, messageId: string) {
+  return apiFetch<unknown>(
+    `/messages/threads/${encodeURIComponent(threadId)}/messages/${encodeURIComponent(messageId)}`,
+    { method: "DELETE" },
+  );
+}
+
+// What: deletes a whole conversation and every message inside it.
+// Why: Figma provides a conversation-level Delete action for participants.
+// How: calls the participant-scoped thread delete endpoint.
+export async function deleteMessageThread(threadId: string) {
+  return apiFetch<unknown>(
+    `/messages/threads/${encodeURIComponent(threadId)}`,
+    { method: "DELETE" },
   );
 }
 

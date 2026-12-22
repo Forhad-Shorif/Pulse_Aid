@@ -11,5 +11,6 @@ export type MessageThread = {
     senderRole: string;
     body: string;
     createdAt: string;
+    canDelete: boolean;
   }[];
 };
