@@ -10,7 +10,7 @@ import {
   Truck,
   X,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import {
   Dialog,
@@ -20,12 +20,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  FUNDING_GATEWAY,
+  FUNDING_PAYMENT_METHODS,
+} from "@/features/funding/gateways";
 import { InitialsAvatar } from "@/components/shared/InitialsAvatar";
 import { INITIAL_CONTRIBUTIONS } from "@/lib/data/public-demo";
-import type {
-  ContributionRecord,
-  PaymentGateway,
-} from "@/lib/types/funding";
+import type { ContributionRecord } from "@/lib/types/funding";
 import { authClient } from "@/lib/auth/client";
 import { formatDateValue } from "@/lib/utils/date";
 import { showToast } from "@/lib/utils/toast";
@@ -63,9 +64,9 @@ const secondaryBtn =
 // What: public funding/support page with impact breakdown and contribution ledger.
 // Why: lets community members support blood logistics while keeping totals
 // private (ledger only) and gateway transparency clear.
-// How: gateway filter works locally; the Give Fund dialog validates the amount,
-// logs a preview payload, and prepends a local contribution row + toast until
-// the payment gateway/backend endpoint is connected.
+// How: SSLCommerz hosted checkout covers bKash/Nagad/Rocket/card/bank; the
+// Give Fund dialog validates the amount and previews locally until the backend
+// payment module (payments/checkout + verified ledger) is connected.
 export function FundingView() {
   const { data: session } = authClient.useSession();
   const sessionUser = session?.user as { name?: string | null } | undefined;
@@ -73,23 +74,12 @@ export function FundingView() {
   const [contributions, setContributions] = useState<ContributionRecord[]>(
     () => [...INITIAL_CONTRIBUTIONS],
   );
-  const [gatewayFilter, setGatewayFilter] = useState<"all" | PaymentGateway>("all");
   const [modalOpen, setModalOpen] = useState(false);
   const [amount, setAmount] = useState("1000");
-  const [gateway, setGateway] = useState<PaymentGateway>("SSLCommerz");
   const [formError, setFormError] = useState<string | null>(null);
-
-  const visibleContributions = useMemo(
-    () =>
-      gatewayFilter === "all"
-        ? contributions
-        : contributions.filter((entry) => entry.gateway === gatewayFilter),
-    [contributions, gatewayFilter],
-  );
 
   function openModal() {
     setAmount("1000");
-    setGateway("SSLCommerz");
     setFormError(null);
     setModalOpen(true);
   }
@@ -109,7 +99,7 @@ export function FundingView() {
       event: "funding_contribution_preview",
       donorName,
       amount: rounded,
-      gateway,
+      gateway: FUNDING_GATEWAY,
       createdAt: new Date().toISOString(),
     };
     console.log("[PulseAid] Funding contribution preview", payload);
@@ -119,7 +109,7 @@ export function FundingView() {
         id: `fd-local-${Date.now()}`,
         donorName,
         amount: rounded,
-        gateway,
+        gateway: FUNDING_GATEWAY,
         date: payload.createdAt,
       },
       ...previous,
@@ -158,7 +148,7 @@ export function FundingView() {
               </button>
               <div className="inline-flex items-center gap-2 text-xs text-on-surface-variant sm:text-sm">
                 <ShieldCheck className="size-4 text-success" aria-hidden="true" />
-                Secured via SSLCommerz &amp; Stripe
+                Secured via SSLCommerz
               </div>
             </div>
           </div>
@@ -188,8 +178,8 @@ export function FundingView() {
           </div>
         </div>
 
-        {/* Ledger header + gateway filter */}
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        {/* Ledger header */}
+        <div className="flex flex-col justify-between gap-3">
           <div>
             <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground">
               Recent contributions
@@ -201,18 +191,6 @@ export function FundingView() {
               Preview ledger — payment gateway sync is not connected yet.
             </p>
           </div>
-          <select
-            aria-label="Filter by payment gateway"
-            value={gatewayFilter}
-            onChange={(event) =>
-              setGatewayFilter(event.target.value as "all" | PaymentGateway)
-            }
-            className="h-11 rounded-xl border border-outline-variant bg-surface-lowest px-3.5 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
-          >
-            <option value="all">All Gateways</option>
-            <option value="SSLCommerz">SSLCommerz</option>
-            <option value="Stripe">Stripe</option>
-          </select>
         </div>
 
         {/* Contributions table */}
@@ -235,17 +213,17 @@ export function FundingView() {
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant">
-              {visibleContributions.length === 0 ? (
+              {contributions.length === 0 ? (
                 <tr>
                   <td
                     colSpan={4}
                     className="px-5 py-10 text-center text-sm text-on-surface-variant"
                   >
-                    No contributions found for this gateway yet.
+                    No contributions yet.
                   </td>
                 </tr>
               ) : (
-                visibleContributions.map((entry) => (
+                contributions.map((entry) => (
                   <tr
                     key={entry.id}
                     className="transition-colors hover:bg-surface-low"
@@ -262,14 +240,7 @@ export function FundingView() {
                       ৳ {entry.amount.toLocaleString("en-US")}
                     </td>
                     <td className="px-5 py-4">
-                      <span
-                        className={cn(
-                          "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                          entry.gateway === "SSLCommerz"
-                            ? "bg-info-container text-on-info-container"
-                            : "border border-outline-variant bg-surface-low text-foreground",
-                        )}
-                      >
+                      <span className="inline-flex items-center rounded-full bg-info-container px-2.5 py-0.5 text-xs font-semibold text-on-info-container">
                         {entry.gateway}
                       </span>
                     </td>
@@ -297,8 +268,8 @@ export function FundingView() {
                   Contribute to PulseAid
                 </DialogTitle>
                 <DialogDescription className="text-xs leading-relaxed text-on-surface-variant">
-                  Choose an amount and payment gateway to support emergency blood
-                  logistics.
+                  Choose an amount, then pay with bKash, Nagad, Rocket, card or
+                  bank via SSLCommerz secure checkout.
                 </DialogDescription>
               </div>
               <button
@@ -367,42 +338,40 @@ export function FundingView() {
                 )}
               </label>
 
-              <fieldset className="flex flex-col gap-2">
-                <legend className="mb-2 text-xs font-semibold text-foreground">
-                  Payment Gateway
-                </legend>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {(["SSLCommerz", "Stripe"] as const).map((option) => {
-                    const active = gateway === option;
-                    return (
-                      <label
-                        key={option}
-                        className={cn(
-                          "flex cursor-pointer items-center gap-2 rounded-xl border p-3 text-sm font-semibold transition-colors",
-                          active
-                            ? "border-primary bg-primary/5 text-foreground"
-                            : "border-outline-variant text-on-surface-variant hover:border-primary/40",
-                        )}
+              <div className="flex flex-col gap-2">
+                <span className="text-xs font-semibold text-foreground">
+                  Payment Method
+                </span>
+                <div className="rounded-xl border border-primary bg-primary/5 p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-foreground">
+                      {FUNDING_GATEWAY} Secure Checkout
+                    </span>
+                    <BadgeCheck
+                      className="size-4 shrink-0 text-success"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <p className="mt-1 text-[11px] leading-relaxed text-on-surface-variant">
+                    Choose your preferred option on the SSLCommerz checkout page.
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {FUNDING_PAYMENT_METHODS.map((method) => (
+                      <span
+                        key={method}
+                        className="rounded-full border border-outline-variant bg-surface-lowest px-2.5 py-1 text-[11px] font-medium text-foreground"
                       >
-                        <input
-                          type="radio"
-                          name="gateway"
-                          value={option}
-                          checked={active}
-                          onChange={() => setGateway(option)}
-                          className="size-4 accent-[var(--primary)]"
-                        />
-                        {option}
-                      </label>
-                    );
-                  })}
+                        {method}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </fieldset>
+              </div>
 
               <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-on-surface-variant">
                 <BadgeCheck className="mt-0.5 size-3.5 shrink-0 text-success" aria-hidden="true" />
-                Payment gateway checkout is previewed locally until the backend
-                contribution endpoint is connected.
+                SSLCommerz checkout will be enabled once the backend payment
+                module is connected; totals are never confirmed from the browser.
               </p>
             </div>
 

@@ -1,6 +1,8 @@
-// Funding contribution gateway union + preview ledger record shape.
+// Funding contribution gateway + contribution ledger record shape. First
+// release uses SSLCommerz only; its hosted checkout covers bKash, Nagad,
+// Rocket, cards and bank before a verified ledger entry is written.
 
-export type PaymentGateway = "SSLCommerz" | "Stripe";
+export type PaymentGateway = "SSLCommerz";
 
 export type ContributionRecord = {
   id: string;
