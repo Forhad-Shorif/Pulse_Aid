@@ -13,4 +13,6 @@ export type BloodCamp = {
   targetGroups: string;
   instructions: string;
   status: string;
+  interestedCount: number;
+  interested: boolean;
 };
