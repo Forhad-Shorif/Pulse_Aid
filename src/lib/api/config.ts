@@ -1,5 +1,5 @@
-// Backend origin shared by every API call. NEXT_PUBLIC_ prefix is safe because
-// this is only the public API URL — no ImageBB/Mongo/Better Auth secrets here.
-export const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-).replace(/\/+$/, "");
+// Browser API calls stay same-origin: Next.js rewrites `/api/*` to the backend
+// (next.config.ts), so the Better Auth session cookie is first-party on the
+// frontend domain and both client auth and SSR guards share the same cookie.
+// Server-side absolute backend URLs live in `lib/api/backend.ts`.
+export const API_BASE_URL = "";
