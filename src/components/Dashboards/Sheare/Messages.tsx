@@ -8,11 +8,13 @@ import {
   MessagesSquare,
   PlusCircle,
   Send,
+  Trash2,
   X,
 } from "lucide-react";
 import { useState } from "react";
 
 import {
+  ConfirmDialog,
   dashboardCardClass,
   dashboardInputClass,
   dashboardSelectClass,
@@ -36,6 +38,8 @@ import {
 import { useApiQuery } from "@/hooks/useApiQuery";
 import {
   createMessageThread,
+  deleteMessageThread,
+  deleteThreadMessage,
   getAdminMessageThreads,
   getMessageThreads,
   markThreadReviewed,
@@ -245,6 +249,10 @@ function ThreadWorkspace({
   const [isReviewing, setIsReviewing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [messageToDeleteId, setMessageToDeleteId] = useState<string | null>(
+    null,
+  );
+  const [threadDeleteOpen, setThreadDeleteOpen] = useState(false);
 
   const activeThread =
     threads.find((thread) => thread.id === selectedId) ?? threads[0] ?? null;
@@ -294,7 +302,8 @@ function ThreadWorkspace({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+    <>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
       {/* Thread list */}
       <aside className="flex flex-col gap-2 lg:col-span-4">
         <div className={`${dashboardCardClass} flex flex-col divide-y divide-outline-variant overflow-hidden`}>
@@ -344,21 +353,34 @@ function ThreadWorkspace({
                   Conversation messages are only visible to authorized participants.
                 </p>
               </div>
-              {role === "volunteer" && activeThread.status !== "closed" && (
+              <div className="flex flex-wrap items-center gap-2">
+                {role === "volunteer" && activeThread.status !== "closed" && (
+                  <button
+                    type="button"
+                    disabled={isReviewing}
+                    onClick={handleMarkReviewed}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-success/30 bg-success-container px-3 text-xs font-semibold text-on-success-container transition-colors hover:opacity-90 disabled:opacity-60"
+                  >
+                    {isReviewing ? (
+                      <Loader2
+                        className="size-3.5 animate-spin"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                    )}
+                    Mark Reviewed
+                  </button>
+                )}
                 <button
                   type="button"
-                  disabled={isReviewing}
-                  onClick={handleMarkReviewed}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-success/30 bg-success-container px-3 text-xs font-semibold text-on-success-container transition-colors hover:opacity-90 disabled:opacity-60"
+                  onClick={() => setThreadDeleteOpen(true)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-danger/25 bg-danger/10 px-3 text-xs font-semibold text-danger transition-colors hover:bg-danger/15"
                 >
-                  {isReviewing ? (
-                    <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                  )}
-                  Mark Reviewed
+                  <Trash2 className="size-3.5" aria-hidden="true" />
+                  Delete
                 </button>
-              )}
+              </div>
             </header>
 
             <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 py-4">
@@ -381,9 +403,24 @@ function ThreadWorkspace({
                           </span>
                         ) : null}
                       </p>
-                      <span className="font-mono text-[10px] text-on-surface-variant">
-                        {formatDhakaDateTime(message.createdAt)}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-[10px] text-on-surface-variant">
+                          {formatDhakaDateTime(message.createdAt)}
+                        </span>
+                        {message.canDelete && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setMessageToDeleteId(message.id)
+                            }
+                            aria-label="Delete message"
+                            title="Delete message"
+                            className="inline-flex size-7 items-center justify-center rounded-md text-on-surface-variant transition-colors hover:bg-danger/10 hover:text-danger"
+                          >
+                            <Trash2 className="size-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground">
                       {message.body}
@@ -449,7 +486,43 @@ function ThreadWorkspace({
           </div>
         )}
       </section>
-    </div>
+      </div>
+
+      <ConfirmDialog
+        open={Boolean(messageToDeleteId)}
+        onOpenChange={(open) => {
+          if (!open) setMessageToDeleteId(null);
+        }}
+        title="Delete this message?"
+        description="This message will be removed from the conversation for everyone and cannot be restored from the chat."
+        confirmLabel="Delete message"
+        onConfirm={async () => {
+          if (!activeThread || !messageToDeleteId) return;
+          await deleteThreadMessage(activeThread.id, messageToDeleteId);
+          setMessageToDeleteId(null);
+          setActionError(null);
+          setNotice("Message deleted.");
+          onChanged();
+        }}
+      />
+
+      <ConfirmDialog
+        open={threadDeleteOpen}
+        onOpenChange={setThreadDeleteOpen}
+        title="Delete this conversation?"
+        description="All messages in this conversation will be removed for every participant. This cannot be undone."
+        confirmLabel="Delete conversation"
+        onConfirm={async () => {
+          if (!activeThread) return;
+          await deleteMessageThread(activeThread.id);
+          setThreadDeleteOpen(false);
+          setSelectedId(null);
+          setActionError(null);
+          setNotice(null);
+          onChanged();
+        }}
+      />
+    </>
   );
 }
 
