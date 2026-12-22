@@ -132,6 +132,7 @@ export const toThread = (raw: RawRecord): MessageThread => {
     id: getId(raw),
     subject: pick(raw, "subject") || "Conversation",
     category: pick(raw, "category"),
+    counterpartRole: pick(raw, "counterpartRole"),
     updatedAt: pick(raw, "updatedAt"),
     status: normalizeStatus(pick(raw, "status")) || "open",
     messages: messages.map((entry) => {
