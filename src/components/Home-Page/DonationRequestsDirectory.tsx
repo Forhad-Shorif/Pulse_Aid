@@ -24,6 +24,7 @@ import { BLOOD_GROUPS } from "@/lib/constants/blood";
 import { getDistrictName } from "@/lib/constants/districts";
 import type { BloodGroup } from "@/lib/types/blood-group";
 import type { BloodRequest } from "@/lib/types/blood-request";
+import { buildRequestAddress } from "@/lib/utils/address";
 import { copyToClipboard } from "@/lib/utils/clipboard";
 import {
   formatDateValue,
@@ -52,16 +53,6 @@ function locationLabel(request: BloodRequest): string {
     [request.district, request.upazila].filter(Boolean).join(", ") ||
     "Location not shared"
   );
-}
-
-function addressForCopy(request: BloodRequest): string {
-  return [
-    request.hospitalName,
-    request.fullAddress,
-    [request.district, request.upazila].filter(Boolean).join(", "),
-  ]
-    .filter(Boolean)
-    .join(", ");
 }
 
 function DirectoryCardSkeleton() {
@@ -162,7 +153,7 @@ export function DonationRequestsDirectory() {
   }
 
   async function handleCopyAddress(request: BloodRequest) {
-    const text = addressForCopy(request);
+    const text = buildRequestAddress(request);
     if (!text) {
       showToast.error("No hospital address available to copy.");
       return;

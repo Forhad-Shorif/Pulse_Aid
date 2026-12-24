@@ -6,9 +6,7 @@ import {
   BadgeCheck,
   Copy,
   HeartPulse,
-  Mail,
   MapPin,
-  PhoneCall,
   Share2,
   ShieldCheck,
 } from "lucide-react";
@@ -26,6 +24,7 @@ import {
   CAN_DONATE_TO,
   isBloodGroup,
 } from "@/lib/constants/blood";
+import { buildAddressText } from "@/lib/utils/address";
 import { copyToClipboard } from "@/lib/utils/clipboard";
 import { showToast } from "@/lib/utils/toast";
 
@@ -89,9 +88,8 @@ export function LiveAvailabilityDetailView({ postId }: { postId: string }) {
   const compatibleRecipients = donorGroup
     ? BLOOD_GROUPS.filter((group) => CAN_DONATE_TO[donorGroup].includes(group))
     : [];
-  const locationText = [post.area, post.upazila, post.district]
-    .filter(Boolean)
-    .join(", ");
+  // Deduplicates the area when the donor already included the upazila/district.
+  const locationText = buildAddressText(post.area, post.upazila, post.district);
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-8 pb-24 sm:px-6 md:py-12">
@@ -313,20 +311,6 @@ export function LiveAvailabilityDetailView({ postId }: { postId: string }) {
           </div>
 
           <div className="flex flex-col gap-2.5">
-            <a
-              href={`tel:${post.phone.replace(/[^+\d]/g, "")}`}
-              className="pulse-btn inline-flex w-full items-center justify-center gap-2 px-5 py-3 text-sm font-semibold"
-            >
-              <PhoneCall className="size-4" aria-hidden="true" />
-              Call Donor
-            </a>
-            <a
-              href={`mailto:${post.email}`}
-              className={`${secondaryBtn} w-full`}
-            >
-              <Mail className="size-4 text-primary" aria-hidden="true" />
-              Email Donor
-            </a>
             <button
               type="button"
               onClick={() =>
