@@ -39,6 +39,7 @@ import {
 } from "@/lib/constants/blood";
 import type { BloodRequest } from "@/lib/types/blood-request";
 import { authClient } from "@/lib/auth/client";
+import { buildRequestAddress } from "@/lib/utils/address";
 import { copyToClipboard } from "@/lib/utils/clipboard";
 import {
   formatDateValue,
@@ -237,15 +238,9 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
   const compatibleDonors = isBloodGroup(request.bloodGroup)
     ? formatCompatibilityGroups(CAN_RECEIVE_FROM[request.bloodGroup])
     : "Not specified";
-  const addressText = [
-    request.hospitalName,
-    request.fullAddress,
-    [request.district, request.upazila].filter(Boolean).length
-      ? `District: ${request.district || "—"} • Upazila: ${request.upazila || "—"}`
-      : "",
-  ]
-    .filter(Boolean)
-    .join(", ");
+  // Deduplicated copy text: fullAddress often already contains the hospital
+  // name and location, so the helper avoids repeating those segments.
+  const addressText = buildRequestAddress(request);
 
   const isDonatingInProgress = request.status === "in_progress";
   const isDone = request.status === "done";

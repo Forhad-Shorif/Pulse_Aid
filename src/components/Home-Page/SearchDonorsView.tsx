@@ -49,6 +49,7 @@ import { getUpazilaName } from "@/lib/constants/upazilas";
 import type { PublicAvailabilityPost } from "@/lib/types/availability";
 import type { BloodGroup } from "@/lib/types/blood-group";
 import type { RegisteredDonor } from "@/lib/types/public-directory";
+import { buildAddressText } from "@/lib/utils/address";
 import { copyToClipboard } from "@/lib/utils/clipboard";
 import { showToast } from "@/lib/utils/toast";
 import { cn } from "@/lib/utils";
@@ -739,7 +740,11 @@ function SearchDonorsContent({
                   </span>
                 </div>
                 <p className="text-xs text-on-surface-variant">
-                  {contactPost.district}, {contactPost.upazila} · {contactPost.area}
+                  {buildAddressText(
+                    contactPost.area,
+                    contactPost.upazila,
+                    contactPost.district,
+                  )}
                 </p>
                 <p className="font-mono text-xs text-success">
                   {contactPost.availableTime}

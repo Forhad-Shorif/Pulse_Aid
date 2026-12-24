@@ -44,6 +44,7 @@ import {
   getUpazilaByName,
 } from "@/lib/constants/upazilas";
 import type { AvailabilityPost } from "@/lib/types/availability";
+import { buildAddressText } from "@/lib/utils/address";
 import {
   availabilitySchema,
   type AvailabilityForm,
@@ -502,9 +503,7 @@ export function BloodAvailabilitySection() {
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-                    {[post.district, post.upazila, post.area]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    {buildAddressText(post.area, post.upazila, post.district)}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <Phone className="size-3.5 shrink-0" aria-hidden="true" />
