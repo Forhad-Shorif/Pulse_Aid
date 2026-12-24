@@ -353,14 +353,14 @@ export function ChatbotWidget() {
               message.role === "user" ? (
                 <div
                   key={message.id}
-                  className="max-w-[85%] self-end rounded-md bg-primary p-3 text-sm break-words whitespace-pre-line text-primary-foreground"
+                  className="max-w-[85%] self-end rounded-2xl bg-primary p-3 text-sm break-words whitespace-pre-line text-primary-foreground"
                 >
                   {message.content}
                 </div>
               ) : (
                 <div
                   key={message.id}
-                  className="flex max-w-[88%] flex-col gap-1.5 self-start rounded-md border border-outline-variant bg-surface-lowest p-3 text-sm text-foreground"
+                  className="flex max-w-[88%] flex-col gap-1.5 self-start rounded-2xl border border-outline-variant bg-surface-lowest p-3 text-sm text-foreground"
                 >
                   <p className="break-words whitespace-pre-line">
                     {message.content}
@@ -387,7 +387,7 @@ export function ChatbotWidget() {
               <div
                 role="status"
                 aria-label="Assistant is typing"
-                className="inline-flex items-center gap-1 self-start rounded-md border border-outline-variant bg-surface-lowest px-3.5 py-2.5"
+                className="inline-flex items-center gap-1 self-start rounded-2xl border border-outline-variant bg-surface-lowest px-3.5 py-2.5"
               >
                 <span className="size-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.3s]" />
                 <span className="size-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.15s]" />
