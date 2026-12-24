@@ -8,6 +8,7 @@ import {
   Send,
   Trash2,
   X,
+  Zap,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -39,6 +40,18 @@ const QUICK_TOPICS = [
   { label: "90-Day Gap", prompt: "How often can I donate?" },
   { label: "Compatibility", prompt: "Which blood groups are compatible?" },
 ] as const;
+
+// Sample questions for the Figma bolt button; reuse the quick-topic prompts so
+// the autofill list stays aligned with the visible chips.
+const SAMPLE_QUESTIONS = QUICK_TOPICS.map((topic) => topic.prompt);
+
+// Picks a sample question and avoids repeating the text already in the draft.
+function pickSampleQuestion(currentDraft: string): string {
+  const current = currentDraft.trim();
+  const candidates = SAMPLE_QUESTIONS.filter((question) => question !== current);
+  const pool = candidates.length > 0 ? candidates : SAMPLE_QUESTIONS;
+  return pool[Math.floor(Math.random() * pool.length)] ?? SAMPLE_QUESTIONS[0];
+}
 
 // Generates a local message id for React keys and copy feedback.
 function createMessageId() {
@@ -416,6 +429,18 @@ export function ChatbotWidget() {
             }}
             className="flex shrink-0 items-center gap-2 border-t border-outline-variant bg-surface-lowest p-3"
           >
+            <button
+              type="button"
+              onClick={() => {
+                setDraft(pickSampleQuestion(draft));
+                inputRef.current?.focus();
+              }}
+              aria-label="Fill a sample question"
+              title="Try a sample question"
+              className="grid size-9 shrink-0 place-items-center rounded border border-outline-variant bg-surface-low text-on-surface-variant transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <Zap className="size-4" aria-hidden="true" />
+            </button>
             <input
               ref={inputRef}
               type="text"
