@@ -72,7 +72,7 @@ export function ProfileMenu() {
             getInitials(name)
           )}
         </span>
-        <span className="hidden sm:block">
+        <span className="hidden xl:block">
           <span className="block max-w-28 truncate text-sm font-bold text-foreground">
             {name}
           </span>
