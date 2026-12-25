@@ -752,13 +752,6 @@ function SearchDonorsContent({
               </div>
 
               <div className="flex flex-col gap-2.5">
-                <a
-                  href={`tel:${contactPost.phone.replace(/[^+\d]/g, "")}`}
-                  className="pulse-btn inline-flex w-full items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold"
-                >
-                  <PhoneCall className="size-4" aria-hidden="true" />
-                  Call {contactPost.phone}
-                </a>
                 <button
                   type="button"
                   onClick={() => copyPhone(contactPost)}
