@@ -8,7 +8,7 @@ import type { ContactMessage } from "@/lib/types/contact-message";
 import type { MessageThread } from "@/lib/types/message-thread";
 import type { ReportRecord } from "@/lib/types/report";
 import type { Review, ReviewRole } from "@/lib/types/review";
-import type { UserProfile } from "@/lib/types/user-profile";
+import type { PersonalDetails, UserProfile } from "@/lib/types/user-profile";
 
 // Shared dashboard API helpers and cross-role endpoints. Role-owned endpoints
 // and mappers live in donor.ts, volunteer.ts and admin.ts.
@@ -92,6 +92,24 @@ export function toPagedResult<T>(
 
 // ─── Profile (all signed-in roles) ─────────────────────────────────────────
 
+// Normalizes the optional nested personal-details object from either the own
+// profile endpoint or the admin read-only detail endpoint.
+export function toPersonalDetails(value: unknown): PersonalDetails | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as RawRecord;
+  return {
+    profession: pick(raw, "profession"),
+    organization: pick(raw, "organization"),
+    dateOfBirth: pick(raw, "dateOfBirth"),
+    gender: pick(raw, "gender"),
+    emergencyContact: pick(raw, "emergencyContact"),
+    nationalId: pick(raw, "nationalId"),
+    presentAddress: pick(raw, "presentAddress"),
+    permanentAddress: pick(raw, "permanentAddress"),
+    bio: pick(raw, "bio"),
+  };
+}
+
 export const toProfile = (raw: RawRecord): UserProfile => ({
   id: getId(raw),
   name: pick(raw, "name"),
@@ -106,6 +124,7 @@ export const toProfile = (raw: RawRecord): UserProfile => ({
   role: (pick(raw, "role") || "donor").toLowerCase(),
   isBlocked: raw.isBlocked === true,
   donorSearchConsent: raw.donorSearchConsent === true,
+  personalDetails: toPersonalDetails(raw.personalDetails),
 });
 
 export async function getProfile(signal: AbortSignal): Promise<UserProfile> {
@@ -114,7 +133,7 @@ export async function getProfile(signal: AbortSignal): Promise<UserProfile> {
 }
 
 export async function updateProfile(
-  body: Record<string, string | boolean>,
+  body: Record<string, unknown>,
 ): Promise<UserProfile> {
   const data = await apiFetch<unknown>("/users/me/profile", {
     method: "PATCH",
