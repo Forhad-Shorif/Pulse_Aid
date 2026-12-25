@@ -7,6 +7,7 @@ export type BloodRequest = {
   recipientName: string;
   requesterName: string;
   requesterEmail: string;
+  requesterPhone: string;
   bloodGroup: string;
   district: string;
   upazila: string;
