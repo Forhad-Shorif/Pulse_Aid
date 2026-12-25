@@ -331,7 +331,7 @@ export function VolunteersImportantAnnouncements() {
           }
         />
       ) : (
-        <section className="flex flex-col gap-3">
+        <section className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {items.map((item) => (
             <article
               key={item.id}
