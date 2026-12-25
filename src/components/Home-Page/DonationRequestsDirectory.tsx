@@ -412,7 +412,7 @@ export function DonationRequestsDirectory() {
                             </button>
                             <Link
                               href={`/donation-requests/${encodeURIComponent(request.id)}`}
-                              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-sm shadow-primary/25 transition-all hover:bg-primary/90 hover:shadow-md hover:shadow-primary/30"
                             >
                               View Details
                               <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -482,9 +482,10 @@ export function DonationRequestsDirectory() {
                           <td className="px-4 py-3.5 text-right">
                             <Link
                               href={`/donation-requests/${encodeURIComponent(request.id)}`}
-                              className="inline-flex items-center justify-center rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm shadow-primary/25 transition-all hover:bg-primary/90 hover:shadow-md hover:shadow-primary/30"
                             >
                               View Details
+                              <ArrowRight className="size-3.5" aria-hidden="true" />
                             </Link>
                           </td>
                         </tr>

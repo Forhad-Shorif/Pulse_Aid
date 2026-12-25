@@ -110,7 +110,7 @@ export function UrgentRequests() {
         </div>
         <Link
           href="/donation-requests"
-          className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-primary hover:underline md:self-auto"
+          className="pulse-btn inline-flex shrink-0 items-center justify-center gap-2 self-start px-6 py-3 text-sm font-semibold md:self-auto"
         >
           View all pending requests
           <ArrowRight className="size-4" aria-hidden="true" />
@@ -267,7 +267,7 @@ export function UrgentRequests() {
                 </span>
                 <Link
                   href={`/donation-requests/${encodeURIComponent(request.id)}`}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-surface-low px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm shadow-primary/25 transition-all hover:bg-primary/90 hover:shadow-md hover:shadow-primary/30"
                 >
                   View Details
                   <ArrowRight className="size-3.5" aria-hidden="true" />
