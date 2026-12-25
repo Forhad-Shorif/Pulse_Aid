@@ -104,7 +104,7 @@ export function PublicNavbar() {
       </div>
 
       {/* Main navigation row */}
-      <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 xl:gap-4">
         <Link
           href="/"
           className="inline-flex shrink-0 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
@@ -125,7 +125,7 @@ export function PublicNavbar() {
         {/* Desktop pill navigation */}
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-1 rounded-full border border-outline-variant bg-surface-low p-1 lg:flex"
+          className="hidden items-center gap-0.5 rounded-full border border-outline-variant bg-surface-low p-1 lg:flex xl:gap-1"
         >
           {NAV_LINKS.map((link) => {
             const active = isActiveLink(pathname, link.href);
@@ -135,10 +135,10 @@ export function PublicNavbar() {
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-full px-4 py-1.5 text-sm font-semibold transition-colors",
+                  "rounded-full border px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap transition-colors xl:px-4 xl:text-sm",
                   active
-                    ? "border border-outline-variant bg-surface-lowest text-primary shadow-sm"
-                    : "text-on-surface-variant hover:bg-surface-lowest hover:text-foreground",
+                    ? "border-outline-variant bg-surface-lowest text-primary shadow-sm"
+                    : "border-transparent text-on-surface-variant hover:bg-surface-lowest/70 hover:text-foreground",
                 )}
               >
                 {link.label}
@@ -148,7 +148,7 @@ export function PublicNavbar() {
         </nav>
 
         {/* Desktop auth actions */}
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex xl:gap-2.5">
           <ThemeToggle className="size-9 rounded-full border-outline-variant bg-surface-lowest text-primary hover:bg-surface-low" />
 
           {isPending ? (
@@ -157,7 +157,16 @@ export function PublicNavbar() {
               className="h-10 w-32 animate-pulse rounded-full bg-surface-container"
             />
           ) : isSignedIn ? (
-            <ProfileMenu />
+            <>
+              <Link
+                href={dashboardPath(dashboardRole)}
+                className="pulse-btn inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold whitespace-nowrap"
+              >
+                <LayoutDashboard className="size-4" aria-hidden="true" />
+                Dashboard
+              </Link>
+              <ProfileMenu />
+            </>
           ) : (
             <>
               <Link
@@ -178,14 +187,25 @@ export function PublicNavbar() {
           )}
         </div>
 
-        {/* Mobile menu trigger */}
+        {/* Mobile actions: compact Dashboard (signed-in) + menu trigger */}
+        <div className="flex items-center gap-2 lg:hidden">
+          {!isPending && isSignedIn && (
+            <Link
+              href={dashboardPath(dashboardRole)}
+              className="pulse-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold whitespace-nowrap"
+            >
+              <LayoutDashboard className="size-3.5" aria-hidden="true" />
+              Dashboard
+            </Link>
+          )}
+
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger
             render={
               <button
                 type="button"
                 aria-label="Open navigation menu"
-                className="grid size-10 place-items-center rounded-lg border border-outline-variant text-foreground transition-colors hover:bg-surface-low md:hidden"
+                className="grid size-10 place-items-center rounded-lg border border-outline-variant text-foreground transition-colors hover:bg-surface-low"
               />
             }
           >
@@ -282,7 +302,7 @@ export function PublicNavbar() {
                   <Link
                     href={dashboardPath(dashboardRole)}
                     onClick={() => setMobileOpen(false)}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-outline-variant bg-surface-lowest px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-container"
+                    className="pulse-btn inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold"
                   >
                     <LayoutDashboard className="size-4" aria-hidden="true" />
                     Dashboard
@@ -335,6 +355,7 @@ export function PublicNavbar() {
             </div>
           </SheetContent>
         </Sheet>
+        </div>
       </div>
     </header>
   );
