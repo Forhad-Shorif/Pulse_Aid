@@ -1,19 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { Eye, HeartPulse } from "lucide-react";
+import { Eye, HeartPulse, Search } from "lucide-react";
+import { useState } from "react";
 
 import {
   dashboardCardClass,
+  dashboardInputClass,
+  dashboardSelectClass,
   EmptyState,
   ErrorState,
   formatDhakaDate,
   LoadingPanel,
   PageHeader,
 } from "@/components/Dashboards/DashboardUi";
+import { DistrictSelect } from "@/components/shared/LocationSelects";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { getPublicAvailability } from "@/lib/api/Dashboard_Api";
+import { BLOOD_GROUPS } from "@/lib/constants/blood";
+import { getDistrictName } from "@/lib/constants/districts";
 import type { PublicAvailabilityPost } from "@/lib/types/availability";
+import type { BloodGroup } from "@/lib/types/blood-group";
 
 // Combines the donor's free-text area with upazila/district for one read-only line.
 function locationLabel(post: PublicAvailabilityPost): string {
@@ -25,10 +32,42 @@ function locationLabel(post: PublicAvailabilityPost): string {
 // How: reuses the public availability API and links each row to the existing
 // public detail page; no backend or extra admin logic needed.
 export function AdminLivePosts() {
-  const query = useApiQuery("admin:live-posts", (signal) =>
-    getPublicAvailability({ limit: 50 }, signal),
+  const [search, setSearch] = useState("");
+  const [bloodGroup, setBloodGroup] = useState<"all" | BloodGroup>("all");
+  const [district, setDistrict] = useState("all");
+
+  const districtName = district === "all" ? "" : getDistrictName(district);
+  const query = useApiQuery(
+    `admin:live-posts:${bloodGroup}:${districtName}`,
+    (signal) =>
+      getPublicAvailability(
+        {
+          bloodGroup: bloodGroup === "all" ? undefined : bloodGroup,
+          district: districtName || undefined,
+          limit: 50,
+        },
+        signal,
+      ),
   );
-  const posts = query.data?.items ?? [];
+  const allPosts = query.data?.items ?? [];
+
+  // Simple client-side keyword search across the loaded live posts.
+  const keyword = search.trim().toLowerCase();
+  const posts = keyword
+    ? allPosts.filter((post) =>
+        [
+          post.name,
+          post.email,
+          post.bloodGroup,
+          post.area,
+          post.upazila,
+          post.district,
+          post.availableTime,
+        ].some((value) => value.toLowerCase().includes(keyword)),
+      )
+    : allPosts;
+  const hasFilters =
+    Boolean(keyword) || bloodGroup !== "all" || district !== "all";
 
   return (
     <>
@@ -38,14 +77,67 @@ export function AdminLivePosts() {
         description="View active donor availability posts and open any post to see full details."
       />
 
+      <form
+        onSubmit={(event) => event.preventDefault()}
+        className={`${dashboardCardClass} grid grid-cols-1 gap-2.5 p-3 sm:grid-cols-12`}
+      >
+        <label className="relative sm:col-span-6">
+          <span className="sr-only">Search live posts</span>
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-on-surface-variant"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search donor, area, or time..."
+            className={`${dashboardInputClass} pl-9`}
+          />
+        </label>
+
+        <label className="sm:col-span-3">
+          <span className="sr-only">Filter by blood group</span>
+          <select
+            value={bloodGroup}
+            onChange={(event) =>
+              setBloodGroup(event.target.value as "all" | BloodGroup)
+            }
+            className={`${dashboardSelectClass} font-mono`}
+          >
+            <option value="all">All Blood Groups</option>
+            {BLOOD_GROUPS.map((group) => (
+              <option key={group} value={group}>
+                {group}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div className="sm:col-span-3">
+          <DistrictSelect
+            value={district}
+            onChange={setDistrict}
+            includeAll
+            allLabel="All Districts"
+            ariaLabel="Filter by district"
+            className={dashboardSelectClass}
+          />
+        </div>
+      </form>
+
       {query.isLoading && !query.data ? (
         <LoadingPanel rows={5} />
       ) : query.error ? (
         <ErrorState message={query.error} onRetry={query.refetch} />
       ) : posts.length === 0 ? (
         <EmptyState
-          title="No live availability posts"
-          description="Active donor availability posts will appear here."
+          title={hasFilters ? "No matching live posts" : "No live availability posts"}
+          description={
+            hasFilters
+              ? "Try a different search keyword, blood group, or district."
+              : "Active donor availability posts will appear here."
+          }
         />
       ) : (
         <section className={`${dashboardCardClass} flex flex-col overflow-hidden`}>
