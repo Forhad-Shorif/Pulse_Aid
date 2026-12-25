@@ -41,6 +41,7 @@ import type {
   BloodRequest,
   RequestStatus,
 } from "@/lib/types/blood-request";
+import { buildRequestAddress } from "@/lib/utils/address";
 
 type StatusTab = "all" | RequestStatus;
 
@@ -64,7 +65,7 @@ const ADMIN_STATUS_OPTIONS: { label: string; value: RequestStatus }[] = [
 const PAGE_LIMIT = 8;
 
 function locationsLabel(request: BloodRequest): string {
-  return [request.district, request.upazila].filter(Boolean).join(", ") || "—";
+  return buildRequestAddress(request) || "—";
 }
 
 function dateTimeLabel(request: BloodRequest): string {

@@ -21,10 +21,11 @@ import { BLOOD_GROUPS } from "@/lib/constants/blood";
 import { getDistrictName } from "@/lib/constants/districts";
 import type { PublicAvailabilityPost } from "@/lib/types/availability";
 import type { BloodGroup } from "@/lib/types/blood-group";
+import { buildAddressText } from "@/lib/utils/address";
 
-// Combines the donor's free-text area with upazila/district for one read-only line.
+// Combines area, upazila and district without repeating any shared part.
 function locationLabel(post: PublicAvailabilityPost): string {
-  return [post.area, post.upazila, post.district].filter(Boolean).join(", ") || "—";
+  return buildAddressText(post.area, post.upazila, post.district) || "—";
 }
 
 // What: admin list of active live donor availability posts.
