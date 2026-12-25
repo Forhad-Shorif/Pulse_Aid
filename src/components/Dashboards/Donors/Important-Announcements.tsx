@@ -55,7 +55,7 @@ export function DonorsImportantAnnouncements() {
           description="Verified announcements from volunteer coordinators will appear here when they are published."
         />
       ) : (
-        <section className="flex flex-col gap-3">
+        <section className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {items.map((item) => (
             <article
               key={item.id}
