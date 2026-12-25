@@ -1,6 +1,6 @@
 import { apiFetch, apiFetchPage } from "@/lib/api/client";
 import type { VolunteerAnalytics } from "@/lib/types/admin-analytics";
-import type { AdminUser } from "@/lib/types/admin-user";
+import type { AdminUser, AdminUserDetail } from "@/lib/types/admin-user";
 import type { PagedResult } from "@/lib/types/api-response";
 import type { AssignableRole } from "@/lib/types/auth-user";
 import type { BloodRequest, RequestStatus } from "@/lib/types/blood-request";
@@ -33,6 +33,28 @@ export const toAdminUser = (raw: RawRecord): AdminUser => ({
   role: (pick(raw, "role") || "donors").toLowerCase(),
   status: (pick(raw, "status") || "blocked").toLowerCase(),
 });
+
+// Maps the admin detail response into the read-only user info contract.
+export const toAdminUserDetail = (raw: RawRecord): AdminUserDetail => ({
+  ...toAdminUser(raw),
+  image: pick(raw, "image") || null,
+  phone: pick(raw, "phone") || null,
+  donorSearchConsent: raw.donorSearchConsent === true,
+  createdAt: pick(raw, "createdAt") || null,
+  profileUpdatedAt: pick(raw, "profileUpdatedAt") || null,
+});
+
+// Admin-only read-only lookup for one user's profile info page.
+export async function getAdminUserDetail(
+  userId: string,
+  signal: AbortSignal,
+): Promise<AdminUserDetail> {
+  const data = await apiFetch<unknown>(
+    `/admin/users/${encodeURIComponent(userId)}`,
+    { signal },
+  );
+  return toAdminUserDetail(asRecord(data));
+}
 
 export async function getAdminUsers(
   filters: {
