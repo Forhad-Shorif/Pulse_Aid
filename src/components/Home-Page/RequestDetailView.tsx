@@ -553,26 +553,13 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
                 </span>
               </div>
               <div className="flex flex-col gap-2 text-xs text-on-surface-variant">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="flex items-start gap-1.5 leading-relaxed">
-                    <MapPin
-                      className="mt-0.5 size-3.5 shrink-0 text-primary"
-                      aria-hidden="true"
-                    />
-                    <span>{addressText || "Address not shared"}</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      copyText(addressText, "Hospital address copied")
-                    }
-                    aria-label="Copy hospital address"
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-2 py-1 font-semibold text-foreground transition-colors hover:border-primary/40"
-                  >
-                    <Copy className="size-3" aria-hidden="true" />
-                    Copy
-                  </button>
-                </div>
+                <span className="flex items-start gap-1.5 leading-relaxed">
+                  <MapPin
+                    className="mt-0.5 size-3.5 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span>{addressText || "Address not shared"}</span>
+                </span>
                 {requesterEmail ? (
                   <div className="flex items-center justify-between gap-2">
                     <a
