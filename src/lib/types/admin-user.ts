@@ -9,6 +9,7 @@ export type AdminUser = {
   upazila: string;
   role: string;
   status: string;
+  isProtected: boolean;
 };
 
 // Read-only admin user detail (account + donor profile fields, never secrets

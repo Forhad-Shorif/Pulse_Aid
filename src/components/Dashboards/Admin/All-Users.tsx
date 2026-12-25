@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   Eye,
   Loader2,
+  Lock,
   Search,
   ShieldCheck,
   UserCog,
@@ -332,7 +333,11 @@ export function AllUsersPage() {
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="inline-flex items-center gap-1 rounded-full bg-surface-container px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-                            <ShieldCheck className="size-3" aria-hidden="true" />
+                            {user.isProtected ? (
+                              <Lock className="size-3" aria-hidden="true" />
+                            ) : (
+                              <ShieldCheck className="size-3" aria-hidden="true" />
+                            )}
                             {roleLabel(user.role)}
                           </span>
                           <StatusBadge status={user.status} />
@@ -351,19 +356,31 @@ export function AllUsersPage() {
                         <div className="flex justify-end gap-1.5">
                           <button
                             type="button"
+                            disabled={user.isProtected}
+                            title={
+                              user.isProtected
+                                ? "Protected owner account"
+                                : undefined
+                            }
                             onClick={() => setRoleTarget(user)}
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-2.5 text-xs font-semibold text-foreground hover:bg-surface-low"
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-2.5 text-xs font-semibold text-foreground hover:bg-surface-low disabled:cursor-not-allowed disabled:opacity-45"
                           >
                             <UserCog className="size-3.5" aria-hidden="true" />
                             Change Role
                           </button>
                           <button
                             type="button"
+                            disabled={user.isProtected}
+                            title={
+                              user.isProtected
+                                ? "Protected owner account"
+                                : undefined
+                            }
                             onClick={() => setStatusTarget(user)}
                             className={
                               isBlocked
-                                ? "inline-flex h-8 items-center rounded-lg border border-success/30 bg-success-container px-2.5 text-xs font-semibold text-on-success-container hover:opacity-90"
-                                : "inline-flex h-8 items-center rounded-lg border border-danger/25 bg-danger/5 px-2.5 text-xs font-semibold text-danger hover:bg-danger/10"
+                                ? "inline-flex h-8 items-center rounded-lg border border-success/30 bg-success-container px-2.5 text-xs font-semibold text-on-success-container hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
+                                : "inline-flex h-8 items-center rounded-lg border border-danger/25 bg-danger/5 px-2.5 text-xs font-semibold text-danger hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-45"
                             }
                           >
                             {isBlocked ? "Unblock" : "Block"}
@@ -396,7 +413,11 @@ export function AllUsersPage() {
                       {user.bloodGroup || "—"}
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-surface-container px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-                      <ShieldCheck className="size-3" aria-hidden="true" />
+                      {user.isProtected ? (
+                        <Lock className="size-3" aria-hidden="true" />
+                      ) : (
+                        <ShieldCheck className="size-3" aria-hidden="true" />
+                      )}
                       {roleLabel(user.role)}
                     </span>
                     <StatusBadge status={user.status} />
@@ -414,19 +435,27 @@ export function AllUsersPage() {
                     </Link>
                     <button
                       type="button"
+                      disabled={user.isProtected}
+                      title={
+                        user.isProtected ? "Protected owner account" : undefined
+                      }
                       onClick={() => setRoleTarget(user)}
-                      className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest text-xs font-semibold text-foreground"
+                      className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest text-xs font-semibold text-foreground disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       <UserCog className="size-3.5" aria-hidden="true" />
                       Change Role
                     </button>
                     <button
                       type="button"
+                      disabled={user.isProtected}
+                      title={
+                        user.isProtected ? "Protected owner account" : undefined
+                      }
                       onClick={() => setStatusTarget(user)}
                       className={
                         isBlocked
-                          ? "inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-success/30 bg-success-container text-xs font-semibold text-on-success-container"
-                          : "inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-danger/25 bg-danger/5 text-xs font-semibold text-danger"
+                          ? "inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-success/30 bg-success-container text-xs font-semibold text-on-success-container disabled:cursor-not-allowed disabled:opacity-45"
+                          : "inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-danger/25 bg-danger/5 text-xs font-semibold text-danger disabled:cursor-not-allowed disabled:opacity-45"
                       }
                     >
                       {isBlocked ? "Unblock" : "Block"}

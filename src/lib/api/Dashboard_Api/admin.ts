@@ -32,6 +32,7 @@ export const toAdminUser = (raw: RawRecord): AdminUser => ({
   upazila: pick(raw, "upazila"),
   role: (pick(raw, "role") || "donors").toLowerCase(),
   status: (pick(raw, "status") || "blocked").toLowerCase(),
+  isProtected: raw.isProtected === true,
 });
 
 // Maps the admin detail response into the read-only user info contract.

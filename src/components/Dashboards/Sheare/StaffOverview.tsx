@@ -5,6 +5,7 @@ import {
   Activity,
   ArrowRight,
   Droplet,
+  Eye,
   Loader2,
   Users,
   Wallet,
@@ -456,12 +457,21 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
                       .join(" · ") || "Location not specified"}
                   </p>
                 </div>
-                <span className="shrink-0 font-mono text-[11px] text-on-surface-variant">
-                  {formatDhakaDate(request.donationDate)}
-                  {request.donationTime
-                    ? ` · ${request.donationTime.slice(0, 5)}`
-                    : ""}
-                </span>
+                <div className="flex shrink-0 flex-col items-start gap-1.5 sm:items-end">
+                  <span className="font-mono text-[11px] text-on-surface-variant">
+                    {formatDhakaDate(request.donationDate)}
+                    {request.donationTime
+                      ? ` · ${request.donationTime.slice(0, 5)}`
+                      : ""}
+                  </span>
+                  <Link
+                    href={`/donation-requests/${encodeURIComponent(request.id)}`}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary/10 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                  >
+                    <Eye className="size-3.5" aria-hidden="true" />
+                    View
+                  </Link>
+                </div>
               </li>
             ))}
           </ul>
