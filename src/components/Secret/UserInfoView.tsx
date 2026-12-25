@@ -4,9 +4,11 @@ import Link from "next/link";
 import {
   ArrowLeft,
   BadgeCheck,
+  Briefcase,
   CalendarDays,
   Droplet,
   Eye,
+  FileText,
   Mail,
   MapPin,
   Phone,
@@ -86,6 +88,7 @@ export function UserInfoView({ userId }: { userId: string }) {
   );
 
   const user: AdminUserDetail | null = query.data;
+  const details = user?.personalDetails;
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 md:py-10">
@@ -252,6 +255,85 @@ export function UserInfoView({ userId }: { userId: string }) {
               </dl>
             </section>
           </div>
+
+          {/* Personal & Additional Details (read-only) */}
+          <section className={`${dashboardCardClass} flex flex-col gap-4 p-5 sm:p-6`}>
+            <div className="flex items-start gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-surface-container text-primary">
+                <Briefcase className="size-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="font-heading text-lg font-bold text-foreground">
+                  Personal &amp; Additional Details
+                </h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-on-surface-variant">
+                  Profession, date of birth, addresses, and emergency contact
+                  shared in the user&apos;s profile. These details stay private
+                  and are shown read-only to admins.
+                </p>
+              </div>
+            </div>
+
+            {details ? (
+              <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <InfoItem
+                  label="Profession / Occupation"
+                  value={details.profession || "Not provided"}
+                  icon={Briefcase}
+                />
+                <InfoItem
+                  label="Workplace / Institution"
+                  value={details.organization || "Not provided"}
+                  icon={Briefcase}
+                />
+                <InfoItem
+                  label="Date of Birth"
+                  value={
+                    details.dateOfBirth
+                      ? formatDate(details.dateOfBirth)
+                      : "Not provided"
+                  }
+                  icon={CalendarDays}
+                />
+                <InfoItem
+                  label="Gender"
+                  value={details.gender || "Not provided"}
+                  icon={UserRound}
+                />
+                <InfoItem
+                  label="Emergency Contact"
+                  value={details.emergencyContact || "Not provided"}
+                  icon={Phone}
+                />
+                <InfoItem
+                  label="National / Student ID"
+                  value={details.nationalId || "Not provided"}
+                  icon={FileText}
+                />
+                <InfoItem
+                  label="Present Address"
+                  value={details.presentAddress || "Not provided"}
+                  icon={MapPin}
+                />
+                <InfoItem
+                  label="Permanent Address"
+                  value={details.permanentAddress || "Not provided"}
+                  icon={MapPin}
+                />
+                <div className="sm:col-span-2">
+                  <InfoItem
+                    label="Short Bio / Donor Note"
+                    value={details.bio || "Not provided"}
+                    icon={FileText}
+                  />
+                </div>
+              </dl>
+            ) : (
+              <p className="rounded-xl border border-dashed border-outline-variant bg-surface-low px-4 py-5 text-sm text-on-surface-variant">
+                No personal &amp; additional details added by this user yet.
+              </p>
+            )}
+          </section>
         </div>
       ) : (
         <ErrorState message="User info was empty." onRetry={query.refetch} />

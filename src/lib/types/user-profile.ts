@@ -14,6 +14,7 @@ export type UserProfile = {
   role: string;
   isBlocked: boolean;
   donorSearchConsent: boolean;
+  personalDetails: PersonalDetails | null;
 };
 
 export type PersonalDetails = {

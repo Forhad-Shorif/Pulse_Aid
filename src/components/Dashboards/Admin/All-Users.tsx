@@ -305,7 +305,7 @@ export function AllUsersPage() {
                   <th className="px-4 py-3 font-semibold">Email</th>
                   <th className="px-4 py-3 font-semibold">Blood &amp; Location</th>
                   <th className="px-4 py-3 font-semibold">Role &amp; Status</th>
-                  <th className="px-4 py-3 font-semibold">User Info</th>
+                  <th className="px-4 py-3 font-semibold">Info</th>
                   <th className="px-4 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
@@ -344,7 +344,7 @@ export function AllUsersPage() {
                           className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary/10 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                         >
                           <Eye className="size-3.5" aria-hidden="true" />
-                          User Info
+                          Info
                         </Link>
                       </td>
                       <td className="px-4 py-3">
@@ -410,7 +410,7 @@ export function AllUsersPage() {
                       className="inline-flex h-9 min-w-[92px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary/10 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                     >
                       <Eye className="size-3.5" aria-hidden="true" />
-                      User Info
+                      Info
                     </Link>
                     <button
                       type="button"

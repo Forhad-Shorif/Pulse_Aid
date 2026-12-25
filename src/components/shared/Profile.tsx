@@ -528,21 +528,26 @@ export function ProfilePage() {
       ) : query.error ? (
         <ErrorState message={query.error} onRetry={query.refetch} />
       ) : query.data ? (
-        <ProfileForm
-          key={`${query.data.id}:${query.data.email}`}
-          profile={query.data}
-          onSaved={() => {
-            query.refetch();
-            // Refresh the shared Better Auth session so the sidebar shows the
-            // new avatar/name immediately after saving.
-            void refetchSession();
-          }}
-        />
+        <>
+          <ProfileForm
+            key={`${query.data.id}:${query.data.email}`}
+            profile={query.data}
+            onSaved={() => {
+              query.refetch();
+              // Refresh the shared Better Auth session so the sidebar shows the
+              // new avatar/name immediately after saving.
+              void refetchSession();
+            }}
+          />
+          <PersonalDetailsCard
+            key={`${query.data.id}:details`}
+            initialDetails={query.data.personalDetails}
+            onSaved={query.refetch}
+          />
+        </>
       ) : (
         <ErrorState message="Profile data was empty." onRetry={query.refetch} />
       )}
-
-      <PersonalDetailsCard />
     </>
   );
 }

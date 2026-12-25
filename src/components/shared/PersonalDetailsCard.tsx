@@ -4,12 +4,15 @@ import {
   BadgeCheck,
   Briefcase,
   CheckCircle2,
+  Loader2,
   Pencil,
   Plus,
   ShieldCheck,
   X,
 } from "lucide-react";
 import { useState } from "react";
+
+import { updateProfile } from "@/lib/api/Dashboard_Api";
 
 import {
   Dialog,
@@ -25,6 +28,7 @@ import {
   dashboardInputClass,
   dashboardSelectClass,
   dashboardTextareaClass,
+  getErrorMessage,
 } from "../Dashboards/DashboardUi";
 
 import type { PersonalDetails } from "@/lib/types/user-profile";
@@ -83,11 +87,12 @@ function PersonalDetailsForm({
   onCancel,
 }: {
   initial: PersonalDetails;
-  onSave: (details: PersonalDetails) => void;
+  onSave: (details: PersonalDetails) => Promise<void>;
   onCancel: () => void;
 }) {
   const [form, setForm] = useState<PersonalDetails>(initial);
   const [error, setError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   function setField<K extends keyof PersonalDetails>(
     key: K,
@@ -96,8 +101,9 @@ function PersonalDetailsForm({
     setForm((previous) => ({ ...previous, [key]: value }));
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSaving) return;
 
     const parsed = personalDetailsSchema.safeParse(form);
     if (!parsed.success) {
@@ -105,7 +111,20 @@ function PersonalDetailsForm({
       return;
     }
 
-    onSave(parsed.data);
+    setIsSaving(true);
+    setError(null);
+    try {
+      await onSave(parsed.data);
+    } catch (caught) {
+      setError(
+        getErrorMessage(
+          caught,
+          "Could not save personal details. Please try again.",
+        ),
+      );
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -242,32 +261,50 @@ function PersonalDetailsForm({
       <DialogFooter className="mx-0 mb-0 flex flex-row justify-end gap-2 rounded-b-2xl border-t border-outline-variant bg-surface-low px-5 py-4 sm:px-6">
         <button
           type="button"
+          disabled={isSaving}
           onClick={onCancel}
-          className="inline-flex h-10 items-center justify-center rounded-lg border border-outline-variant bg-surface-lowest px-4 text-sm font-semibold text-foreground transition-colors hover:bg-surface-container"
+          className="inline-flex h-10 items-center justify-center rounded-lg border border-outline-variant bg-surface-lowest px-4 text-sm font-semibold text-foreground transition-colors hover:bg-surface-container disabled:opacity-50"
         >
           Cancel
         </button>
         <button
           type="submit"
-          className="pulse-btn inline-flex h-10 items-center justify-center gap-2 px-5 text-sm font-semibold"
+          disabled={isSaving}
+          className="pulse-btn inline-flex h-10 items-center justify-center gap-2 px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <BadgeCheck className="size-4" aria-hidden="true" />
-          Save Details
+          {isSaving ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <BadgeCheck className="size-4" aria-hidden="true" />
+          )}
+          {isSaving ? "Saving..." : "Save Details"}
         </button>
       </DialogFooter>
     </form>
   );
 }
 
-export function PersonalDetailsCard() {
-  const [details, setDetails] = useState<PersonalDetails | null>(null);
+export function PersonalDetailsCard({
+  initialDetails = null,
+  onSaved,
+}: {
+  initialDetails?: PersonalDetails | null;
+  onSaved?: () => void;
+}) {
+  const [details, setDetails] = useState<PersonalDetails | null>(
+    () => initialDetails,
+  );
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  function handleSave(next: PersonalDetails) {
-    setDetails(next);
+  // Saves through the profile endpoint so admins can see these details on the
+  // read-only User Info page, not just in this browser session.
+  async function handleSave(next: PersonalDetails) {
+    const saved = await updateProfile({ personalDetails: next });
+    setDetails(saved.personalDetails ?? next);
     setOpen(false);
-    setNotice("Personal details saved for this session.");
+    setNotice("Personal details saved.");
+    onSaved?.();
   }
 
   return (
