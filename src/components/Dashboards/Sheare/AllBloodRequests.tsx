@@ -362,19 +362,23 @@ export function AllBloodRequestsView({
                         {dateTimeLabel(request)}
                       </td>
                       <td className="px-4 py-3">
-                        <div className="flex flex-col items-start gap-1">
+                        <div
+                          className={
+                            isAdmin
+                              ? "flex flex-col items-start gap-1"
+                              : "flex items-center gap-2"
+                          }
+                        >
                           <span className="rounded-full bg-surface-container px-2.5 py-1 font-mono text-xs font-semibold text-primary">
                             {request.bloodGroup || "—"}
                           </span>
-                          {isAdmin && (
-                            <Link
-                              href={`/donation-requests/${encodeURIComponent(request.id)}`}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-                            >
-                              <Eye className="size-3.5" aria-hidden="true" />
-                              View
-                            </Link>
-                          )}
+                          <Link
+                            href={`/donation-requests/${encodeURIComponent(request.id)}`}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                          >
+                            <Eye className="size-3.5" aria-hidden="true" />
+                            View
+                          </Link>
                         </div>
                       </td>
                       <td className="px-4 py-3">
@@ -477,15 +481,13 @@ export function AllBloodRequestsView({
                   </p>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {isAdmin && (
-                      <Link
-                        href={`/donation-requests/${encodeURIComponent(request.id)}`}
-                        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 text-xs font-semibold text-primary"
-                      >
-                        <Eye className="size-3.5" aria-hidden="true" />
-                        View
-                      </Link>
-                    )}
+                    <Link
+                      href={`/donation-requests/${encodeURIComponent(request.id)}`}
+                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 text-xs font-semibold text-primary"
+                    >
+                      <Eye className="size-3.5" aria-hidden="true" />
+                      View
+                    </Link>
                     {busy && (
                       <Loader2
                         className="size-4 animate-spin text-primary"
