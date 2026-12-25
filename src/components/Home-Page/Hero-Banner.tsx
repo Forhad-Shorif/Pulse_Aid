@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, HeartHandshake, Search, ShieldCheck } from "lucide-react";
+import { BadgeCheck, Search, ShieldCheck } from "lucide-react";
+
+import { HeroPrimaryAction } from "@/components/Home-Page/HeroPrimaryAction";
 
 const HERO_POINTS = [
   "Verified voluntary donor network",
@@ -41,13 +43,7 @@ export function HeroBanner() {
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/register"
-              className="pulse-btn inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold"
-            >
-              <HeartHandshake className="size-4" aria-hidden="true" />
-              Join as a Donor
-            </Link>
+            <HeroPrimaryAction />
             <Link
               href="/search-donors"
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface-lowest px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-surface-low"
