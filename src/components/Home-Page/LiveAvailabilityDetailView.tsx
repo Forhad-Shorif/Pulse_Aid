@@ -16,6 +16,7 @@ import {
   formatDhakaDate,
   LoadingPanel,
 } from "@/components/Dashboards/DashboardUi";
+import { LiveAvailabilityHighlights } from "@/components/Home-Page/LiveAvailabilityHighlights";
 import { InitialsAvatar } from "@/components/shared/InitialsAvatar";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { getPublicAvailabilityById } from "@/lib/api/Dashboard_Api";
@@ -112,6 +113,8 @@ export function LiveAvailabilityDetailView({ postId }: { postId: string }) {
           </span>
         </div>
       </div>
+
+      <LiveAvailabilityHighlights className="mb-6" />
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {/* Main editorial card */}

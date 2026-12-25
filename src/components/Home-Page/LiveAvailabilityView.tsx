@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BadgeCheck,
   MapPin,
+  PhoneCall,
   Search,
   SearchX,
   Touchpad,
@@ -15,6 +16,7 @@ import {
   ErrorState,
   LoadingPanel,
 } from "@/components/Dashboards/DashboardUi";
+import { LiveAvailabilityHighlights } from "@/components/Home-Page/LiveAvailabilityHighlights";
 import { InitialsAvatar } from "@/components/shared/InitialsAvatar";
 import { DistrictSelect, UpazilaSelect } from "@/components/shared/LocationSelects";
 import { useApiQuery } from "@/hooks/useApiQuery";
@@ -85,6 +87,8 @@ export function LiveAvailabilityView() {
             district, then open any card for full location and contact details.
           </p>
         </header>
+
+        <LiveAvailabilityHighlights />
 
         {/* Filters */}
         <div className="flex flex-col justify-between gap-3 rounded-2xl border border-outline-variant bg-surface-lowest p-4 sm:p-5 lg:flex-row lg:items-center">
@@ -227,9 +231,18 @@ export function LiveAvailabilityView() {
                 </div>
 
                 <div className="flex items-center justify-between gap-3 border-t border-outline-variant pt-4">
-                  <span className="inline-flex items-center rounded-full bg-success-container px-2.5 py-0.5 text-[11px] font-semibold text-on-success-container">
-                    Available
-                  </span>
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center rounded-full bg-success-container px-2.5 py-0.5 text-[11px] font-semibold text-on-success-container">
+                      Available
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-on-surface-variant">
+                      <PhoneCall
+                        className="size-3.5 text-primary"
+                        aria-hidden="true"
+                      />
+                      Direct contact
+                    </span>
+                  </div>
                   <Link
                     href={`/live-availability/${encodeURIComponent(post.id)}`}
                     className="inline-flex items-center gap-1.5 rounded-lg bg-surface-low px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
