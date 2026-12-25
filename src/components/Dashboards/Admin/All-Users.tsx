@@ -325,14 +325,16 @@ export function AllUsersPage() {
                         {user.email || "—"}
                       </td>
                       <td className="px-4 py-3">
-                        <div className="flex flex-col items-start gap-1 text-xs leading-snug text-on-surface-variant">
-                          <span className="rounded-full bg-surface-container px-2 py-0.5 font-mono font-semibold text-primary">
+                        <div className="flex items-center gap-2.5 text-xs leading-snug text-on-surface-variant">
+                          <span className="shrink-0 rounded-full bg-surface-container px-2 py-0.5 font-mono font-semibold text-primary">
                             {user.bloodGroup || "—"}
                           </span>
-                          <span className="font-medium text-foreground">
-                            {user.upazila || "—"}
+                          <span className="flex flex-col">
+                            <span className="font-medium text-foreground">
+                              {user.upazila || "—"}
+                            </span>
+                            <span>{user.district || "—"}</span>
                           </span>
-                          <span>{user.district || "—"}</span>
                         </div>
                       </td>
                       <td className="px-4 py-3">
@@ -414,9 +416,6 @@ export function AllUsersPage() {
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center justify-end gap-1.5">
-                    <span className="rounded-full bg-surface-container px-2.5 py-0.5 font-mono text-[11px] font-semibold text-primary">
-                      {user.bloodGroup || "—"}
-                    </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-surface-container px-2.5 py-0.5 text-[11px] font-semibold text-primary">
                       {user.isProtected ? (
                         <Lock className="size-3" aria-hidden="true" />
@@ -427,11 +426,16 @@ export function AllUsersPage() {
                     </span>
                     <StatusBadge status={user.status} />
                   </div>
-                  <div className="flex flex-col text-xs leading-snug text-on-surface-variant">
-                    <span className="font-medium text-foreground">
-                      {user.upazila || "—"}
+                  <div className="flex items-center gap-2.5 text-xs leading-snug text-on-surface-variant">
+                    <span className="shrink-0 rounded-full bg-surface-container px-2.5 py-0.5 font-mono text-[11px] font-semibold text-primary">
+                      {user.bloodGroup || "—"}
                     </span>
-                    <span>{user.district || "—"}</span>
+                    <span className="flex flex-col">
+                      <span className="font-medium text-foreground">
+                        {user.upazila || "—"}
+                      </span>
+                      <span>{user.district || "—"}</span>
+                    </span>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Link
