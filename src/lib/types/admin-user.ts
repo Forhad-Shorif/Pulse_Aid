@@ -10,3 +10,12 @@ export type AdminUser = {
   role: string;
   status: string;
 };
+
+// Read-only admin user detail (account + donor profile fields, never secrets).
+export type AdminUserDetail = AdminUser & {
+  image: string | null;
+  phone: string | null;
+  donorSearchConsent: boolean;
+  createdAt: string | null;
+  profileUpdatedAt: string | null;
+};

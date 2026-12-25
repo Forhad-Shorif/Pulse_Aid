@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import {
+  Eye,
   Loader2,
   Search,
   ShieldCheck,
@@ -296,14 +298,14 @@ export function AllUsersPage() {
       ) : (
         <section className={`${dashboardCardClass} flex flex-col overflow-hidden`}>
           <div className="hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[860px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[960px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-outline-variant bg-surface-low text-[11px] uppercase tracking-wide text-on-surface-variant">
                   <th className="px-4 py-3 font-semibold">User</th>
                   <th className="px-4 py-3 font-semibold">Email</th>
                   <th className="px-4 py-3 font-semibold">Blood &amp; Location</th>
-                  <th className="px-4 py-3 font-semibold">Role</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="px-4 py-3 font-semibold">Role &amp; Status</th>
+                  <th className="px-4 py-3 font-semibold">User Info</th>
                   <th className="px-4 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
@@ -328,13 +330,22 @@ export function AllUsersPage() {
                         {[user.district, user.upazila].filter(Boolean).join(", ") || "—"}
                       </td>
                       <td className="px-4 py-3">
-                        <span className="inline-flex items-center gap-1 rounded-full border border-outline-variant bg-surface-low px-2.5 py-1 text-[11px] font-semibold text-foreground">
-                          <ShieldCheck className="size-3" aria-hidden="true" />
-                          {roleLabel(user.role)}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-surface-container px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                            <ShieldCheck className="size-3" aria-hidden="true" />
+                            {roleLabel(user.role)}
+                          </span>
+                          <StatusBadge status={user.status} />
+                        </div>
                       </td>
                       <td className="px-4 py-3">
-                        <StatusBadge status={user.status} />
+                        <Link
+                          href={`/userinfo/${encodeURIComponent(user.id)}`}
+                          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary/10 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                        >
+                          <Eye className="size-3.5" aria-hidden="true" />
+                          User Info
+                        </Link>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-1.5">
@@ -372,29 +383,35 @@ export function AllUsersPage() {
               const isBlocked = user.status === "blocked";
               return (
                 <li key={user.id} className="flex flex-col gap-3 p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="font-heading text-sm font-bold text-foreground">
-                        {user.name || "Unnamed user"}
-                      </p>
-                      <p className="truncate text-xs text-on-surface-variant">
-                        {user.email || "—"}
-                      </p>
-                    </div>
-                    <StatusBadge status={user.status} />
+                  <div className="min-w-0">
+                    <p className="font-heading text-sm font-bold text-foreground">
+                      {user.name || "Unnamed user"}
+                    </p>
+                    <p className="truncate text-xs text-on-surface-variant">
+                      {user.email || "—"}
+                    </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-on-surface-variant">
-                    <span className="rounded-full bg-surface-container px-2 py-0.5 font-mono font-semibold text-primary">
+                  <div className="flex flex-wrap items-center justify-end gap-1.5">
+                    <span className="rounded-full bg-surface-container px-2.5 py-0.5 font-mono text-[11px] font-semibold text-primary">
                       {user.bloodGroup || "—"}
                     </span>
-                    <span>
-                      {[user.district, user.upazila].filter(Boolean).join(", ") || "—"}
-                    </span>
-                    <span className="rounded-full border border-outline-variant bg-surface-low px-2 py-0.5 font-semibold text-foreground">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-surface-container px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                      <ShieldCheck className="size-3" aria-hidden="true" />
                       {roleLabel(user.role)}
                     </span>
+                    <StatusBadge status={user.status} />
                   </div>
-                  <div className="flex gap-2">
+                  <div className="text-xs text-on-surface-variant">
+                    {[user.district, user.upazila].filter(Boolean).join(", ") || "—"}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      href={`/userinfo/${encodeURIComponent(user.id)}`}
+                      className="inline-flex h-9 min-w-[92px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary/10 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                    >
+                      <Eye className="size-3.5" aria-hidden="true" />
+                      User Info
+                    </Link>
                     <button
                       type="button"
                       onClick={() => setRoleTarget(user)}
