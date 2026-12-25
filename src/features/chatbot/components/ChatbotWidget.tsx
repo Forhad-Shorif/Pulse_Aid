@@ -39,6 +39,7 @@ const QUICK_TOPICS = [
   { label: "Aftercare", prompt: "What is the aftercare?" },
   { label: "90-Day Gap", prompt: "How often can I donate?" },
   { label: "Compatibility", prompt: "Which blood groups are compatible?" },
+  { label: "Owner", prompt: "Who owns PulseAid?" },
 ] as const;
 
 // Sample questions for the Figma bolt button; reuse the quick-topic prompts so
