@@ -81,6 +81,22 @@ function requestedUnits(message: string): string {
   return `${count} ${count === 1 ? "Unit" : "Units"}`;
 }
 
+// Builds one copy-ready contact block combining requester name, email,
+// phone and the hospital address so a single copy action shares everything.
+function buildContactText(
+  request: BloodRequest,
+  addressText: string,
+  email: string,
+  phone: string,
+): string {
+  return [
+    `Requested By: ${request.requesterName || "Verified requester"}`,
+    `Email: ${email || "Not shared"}`,
+    `Phone: ${phone || "Not shared"}`,
+    `Hospital Address: ${addressText || request.hospitalName || "Not shared"}`,
+  ].join("\n");
+}
+
 function locationLine(request: BloodRequest): string {
   return (
     [request.district, request.upazila].filter(Boolean).join(", ") ||
@@ -395,40 +411,60 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
             </div>
 
             <div className="flex flex-col justify-between gap-4">
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-on-surface-variant">
-                  <UserRound className="size-4 text-primary" aria-hidden="true" />
-                  Requested By
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-on-surface-variant">
+                    <UserRound className="size-4 text-primary" aria-hidden="true" />
+                    Requested By
+                  </div>
+                  <h3 className="font-heading text-base font-bold text-foreground">
+                    {request.requesterName || "Verified requester"}
+                  </h3>
+                  {requesterEmail ? (
+                    <a
+                      href={`mailto:${requesterEmail}`}
+                      className="inline-flex w-fit items-center gap-1.5 font-mono text-xs break-all text-primary hover:underline"
+                    >
+                      <Mail className="size-3.5 shrink-0" aria-hidden="true" />
+                      {requesterEmail}
+                    </a>
+                  ) : (
+                    <p className="font-mono text-xs text-on-surface-variant">
+                      Email not shared
+                    </p>
+                  )}
+                  {requesterPhone ? (
+                    <a
+                      href={`tel:${requesterPhone.replace(/[^+\d]/g, "")}`}
+                      className="inline-flex w-fit items-center gap-1.5 font-mono text-xs text-primary hover:underline"
+                    >
+                      <PhoneCall className="size-3.5 shrink-0" aria-hidden="true" />
+                      {requesterPhone}
+                    </a>
+                  ) : (
+                    <p className="font-mono text-xs text-on-surface-variant">
+                      Phone not shared
+                    </p>
+                  )}
                 </div>
-                <h3 className="font-heading text-base font-bold text-foreground">
-                  {request.requesterName || "Verified requester"}
-                </h3>
-                {requesterEmail ? (
-                  <a
-                    href={`mailto:${requesterEmail}`}
-                    className="inline-flex w-fit items-center gap-1.5 font-mono text-xs break-all text-primary hover:underline"
-                  >
-                    <Mail className="size-3.5 shrink-0" aria-hidden="true" />
-                    {requesterEmail}
-                  </a>
-                ) : (
-                  <p className="font-mono text-xs text-on-surface-variant">
-                    Email not shared
-                  </p>
-                )}
-                {requesterPhone ? (
-                  <a
-                    href={`tel:${requesterPhone.replace(/[^+\d]/g, "")}`}
-                    className="inline-flex w-fit items-center gap-1.5 font-mono text-xs text-primary hover:underline"
-                  >
-                    <PhoneCall className="size-3.5 shrink-0" aria-hidden="true" />
-                    {requesterPhone}
-                  </a>
-                ) : (
-                  <p className="font-mono text-xs text-on-surface-variant">
-                    Phone not shared
-                  </p>
-                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    copyText(
+                      buildContactText(
+                        request,
+                        addressText,
+                        requesterEmail,
+                        requesterPhone,
+                      ),
+                      "Requester contact details copied",
+                    )
+                  }
+                  className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-low px-3.5 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50"
+                >
+                  <Copy className="size-4 text-primary" aria-hidden="true" />
+                  Copy Contact
+                </button>
               </div>
               <div className="flex items-center gap-2 text-xs font-medium text-on-surface-variant">
                 <ShieldCheck className="size-4 text-success" aria-hidden="true" />
@@ -560,59 +596,38 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
                   />
                   <span>{addressText || "Address not shared"}</span>
                 </span>
-                {requesterEmail ? (
-                  <div className="flex items-center justify-between gap-2">
+                <span className="flex items-start gap-1.5 leading-relaxed">
+                  <Mail
+                    className="mt-0.5 size-3.5 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  {requesterEmail ? (
                     <a
                       href={`mailto:${requesterEmail}`}
-                      className="inline-flex min-w-0 items-center gap-1.5 font-mono break-all text-primary hover:underline"
+                      className="min-w-0 font-mono break-all text-primary hover:underline"
                     >
-                      <Mail className="size-3.5 shrink-0" aria-hidden="true" />
                       {requesterEmail}
                     </a>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        copyText(requesterEmail, "Requester email copied")
-                      }
-                      aria-label="Copy requester email"
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-2 py-1 font-semibold text-foreground transition-colors hover:border-primary/40"
-                    >
-                      <Copy className="size-3" aria-hidden="true" />
-                      Copy
-                    </button>
-                  </div>
-                ) : null}
-                {requesterPhone ? (
-                  <div className="flex items-center justify-between gap-2">
+                  ) : (
+                    <span>Email not shared</span>
+                  )}
+                </span>
+                <span className="flex items-start gap-1.5 leading-relaxed">
+                  <PhoneCall
+                    className="mt-0.5 size-3.5 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  {requesterPhone ? (
                     <a
                       href={`tel:${requesterPhone.replace(/[^+\d]/g, "")}`}
-                      className="inline-flex min-w-0 items-center gap-1.5 font-mono text-primary hover:underline"
+                      className="font-mono text-primary hover:underline"
                     >
-                      <PhoneCall
-                        className="size-3.5 shrink-0"
-                        aria-hidden="true"
-                      />
                       {requesterPhone}
                     </a>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        copyText(requesterPhone, "Requester phone copied")
-                      }
-                      aria-label="Copy requester phone"
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-2 py-1 font-semibold text-foreground transition-colors hover:border-primary/40"
-                    >
-                      <Copy className="size-3" aria-hidden="true" />
-                      Copy
-                    </button>
-                  </div>
-                ) : null}
-                {!requesterEmail && !requesterPhone ? (
-                  <span className="leading-relaxed">
-                    Phone and email were not shared. Use the hospital address
-                    above.
-                  </span>
-                ) : null}
+                  ) : (
+                    <span>Phone not shared</span>
+                  )}
+                </span>
               </div>
             </div>
           ) : isSignedIn && request.status === "pending" ? (
