@@ -12,7 +12,6 @@ import {
   mapList,
   pick,
   toPagedResult,
-  toPersonalDetails,
   toThread,
   withQuery,
 } from "./shared";
@@ -41,7 +40,6 @@ export const toAdminUserDetail = (raw: RawRecord): AdminUserDetail => ({
   image: pick(raw, "image") || null,
   phone: pick(raw, "phone") || null,
   donorSearchConsent: raw.donorSearchConsent === true,
-  personalDetails: toPersonalDetails(raw.personalDetails),
   createdAt: pick(raw, "createdAt") || null,
   profileUpdatedAt: pick(raw, "profileUpdatedAt") || null,
 });
