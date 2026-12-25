@@ -72,10 +72,10 @@ function SectionHeader({
       {href && linkLabel && (
         <Link
           href={href}
-          className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-primary hover:underline sm:self-auto"
+          className="inline-flex h-8 items-center gap-1.5 self-start rounded-lg bg-primary/10 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:self-auto"
         >
           {linkLabel}
-          <ArrowRight className="size-4" aria-hidden="true" />
+          <ArrowRight className="size-3.5" aria-hidden="true" />
         </Link>
       )}
     </div>
@@ -240,7 +240,7 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
                 {kpi.href && kpi.linkLabel && (
                   <Link
                     href={kpi.href}
-                    className="inline-flex shrink-0 items-center gap-1 font-semibold text-primary hover:underline"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-primary/10 px-2 py-1 text-[11px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                   >
                     {kpi.linkLabel}
                     <ArrowRight className="size-3" aria-hidden="true" />

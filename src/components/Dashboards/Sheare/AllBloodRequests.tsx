@@ -374,7 +374,7 @@ export function AllBloodRequestsView({
                           </span>
                           <Link
                             href={`/donation-requests/${encodeURIComponent(request.id)}`}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                           >
                             <Eye className="size-3.5" aria-hidden="true" />
                             View
@@ -483,7 +483,7 @@ export function AllBloodRequestsView({
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
                       href={`/donation-requests/${encodeURIComponent(request.id)}`}
-                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 text-xs font-semibold text-primary"
+                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                     >
                       <Eye className="size-3.5" aria-hidden="true" />
                       View
