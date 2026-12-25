@@ -39,10 +39,6 @@ function formatScheduleLabel(date: string, time: string): string {
     .join(" • ") || "Schedule not set";
 }
 
-function locationLabel(district: string, upazila: string): string {
-  return [district, upazila].filter(Boolean).join(", ") || "Location not shared";
-}
-
 // Skeleton card used while pending requests load.
 function RequestCardSkeleton() {
   return (
@@ -244,9 +240,17 @@ export function UrgentRequests() {
                 </header>
 
                 <div className="flex flex-col gap-1.5 text-sm text-on-surface-variant">
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="size-4 shrink-0" aria-hidden="true" />
-                    {locationLabel(request.district, request.upazila)}
+                  <span className="inline-flex items-start gap-1.5">
+                    <MapPin
+                      className="mt-0.5 size-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span className="flex flex-col text-xs leading-snug">
+                      <span className="font-medium text-foreground">
+                        {request.upazila || "—"}
+                      </span>
+                      <span>{request.district || "—"}</span>
+                    </span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums">
                     <CalendarClock

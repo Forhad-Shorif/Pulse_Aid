@@ -324,11 +324,16 @@ export function AllUsersPage() {
                       <td className="px-4 py-3 text-on-surface-variant">
                         {user.email || "—"}
                       </td>
-                      <td className="px-4 py-3 text-xs text-on-surface-variant">
-                        <span className="mr-1.5 rounded-full bg-surface-container px-2 py-0.5 font-mono font-semibold text-primary">
-                          {user.bloodGroup || "—"}
-                        </span>
-                        {[user.district, user.upazila].filter(Boolean).join(", ") || "—"}
+                      <td className="px-4 py-3">
+                        <div className="flex flex-col items-start gap-1 text-xs leading-snug text-on-surface-variant">
+                          <span className="rounded-full bg-surface-container px-2 py-0.5 font-mono font-semibold text-primary">
+                            {user.bloodGroup || "—"}
+                          </span>
+                          <span className="font-medium text-foreground">
+                            {user.upazila || "—"}
+                          </span>
+                          <span>{user.district || "—"}</span>
+                        </div>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -422,8 +427,11 @@ export function AllUsersPage() {
                     </span>
                     <StatusBadge status={user.status} />
                   </div>
-                  <div className="text-xs text-on-surface-variant">
-                    {[user.district, user.upazila].filter(Boolean).join(", ") || "—"}
+                  <div className="flex flex-col text-xs leading-snug text-on-surface-variant">
+                    <span className="font-medium text-foreground">
+                      {user.upazila || "—"}
+                    </span>
+                    <span>{user.district || "—"}</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Link

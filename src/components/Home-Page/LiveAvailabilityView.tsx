@@ -205,9 +205,12 @@ export function LiveAvailabilityView() {
                           aria-label="Verified donor"
                         />
                       </div>
-                      <p className="truncate text-xs text-on-surface-variant">
-                        {post.district}, {post.upazila}
-                      </p>
+                      <div className="text-xs leading-snug text-on-surface-variant">
+                        <p className="truncate font-medium text-foreground">
+                          {post.upazila || "—"}
+                        </p>
+                        <p className="truncate">{post.district || "—"}</p>
+                      </div>
                     </div>
                     <span className="shrink-0 rounded-full border border-outline-variant bg-surface-low px-3 py-1 font-mono text-xs font-semibold text-primary">
                       {post.bloodGroup}

@@ -19,14 +19,7 @@ import { useApiQuery } from "@/hooks/useApiQuery";
 import { getPublicAvailability } from "@/lib/api/Dashboard_Api";
 import { BLOOD_GROUPS } from "@/lib/constants/blood";
 import { getDistrictName } from "@/lib/constants/districts";
-import type { PublicAvailabilityPost } from "@/lib/types/availability";
 import type { BloodGroup } from "@/lib/types/blood-group";
-import { buildAddressText } from "@/lib/utils/address";
-
-// Combines area, upazila and district without repeating any shared part.
-function locationLabel(post: PublicAvailabilityPost): string {
-  return buildAddressText(post.area, post.upazila, post.district) || "—";
-}
 
 // What: admin list of active live donor availability posts.
 // Why: admins need a quick read-only view of live posts with a detail link.
@@ -173,8 +166,11 @@ export function AdminLivePosts() {
                         {post.bloodGroup || "—"}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs text-on-surface-variant">
-                      {locationLabel(post)}
+                    <td className="px-4 py-3 text-xs leading-snug text-on-surface-variant">
+                      <span className="block font-medium text-foreground">
+                        {post.upazila || "—"}
+                      </span>
+                      <span className="block">{post.district || "—"}</span>
                     </td>
                     <td className="px-4 py-3 text-xs text-on-surface-variant">
                       {post.availableTime || "—"}
@@ -216,9 +212,12 @@ export function AdminLivePosts() {
                     {post.bloodGroup || "—"}
                   </span>
                 </div>
-                <p className="text-xs text-on-surface-variant">
-                  {locationLabel(post)}
-                </p>
+                <div className="flex flex-col text-xs leading-snug text-on-surface-variant">
+                  <span className="font-medium text-foreground">
+                    {post.upazila || "—"}
+                  </span>
+                  <span>{post.district || "—"}</span>
+                </div>
                 <p className="text-xs text-on-surface-variant">
                   Available: {post.availableTime || "—"} · Posted{" "}
                   {formatDhakaDate(post.createdAt)}
