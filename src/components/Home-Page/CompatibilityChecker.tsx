@@ -146,24 +146,34 @@ export function CompatibilityChecker() {
               </button>
             </form>
 
-            {checkResult && (
-              <div
-                role="status"
-                aria-live="polite"
-                className={
-                  checkResult.tone === "ok"
-                    ? "flex items-start gap-2 rounded-lg bg-success-container p-3 text-xs leading-relaxed text-on-success-container"
-                    : "flex items-start gap-2 rounded-lg bg-warning-container p-3 text-xs leading-relaxed text-on-warning-container"
-                }
-              >
-                {checkResult.tone === "ok" ? (
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                ) : (
+            <div className="min-h-[9rem] sm:min-h-[6.5rem] lg:min-h-[5.5rem]">
+              {checkResult ? (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={
+                    checkResult.tone === "ok"
+                      ? "flex items-start gap-2 rounded-lg bg-success-container p-3 text-xs leading-relaxed text-on-success-container"
+                      : "flex items-start gap-2 rounded-lg bg-warning-container p-3 text-xs leading-relaxed text-on-warning-container"
+                  }
+                >
+                  {checkResult.tone === "ok" ? (
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  )}
+                  <span>{checkResult.text}</span>
+                </div>
+              ) : (
+                <div className="flex items-start gap-2 rounded-lg border border-dashed border-outline-variant bg-surface-low/60 p-3 text-xs leading-relaxed text-on-surface-variant">
                   <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                )}
-                <span>{checkResult.text}</span>
-              </div>
-            )}
+                  <span>
+                    Enter your age, weight and last donation gap, then press
+                    Check General Guidance to see the general range note here.
+                  </span>
+                </div>
+              )}
+            </div>
 
             <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-on-surface-variant">
               <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
@@ -174,7 +184,7 @@ export function CompatibilityChecker() {
         </div>
 
         {/* Compatibility matrix card */}
-        <div className="flex h-full flex-col justify-between gap-6 rounded-2xl border border-outline-variant bg-surface-lowest p-5 sm:p-7 lg:col-span-7">
+        <div className="flex flex-col gap-6 rounded-2xl border border-outline-variant bg-surface-lowest p-5 sm:p-7 lg:col-span-7">
           <div className="flex flex-col gap-5">
             <div>
               <p className="mb-3 text-xs font-semibold text-on-surface-variant">
@@ -282,6 +292,21 @@ export function CompatibilityChecker() {
                 </Link>
               </div>
             </div>
+          </div>
+
+          {/* Simple prep notes keep the right card taller and useful */}
+          <div className="rounded-xl border border-outline-variant bg-surface-low p-4">
+            <div className="flex items-center gap-2">
+              <ClipboardCheck className="size-4 text-primary" aria-hidden="true" />
+              <h3 className="text-sm font-semibold text-foreground">
+                Before you donate
+              </h3>
+            </div>
+            <ul className="mt-2 grid grid-cols-1 gap-1.5 text-xs leading-relaxed text-on-surface-variant sm:grid-cols-3">
+              <li>Eat a light meal and drink water</li>
+              <li>Carry a photo ID if possible</li>
+              <li>Rest 10 minutes after donating</li>
+            </ul>
           </div>
         </div>
       </div>
