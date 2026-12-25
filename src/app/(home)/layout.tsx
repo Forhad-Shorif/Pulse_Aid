@@ -1,15 +1,11 @@
 
-import { ChatbotWidget } from "@/features/chatbot/components/ChatbotWidget";
 import { PublicFooter } from "@/components/shared/Footer";
 import { PublicNavbar } from "@/components/shared/Navbar";
 
 // Public marketing route group layout: shared PulseAid navbar + footer.
 // Dashboard and auth pages live in separate route groups and never inherit this chrome.
+// The chatbot widget is mounted once in the root layout for every route.
 export default function HomeLayout({ children }: { children: React.ReactNode }) {
-  // Chatbot stays hidden until its backend endpoint/provider is wired; flip this
-  // public build-time flag in Vercel to reveal the already-designed drawer.
-  const chatbotEnabled = process.env.NEXT_PUBLIC_CHATBOT_ENABLED === "true";
-
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <a
@@ -23,7 +19,6 @@ export default function HomeLayout({ children }: { children: React.ReactNode }) 
         {children}
       </main>
       <PublicFooter />
-      {chatbotEnabled ? <ChatbotWidget /> : null}
     </div>
   );
 }
