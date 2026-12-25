@@ -48,6 +48,7 @@ export const toBloodRequest = (raw: RawRecord): BloodRequest => ({
   recipientName: pick(raw, "recipientName"),
   requesterName: pick(raw, "requesterName"),
   requesterEmail: pick(raw, "requesterEmail"),
+  requesterPhone: pick(raw, "requesterPhone"),
   bloodGroup: pick(raw, "bloodGroup"),
   district: pick(raw, "recipientDistrict"),
   upazila: pick(raw, "recipientUpazila"),

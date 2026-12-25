@@ -12,8 +12,11 @@ import {
   FileText,
   Hospital,
   Loader2,
+  LogIn,
+  Mail,
   MapPin,
   Megaphone,
+  PhoneCall,
   RefreshCw,
   Share2,
   ShieldCheck,
@@ -241,6 +244,9 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
   // Deduplicated copy text: fullAddress often already contains the hospital
   // name and location, so the helper avoids repeating those segments.
   const addressText = buildRequestAddress(request);
+  const requesterEmail = (request.requesterEmail || "").trim();
+  const requesterPhone = (request.requesterPhone || "").trim();
+  const isGuestPending = !isSignedIn && request.status === "pending";
 
   const isDonatingInProgress = request.status === "in_progress";
   const isDone = request.status === "done";
@@ -397,9 +403,32 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
                 <h3 className="font-heading text-base font-bold text-foreground">
                   {request.requesterName || "Verified requester"}
                 </h3>
-                <p className="font-mono text-xs break-all text-on-surface-variant">
-                  {request.requesterEmail || "Email not shared"}
-                </p>
+                {requesterEmail ? (
+                  <a
+                    href={`mailto:${requesterEmail}`}
+                    className="inline-flex w-fit items-center gap-1.5 font-mono text-xs break-all text-primary hover:underline"
+                  >
+                    <Mail className="size-3.5 shrink-0" aria-hidden="true" />
+                    {requesterEmail}
+                  </a>
+                ) : (
+                  <p className="font-mono text-xs text-on-surface-variant">
+                    Email not shared
+                  </p>
+                )}
+                {requesterPhone ? (
+                  <a
+                    href={`tel:${requesterPhone.replace(/[^+\d]/g, "")}`}
+                    className="inline-flex w-fit items-center gap-1.5 font-mono text-xs text-primary hover:underline"
+                  >
+                    <PhoneCall className="size-3.5 shrink-0" aria-hidden="true" />
+                    {requesterPhone}
+                  </a>
+                ) : (
+                  <p className="font-mono text-xs text-on-surface-variant">
+                    Phone not shared
+                  </p>
+                )}
               </div>
               <div className="flex items-center gap-2 text-xs font-medium text-on-surface-variant">
                 <ShieldCheck className="size-4 text-success" aria-hidden="true" />
@@ -511,45 +540,146 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
             </div>
           </dl>
 
-          <div className="flex flex-col gap-1 rounded-xl border border-outline-variant bg-surface-low p-3.5">
-            <span className="text-xs font-semibold text-foreground">
-              Before you confirm
-            </span>
-            <span className="text-xs leading-relaxed text-on-surface-variant">
-              Ensure you have not donated in the last 90 days and can reach the
-              hospital on time.
-            </span>
-          </div>
+          {isGuestPending ? (
+            <div className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-low p-3.5">
+              <div className="flex flex-col gap-1">
+                <span className="text-xs font-semibold text-foreground">
+                  Want to donate? Contact directly
+                </span>
+                <span className="text-xs leading-relaxed text-on-surface-variant">
+                  Confirming a donation saves it to a PulseAid donor account, so
+                  guests cannot donate from the site. Contact the requester using
+                  these details, or log in as a donor.
+                </span>
+              </div>
+              <div className="flex flex-col gap-2 text-xs text-on-surface-variant">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="flex items-start gap-1.5 leading-relaxed">
+                    <MapPin
+                      className="mt-0.5 size-3.5 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    <span>{addressText || "Address not shared"}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copyText(addressText, "Hospital address copied")
+                    }
+                    aria-label="Copy hospital address"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-2 py-1 font-semibold text-foreground transition-colors hover:border-primary/40"
+                  >
+                    <Copy className="size-3" aria-hidden="true" />
+                    Copy
+                  </button>
+                </div>
+                {requesterEmail ? (
+                  <div className="flex items-center justify-between gap-2">
+                    <a
+                      href={`mailto:${requesterEmail}`}
+                      className="inline-flex min-w-0 items-center gap-1.5 font-mono break-all text-primary hover:underline"
+                    >
+                      <Mail className="size-3.5 shrink-0" aria-hidden="true" />
+                      {requesterEmail}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        copyText(requesterEmail, "Requester email copied")
+                      }
+                      aria-label="Copy requester email"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-2 py-1 font-semibold text-foreground transition-colors hover:border-primary/40"
+                    >
+                      <Copy className="size-3" aria-hidden="true" />
+                      Copy
+                    </button>
+                  </div>
+                ) : null}
+                {requesterPhone ? (
+                  <div className="flex items-center justify-between gap-2">
+                    <a
+                      href={`tel:${requesterPhone.replace(/[^+\d]/g, "")}`}
+                      className="inline-flex min-w-0 items-center gap-1.5 font-mono text-primary hover:underline"
+                    >
+                      <PhoneCall
+                        className="size-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      {requesterPhone}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        copyText(requesterPhone, "Requester phone copied")
+                      }
+                      aria-label="Copy requester phone"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-2 py-1 font-semibold text-foreground transition-colors hover:border-primary/40"
+                    >
+                      <Copy className="size-3" aria-hidden="true" />
+                      Copy
+                    </button>
+                  </div>
+                ) : null}
+                {!requesterEmail && !requesterPhone ? (
+                  <span className="leading-relaxed">
+                    Phone and email were not shared. Use the hospital address
+                    above.
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          ) : isSignedIn && request.status === "pending" ? (
+            <div className="flex flex-col gap-1 rounded-xl border border-outline-variant bg-surface-low p-3.5">
+              <span className="text-xs font-semibold text-foreground">
+                Before you confirm
+              </span>
+              <span className="text-xs leading-relaxed text-on-surface-variant">
+                Ensure you have not donated in the last 90 days and can reach the
+                hospital on time.
+              </span>
+            </div>
+          ) : null}
 
           <div className="flex flex-col gap-2.5">
-            <button
-              type="button"
-              disabled={isDonatingInProgress || isDone || isCanceled}
-              onClick={() => setModalOpen(true)}
-              className={cn(primaryBtn, "w-full")}
-            >
-              {isDonatingInProgress ? (
-                <>
-                  <CheckCircle2 className="size-4" aria-hidden="true" />
-                  Donation Confirmed
-                </>
-              ) : isDone ? (
-                <>
-                  <CheckCircle2 className="size-4" aria-hidden="true" />
-                  Request Completed
-                </>
-              ) : isCanceled ? (
-                <>
-                  <AlertCircle className="size-4" aria-hidden="true" />
-                  Request Canceled
-                </>
-              ) : (
-                <>
-                  <Droplet className="size-4" fill="currentColor" aria-hidden="true" />
-                  Donate Blood
-                </>
-              )}
-            </button>
+            {isGuestPending ? (
+              <Link href="/login" className={cn(primaryBtn, "w-full")}>
+                <LogIn className="size-4" aria-hidden="true" />
+                Log in to Donate
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled={
+                  isDonatingInProgress || isDone || isCanceled || !isSignedIn
+                }
+                onClick={() => {
+                  if (isSignedIn) setModalOpen(true);
+                }}
+                className={cn(primaryBtn, "w-full")}
+              >
+                {isDonatingInProgress ? (
+                  <>
+                    <CheckCircle2 className="size-4" aria-hidden="true" />
+                    Donation Confirmed
+                  </>
+                ) : isDone ? (
+                  <>
+                    <CheckCircle2 className="size-4" aria-hidden="true" />
+                    Request Completed
+                  </>
+                ) : isCanceled ? (
+                  <>
+                    <AlertCircle className="size-4" aria-hidden="true" />
+                    Request Canceled
+                  </>
+                ) : (
+                  <>
+                    <Droplet className="size-4" fill="currentColor" aria-hidden="true" />
+                    Donate Blood
+                  </>
+                )}
+              </button>
+            )}
             <button
               type="button"
               onClick={() =>
@@ -577,14 +707,20 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
 
           <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-on-surface-variant">
             <Clock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-            PulseAid keeps contact details private until a donor confirms. Final
-            donation always requires hospital blood-bank screening.
+            Donation confirmations are saved to your PulseAid donor account.
+            Guests can contact the requester directly using the details above.
+            Final donation always requires hospital blood-bank screening.
           </p>
         </aside>
       </div>
 
       {/* Confirm donation dialog */}
-      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+      <Dialog
+        open={modalOpen && isSignedIn}
+        onOpenChange={(open) => {
+          if (isSignedIn) setModalOpen(open);
+        }}
+      >
         <DialogContent
           showCloseButton={false}
           className="w-full max-w-md gap-0 overflow-hidden rounded-2xl border border-outline-variant bg-surface-lowest p-0 text-foreground shadow-2xl sm:max-w-md"
@@ -603,16 +739,6 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
           </DialogHeader>
 
           <div className="flex flex-col gap-4 p-5">
-            {!isSignedIn && (
-              <div className="rounded-xl bg-warning-container p-3 text-xs leading-relaxed text-on-warning-container">
-                Please{" "}
-                <Link href="/login" className="font-bold underline">
-                  log in as a donor
-                </Link>{" "}
-                to confirm this donation with your verified account details.
-              </div>
-            )}
-
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-foreground">
                 Donor Name (Read Only)
@@ -620,8 +746,8 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
               <input
                 type="text"
                 readOnly
-                value={donorName || (isSignedIn ? "" : "Not signed in")}
-                placeholder={isSignedIn ? "Name not set on profile" : undefined}
+                value={donorName}
+                placeholder="Name not set on profile"
                 className="h-11 w-full cursor-not-allowed rounded-xl border border-outline-variant bg-surface-low px-3.5 text-sm text-on-surface-variant outline-none"
               />
             </label>
@@ -633,8 +759,8 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
               <input
                 type="text"
                 readOnly
-                value={donorEmail || (isSignedIn ? "" : "Not signed in")}
-                placeholder={isSignedIn ? "Email not set on profile" : undefined}
+                value={donorEmail}
+                placeholder="Email not set on profile"
                 className="h-11 w-full cursor-not-allowed rounded-xl border border-outline-variant bg-surface-low px-3.5 font-mono text-sm text-on-surface-variant outline-none"
               />
             </label>
