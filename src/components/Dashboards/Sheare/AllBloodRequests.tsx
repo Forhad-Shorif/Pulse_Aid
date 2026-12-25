@@ -41,7 +41,6 @@ import type {
   BloodRequest,
   RequestStatus,
 } from "@/lib/types/blood-request";
-import { buildRequestAddress } from "@/lib/utils/address";
 
 type StatusTab = "all" | RequestStatus;
 
@@ -63,10 +62,6 @@ const ADMIN_STATUS_OPTIONS: { label: string; value: RequestStatus }[] = [
 ];
 
 const PAGE_LIMIT = 8;
-
-function locationsLabel(request: BloodRequest): string {
-  return buildRequestAddress(request) || "—";
-}
 
 function dateTimeLabel(request: BloodRequest): string {
   const date = request.donationDate ? request.donationDate.slice(0, 10) : "";
@@ -355,8 +350,13 @@ export function AllBloodRequestsView({
                           {request.hospitalName || "Hospital not specified"}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-on-surface-variant">
-                        {locationsLabel(request)}
+                      <td className="px-4 py-3 text-xs leading-snug text-on-surface-variant">
+                        <span className="block font-medium text-foreground">
+                          {request.upazila || "—"}
+                        </span>
+                        <span className="block">
+                          {request.district || "—"}
+                        </span>
                       </td>
                       <td className="px-4 py-3 font-mono text-xs text-on-surface-variant">
                         {dateTimeLabel(request)}
@@ -452,9 +452,17 @@ export function AllBloodRequestsView({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-on-surface-variant">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="size-3.5" aria-hidden="true" />
-                      {locationsLabel(request)}
+                    <span className="inline-flex items-start gap-1">
+                      <MapPin
+                        className="mt-0.5 size-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span className="flex flex-col leading-tight">
+                        <span className="font-medium text-foreground">
+                          {request.upazila || "—"}
+                        </span>
+                        <span>{request.district || "—"}</span>
+                      </span>
                     </span>
                     <span className="inline-flex items-center gap-1 font-mono">
                       <CalendarClock className="size-3.5" aria-hidden="true" />

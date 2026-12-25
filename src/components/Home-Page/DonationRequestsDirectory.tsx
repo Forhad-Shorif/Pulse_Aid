@@ -48,10 +48,15 @@ const urgencyTone: Record<"urgent" | "soon" | "normal", string> = {
   normal: "bg-surface-container text-on-surface-variant",
 };
 
-function locationLabel(request: BloodRequest): string {
+// Shows only upazila on top and district below in listing cards/tables.
+function LocationLines({ request }: { request: BloodRequest }) {
   return (
-    [request.district, request.upazila].filter(Boolean).join(", ") ||
-    "Location not shared"
+    <span className="flex flex-col leading-snug">
+      <span className="font-medium text-foreground">
+        {request.upazila || "—"}
+      </span>
+      <span>{request.district || "—"}</span>
+    </span>
   );
 }
 
@@ -373,12 +378,12 @@ export function DonationRequestsDirectory() {
                           </header>
 
                           <div className="flex flex-col gap-2 text-sm text-on-surface-variant">
-                            <span className="inline-flex items-center gap-2">
+                            <span className="inline-flex items-start gap-2">
                               <MapPin
-                                className="size-4 shrink-0 text-primary"
+                                className="mt-0.5 size-4 shrink-0 text-primary"
                                 aria-hidden="true"
                               />
-                              {locationLabel(request)}
+                              <LocationLines request={request} />
                             </span>
                             <span className="inline-flex items-center gap-2 font-mono text-xs tabular-nums">
                               <CalendarClock
@@ -466,7 +471,7 @@ export function DonationRequestsDirectory() {
                             </p>
                           </td>
                           <td className="px-4 py-3.5 text-on-surface-variant">
-                            {locationLabel(request)}
+                            <LocationLines request={request} />
                           </td>
                           <td className="px-4 py-3.5">
                             <span className="inline-flex rounded-full border border-outline-variant bg-surface-low px-2.5 py-0.5 font-mono text-xs font-semibold text-primary">

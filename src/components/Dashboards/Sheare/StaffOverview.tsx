@@ -28,7 +28,6 @@ import {
 import { authClient } from "@/lib/auth/client";
 import { ROLE_LABELS } from "@/lib/constants/roles";
 import type { SessionUser } from "@/lib/types/auth-user";
-import { buildRequestAddress } from "@/lib/utils/address";
 
 import { dashboardPath } from "@/app/components/Dashboard-SideBar";
 
@@ -452,9 +451,12 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
                       {request.bloodGroup || "—"}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-on-surface-variant">
-                    {buildRequestAddress(request) || "Location not specified"}
-                  </p>
+                  <div className="mt-1 flex flex-col text-xs leading-snug text-on-surface-variant">
+                    <span className="font-medium text-foreground">
+                      {request.upazila || "—"}
+                    </span>
+                    <span>{request.district || "—"}</span>
+                  </div>
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <span className="min-w-0 truncate font-mono text-[11px] text-on-surface-variant">
