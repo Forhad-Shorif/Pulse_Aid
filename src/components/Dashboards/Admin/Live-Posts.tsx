@@ -21,18 +21,18 @@ import { BLOOD_GROUPS } from "@/lib/constants/blood";
 import { getDistrictName } from "@/lib/constants/districts";
 import type { BloodGroup } from "@/lib/types/blood-group";
 
-// What: admin list of active live donor availability posts.
-// Why: admins need a quick read-only view of live posts with a detail link.
+// What: shared staff list of active live donor availability posts.
+// Why: admins and volunteers need a quick read-only view of live posts with a detail link.
 // How: reuses the public availability API and links each row to the existing
-// public detail page; no backend or extra admin logic needed.
-export function AdminLivePosts() {
+// public detail page; no backend or extra staff logic needed.
+export function LivePostsView() {
   const [search, setSearch] = useState("");
   const [bloodGroup, setBloodGroup] = useState<"all" | BloodGroup>("all");
   const [district, setDistrict] = useState("all");
 
   const districtName = district === "all" ? "" : getDistrictName(district);
   const query = useApiQuery(
-    `admin:live-posts:${bloodGroup}:${districtName}`,
+    `staff:live-posts:${bloodGroup}:${districtName}`,
     (signal) =>
       getPublicAvailability(
         {
