@@ -588,46 +588,12 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
                   these details, or log in as a donor.
                 </span>
               </div>
-              <div className="flex flex-col gap-2 text-xs text-on-surface-variant">
-                <span className="flex items-start gap-1.5 leading-relaxed">
-                  <MapPin
-                    className="mt-0.5 size-3.5 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-                  <span>{addressText || "Address not shared"}</span>
-                </span>
-                <span className="flex items-start gap-1.5 leading-relaxed">
-                  <Mail
-                    className="mt-0.5 size-3.5 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-                  {requesterEmail ? (
-                    <a
-                      href={`mailto:${requesterEmail}`}
-                      className="min-w-0 font-mono break-all text-primary hover:underline"
-                    >
-                      {requesterEmail}
-                    </a>
-                  ) : (
-                    <span>Email not shared</span>
-                  )}
-                </span>
-                <span className="flex items-start gap-1.5 leading-relaxed">
-                  <PhoneCall
-                    className="mt-0.5 size-3.5 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-                  {requesterPhone ? (
-                    <a
-                      href={`tel:${requesterPhone.replace(/[^+\d]/g, "")}`}
-                      className="font-mono text-primary hover:underline"
-                    >
-                      {requesterPhone}
-                    </a>
-                  ) : (
-                    <span>Phone not shared</span>
-                  )}
-                </span>
+              <div className="flex items-start gap-1.5 text-xs leading-relaxed text-on-surface-variant">
+                <MapPin
+                  className="mt-0.5 size-3.5 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <span>{addressText || "Address not shared"}</span>
               </div>
             </div>
           ) : isSignedIn && request.status === "pending" ? (
