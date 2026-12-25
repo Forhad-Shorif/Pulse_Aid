@@ -98,6 +98,11 @@ const MENU_BY_ROLE: Record<UserRole, NavItem[]> = {
       icon: Droplet,
     },
     {
+      label: "Live Posts",
+      href: dashboardPath("volunteer", "live-posts"),
+      icon: HeartPulse,
+    },
+    {
       label: "Camp Announcements",
       href: dashboardPath("volunteer", "blood-camp-announcements"),
       icon: Megaphone,

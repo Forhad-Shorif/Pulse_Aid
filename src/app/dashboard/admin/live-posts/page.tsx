@@ -1,5 +1,5 @@
-import { AdminLivePosts } from "@/components/Dashboards/Admin/Live-Posts";
+import { LivePostsView } from "@/components/Dashboards/Admin/Live-Posts";
 
 export default function AdminLivePostsRoute() {
-  return <AdminLivePosts />;
+  return <LivePostsView />;
 }
