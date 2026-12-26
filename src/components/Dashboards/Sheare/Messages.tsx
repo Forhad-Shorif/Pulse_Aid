@@ -102,9 +102,110 @@ function formatThreadTime(value?: string | null): string {
 }
 
 // Role + district pill shown on conversation cards and thread headers.
-function threadMetaLabel(thread: MessageThread): string {
+function threadMetaLabel(thread: {
+  counterpartRole: string;
+  counterpartDistrict?: string;
+}): string {
   const role = threadCounterpartLabel(thread.counterpartRole);
   return thread.counterpartDistrict ? `${role} · ${thread.counterpartDistrict}` : role;
+}
+
+type ThreadGroup = {
+  id: string;
+  counterpartRole: string;
+  counterpartDistrict: string;
+  counterpartName: string;
+  threads: MessageThread[];
+  messages: {
+    threadId: string;
+    threadSubject: string;
+    message: MessageThread["messages"][number];
+  }[];
+  lastMessageAt: string;
+  allClosed: boolean;
+  latestOpenThread: MessageThread | null;
+  subjectSummary: string;
+};
+
+// Safely returns a timestamp in ms; invalid/missing values sort last.
+function threadTimeValue(value?: string | null): number {
+  const time = value ? new Date(value).getTime() : 0;
+  return Number.isNaN(time) ? 0 : time;
+}
+
+// Groups separate subject threads with the same counterpart into one card.
+// Left list shows one row per person; right panel merges every message in time order.
+function buildThreadGroups(threads: MessageThread[]): ThreadGroup[] {
+  const groups = new Map<string, ThreadGroup>();
+
+  for (const thread of threads) {
+    const groupId =
+      thread.counterpartUserId ||
+      `${thread.counterpartRole}:${thread.counterpartName || thread.subject}`;
+    let group = groups.get(groupId);
+    if (!group) {
+      group = {
+        id: groupId,
+        counterpartRole: thread.counterpartRole,
+        counterpartDistrict: thread.counterpartDistrict,
+        counterpartName: thread.counterpartName,
+        threads: [],
+        messages: [],
+        lastMessageAt: "",
+        allClosed: false,
+        latestOpenThread: null,
+        subjectSummary: "",
+      };
+      groups.set(groupId, group);
+    }
+
+    group.threads.push(thread);
+    for (const message of thread.messages) {
+      group.messages.push({
+        threadId: thread.id,
+        threadSubject: thread.subject,
+        message,
+      });
+    }
+  }
+
+  return Array.from(groups.values())
+    .map((group) => {
+      group.threads.sort(
+        (a, b) =>
+          threadTimeValue(b.lastMessageAt || b.updatedAt) -
+          threadTimeValue(a.lastMessageAt || a.updatedAt),
+      );
+      group.messages.sort(
+        (a, b) =>
+          threadTimeValue(a.message.createdAt) -
+          threadTimeValue(b.message.createdAt),
+      );
+
+      const latest = group.threads[0];
+      const openThreads = group.threads.filter(
+        (thread) => thread.status !== "closed",
+      );
+
+      return {
+        ...group,
+        counterpartName:
+          group.counterpartName || latest?.subject || "Conversation",
+        counterpartDistrict:
+          group.counterpartDistrict || latest?.counterpartDistrict || "",
+        lastMessageAt: latest?.lastMessageAt || latest?.updatedAt || "",
+        allClosed: openThreads.length === 0,
+        latestOpenThread: openThreads[0] ?? null,
+        subjectSummary: group.threads
+          .map((thread) => thread.subject)
+          .filter(Boolean)
+          .join(" · "),
+      };
+    })
+    .sort(
+      (a, b) =>
+        threadTimeValue(b.lastMessageAt) - threadTimeValue(a.lastMessageAt),
+    );
 }
 
 // Human-friendly conversation status matching the Figma Open / Resolved pills.
@@ -314,83 +415,84 @@ function ThreadWorkspace({
   const [isReviewing, setIsReviewing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [messageToDeleteId, setMessageToDeleteId] = useState<string | null>(
-    null,
-  );
+  const [messageToDelete, setMessageToDelete] = useState<{
+    threadId: string;
+    messageId: string;
+  } | null>(null);
   const [threadDeleteOpen, setThreadDeleteOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<ThreadTab>("all");
 
-  const donorCount = threads.filter(
-    (thread) => normalizeRole(thread.counterpartRole) === "donor",
+  // One card per counterpart person, with all their threads folded inside.
+  const groups = buildThreadGroups(threads);
+  const donorCount = groups.filter(
+    (group) => normalizeRole(group.counterpartRole) === "donor",
   ).length;
-  const adminCount = threads.filter(
-    (thread) => normalizeRole(thread.counterpartRole) === "admin",
+  const adminCount = groups.filter(
+    (group) => normalizeRole(group.counterpartRole) === "admin",
   ).length;
-  const closedCount = threads.filter(
-    (thread) => thread.status === "closed",
-  ).length;
+  const closedCount = groups.filter((group) => group.allClosed).length;
 
   // Role-specific filter tabs mirror the Figma segmented controls.
   const tabs: { key: ThreadTab; label: string }[] =
     role === "volunteer"
       ? [
-          { key: "all", label: `My Chats (${threads.length})` },
+          { key: "all", label: `My Chats (${groups.length})` },
           { key: "donor", label: `Donors (${donorCount})` },
           { key: "admin", label: `Admins (${adminCount})` },
         ]
       : role === "donor"
         ? [
-            { key: "all", label: `My Chats (${threads.length})` },
+            { key: "all", label: `My Chats (${groups.length})` },
             { key: "closed", label: `Closed (${closedCount})` },
           ]
         : [];
 
   // Applies the active tab first, then the keyword search across safe fields.
   const keyword = search.trim().toLowerCase();
-  const tabThreads = threads.filter((thread) => {
+  const tabGroups = groups.filter((group) => {
     if (role === "volunteer") {
       if (tab === "donor") {
-        return normalizeRole(thread.counterpartRole) === "donor";
+        return normalizeRole(group.counterpartRole) === "donor";
       }
       if (tab === "admin") {
-        return normalizeRole(thread.counterpartRole) === "admin";
+        return normalizeRole(group.counterpartRole) === "admin";
       }
       return true;
     }
     if (role === "donor" && tab === "closed") {
-      return thread.status === "closed";
+      return group.allClosed;
     }
     return true;
   });
-  const visibleThreads = keyword
-    ? tabThreads.filter((thread) => {
-        const lastMessage = thread.messages[thread.messages.length - 1];
-        return [
-          thread.counterpartName,
-          thread.counterpartDistrict,
-          thread.subject,
-          threadCounterpartLabel(thread.counterpartRole),
-          lastMessage?.body ?? "",
-        ].some((value) => (value || "").toLowerCase().includes(keyword));
+  const visibleGroups = keyword
+    ? tabGroups.filter((group) => {
+        const searchable = [
+          group.counterpartName,
+          group.counterpartDistrict,
+          threadCounterpartLabel(group.counterpartRole),
+          group.subjectSummary,
+          ...group.messages.map((entry) => entry.message.body),
+        ];
+        return searchable.some((value) =>
+          (value || "").toLowerCase().includes(keyword),
+        );
       })
-    : tabThreads;
+    : tabGroups;
 
-  const activeThread =
-    visibleThreads.find((thread) => thread.id === selectedId) ??
-    visibleThreads[0] ??
+  const activeGroup =
+    visibleGroups.find((group) => group.id === selectedId) ??
+    visibleGroups[0] ??
     null;
-  const activeName =
-    activeThread?.counterpartName ||
-    activeThread?.subject ||
-    "this conversation";
-  const activeRoleLabel = activeThread
-    ? threadCounterpartLabel(activeThread.counterpartRole)
+  const activeName = activeGroup?.counterpartName || "this conversation";
+  const activeRoleLabel = activeGroup
+    ? threadCounterpartLabel(activeGroup.counterpartRole)
     : "Participant";
+  const replyThread = activeGroup?.latestOpenThread ?? null;
 
   async function handleReply(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!activeThread || isReplying) return;
+    if (!replyThread || isReplying) return;
 
     const parsed = replySchema.safeParse({ replyText });
     if (!parsed.success) {
@@ -402,7 +504,7 @@ function ThreadWorkspace({
     setActionError(null);
     setNotice(null);
     try {
-      await replyToThread(activeThread.id, parsed.data.replyText);
+      await replyToThread(replyThread.id, parsed.data.replyText);
       setReplyText("");
       onChanged();
     } catch (caught) {
@@ -415,17 +517,24 @@ function ThreadWorkspace({
   }
 
   async function handleMarkReviewed() {
-    if (!activeThread || isReviewing) return;
+    if (!activeGroup || isReviewing) return;
+    const openThreads = activeGroup.threads.filter(
+      (thread) => thread.status !== "closed",
+    );
+    if (openThreads.length === 0) return;
+
     setIsReviewing(true);
     setActionError(null);
     setNotice(null);
     try {
-      await markThreadReviewed(activeThread.id);
-      setNotice("Thread marked as reviewed.");
+      await Promise.all(
+        openThreads.map((thread) => markThreadReviewed(thread.id)),
+      );
+      setNotice("Conversation marked as reviewed.");
       onChanged();
     } catch (caught) {
       setActionError(
-        getErrorMessage(caught, "Could not mark this thread as reviewed."),
+        getErrorMessage(caught, "Could not mark this conversation as reviewed."),
       );
     } finally {
       setIsReviewing(false);
@@ -478,8 +587,8 @@ function ThreadWorkspace({
                 All Volunteers
               </span>
               <span className="font-mono text-[11px] text-on-surface-variant">
-                {threads.length}{" "}
-                {threads.length === 1 ? "volunteer" : "volunteers"}
+                {groups.length}{" "}
+                {groups.length === 1 ? "volunteer" : "volunteers"}
               </span>
             </div>
           )}
@@ -506,25 +615,22 @@ function ThreadWorkspace({
           </div>
 
           <div className="flex max-h-[360px] min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1 lg:max-h-none">
-            {visibleThreads.length === 0 ? (
+            {visibleGroups.length === 0 ? (
               <div className="rounded-lg border border-dashed border-outline-variant bg-surface-lowest p-4 text-center text-xs text-on-surface-variant">
                 No conversations match your search.
               </div>
             ) : (
-              visibleThreads.map((thread) => {
-                const active = activeThread?.id === thread.id;
-                const lastMessage =
-                  thread.messages[thread.messages.length - 1];
-                const counterpartName =
-                  thread.counterpartName || thread.subject || "Conversation";
-                const preview = lastMessage?.body || "No messages yet.";
-                const badgeLabel = threadMetaLabel(thread);
+              visibleGroups.map((group) => {
+                const active = activeGroup?.id === group.id;
+                const lastEntry = group.messages[group.messages.length - 1];
+                const preview = lastEntry?.message.body || "No messages yet.";
+                const badgeLabel = threadMetaLabel(group);
                 return (
                   <button
-                    key={thread.id}
+                    key={group.id}
                     type="button"
                     onClick={() => {
-                      setSelectedId(thread.id);
+                      setSelectedId(group.id);
                       setActionError(null);
                       setNotice(null);
                     }}
@@ -538,7 +644,7 @@ function ThreadWorkspace({
                     <span className="flex w-full items-center justify-between gap-2">
                       <span
                         className={threadBadgeClass(
-                          threadCounterpartLabel(thread.counterpartRole),
+                          threadCounterpartLabel(group.counterpartRole),
                         )}
                       >
                         {badgeLabel}
@@ -547,19 +653,19 @@ function ThreadWorkspace({
                         suppressHydrationWarning
                         className="shrink-0 text-[11px] text-on-surface-variant tabular-nums"
                       >
-                        {formatThreadTime(
-                          thread.lastMessageAt || thread.updatedAt,
-                        )}
+                        {formatThreadTime(group.lastMessageAt)}
                       </span>
                     </span>
                     <span className="flex w-full items-center justify-between gap-2">
                       <span className="truncate font-heading text-sm font-bold text-foreground">
-                        {counterpartName}
+                        {group.counterpartName}
                       </span>
                       <span
-                        className={threadStatusBadgeClass(thread.status)}
+                        className={threadStatusBadgeClass(
+                          group.allClosed ? "closed" : "open",
+                        )}
                       >
-                        {threadStatusLabel(thread.status)}
+                        {threadStatusLabel(group.allClosed ? "closed" : "open")}
                       </span>
                     </span>
                     <span className="line-clamp-1 text-xs text-on-surface-variant">
@@ -577,16 +683,16 @@ function ThreadWorkspace({
           aria-label="Active conversation"
           className="flex min-h-[480px] flex-col gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:p-5 lg:col-span-7 lg:h-[490px]"
         >
-          {activeThread ? (
+          {activeGroup ? (
             <>
               <header className="flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-outline-variant pb-4">
                 <div className="min-w-0">
                   <span
                     className={threadBadgeClass(
-                      threadCounterpartLabel(activeThread.counterpartRole),
+                      threadCounterpartLabel(activeGroup.counterpartRole),
                     )}
                   >
-                    {threadMetaLabel(activeThread)}
+                    {threadMetaLabel(activeGroup)}
                   </span>
                   <h2 className="mt-2 font-heading text-lg font-bold text-foreground">
                     {activeName}
@@ -596,9 +702,14 @@ function ThreadWorkspace({
                       ? `You ↔ ${activeName} (${activeRoleLabel})`
                       : `${activeRoleLabel} (${activeName}) ↔ ${ROLE_LABELS[role]} (You)`}
                   </p>
-                  {activeThread.subject && (
-                    <p className="mt-0.5 truncate text-[11px] text-on-surface-variant/80">
-                      {activeThread.subject}
+                  {activeGroup.subjectSummary && (
+                    <p
+                      className="mt-0.5 truncate text-[11px] text-on-surface-variant/80"
+                      title={activeGroup.subjectSummary}
+                    >
+                      {activeGroup.threads.length > 1
+                        ? `${activeGroup.threads.length} conversations · ${activeGroup.subjectSummary}`
+                        : activeGroup.subjectSummary}
                     </p>
                   )}
                 </div>
@@ -620,7 +731,7 @@ function ThreadWorkspace({
                       Announce Camp
                     </Link>
                   )}
-                  {role === "volunteer" && activeThread.status !== "closed" && (
+                  {role === "volunteer" && !activeGroup.allClosed && (
                     <button
                       type="button"
                       disabled={isReviewing}
@@ -653,12 +764,12 @@ function ThreadWorkspace({
               </header>
 
               <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1">
-                {activeThread.messages.length === 0 ? (
+                {activeGroup.messages.length === 0 ? (
                   <div className="rounded-lg border border-dashed border-outline-variant bg-background p-4 text-center text-xs text-on-surface-variant">
                     Start a conversation with {activeName}.
                   </div>
                 ) : (
-                  activeThread.messages.map((message) => {
+                  activeGroup.messages.map(({ threadId, threadSubject, message }) => {
                     const isOwn = currentUserId
                       ? message.senderUserId === currentUserId
                       : normalizeRole(message.senderRole) === role;
@@ -675,13 +786,23 @@ function ThreadWorkspace({
                         {message.canDelete && (
                           <button
                             type="button"
-                            onClick={() => setMessageToDeleteId(message.id)}
+                            onClick={() =>
+                              setMessageToDelete({
+                                threadId,
+                                messageId: message.id,
+                              })
+                            }
                             aria-label="Delete your message"
                             title="Delete message"
                             className="absolute top-2.5 right-2.5 inline-flex size-6 items-center justify-center rounded text-on-surface-variant transition-colors hover:bg-danger/10 hover:text-danger"
                           >
                             <Trash2 className="size-3.5" aria-hidden="true" />
                           </button>
+                        )}
+                        {activeGroup.threads.length > 1 && threadSubject && (
+                          <p className="mb-1 line-clamp-1 text-[10px] font-semibold tracking-wide text-primary/70">
+                            {threadSubject}
+                          </p>
                         )}
                         <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span
@@ -720,7 +841,7 @@ function ThreadWorkspace({
                     {notice}
                   </p>
                 )}
-                {activeThread.status === "closed" ? (
+                {!replyThread ? (
                   <p className="rounded-lg border border-outline-variant bg-surface-low px-4 py-3 text-center text-xs text-on-surface-variant">
                     This conversation is closed and can no longer receive
                     replies.
@@ -777,17 +898,20 @@ function ThreadWorkspace({
       </div>
 
       <ConfirmDialog
-        open={Boolean(messageToDeleteId)}
+        open={Boolean(messageToDelete)}
         onOpenChange={(open) => {
-          if (!open) setMessageToDeleteId(null);
+          if (!open) setMessageToDelete(null);
         }}
         title="Delete this message?"
         description="This message will be removed from the conversation for everyone and cannot be restored from the chat."
         confirmLabel="Delete message"
         onConfirm={async () => {
-          if (!activeThread || !messageToDeleteId) return;
-          await deleteThreadMessage(activeThread.id, messageToDeleteId);
-          setMessageToDeleteId(null);
+          if (!messageToDelete) return;
+          await deleteThreadMessage(
+            messageToDelete.threadId,
+            messageToDelete.messageId,
+          );
+          setMessageToDelete(null);
           setActionError(null);
           setNotice("Message deleted.");
           onChanged();
@@ -798,11 +922,15 @@ function ThreadWorkspace({
         open={threadDeleteOpen}
         onOpenChange={setThreadDeleteOpen}
         title="Delete this conversation?"
-        description="All messages in this conversation will be removed for every participant. This cannot be undone."
+        description={`All conversations with ${activeName} will be removed for every participant. This cannot be undone.`}
         confirmLabel="Delete conversation"
         onConfirm={async () => {
-          if (!activeThread) return;
-          await deleteMessageThread(activeThread.id);
+          if (!activeGroup) return;
+          await Promise.all(
+            activeGroup.threads.map((thread) =>
+              deleteMessageThread(thread.id),
+            ),
+          );
           setThreadDeleteOpen(false);
           setSelectedId(null);
           setActionError(null);

@@ -5,6 +5,7 @@ export type MessageThread = {
   subject: string;
   category: string;
   counterpartRole: string;
+  counterpartUserId: string;
   counterpartName: string;
   counterpartDistrict: string;
   lastMessageAt: string;

@@ -152,6 +152,7 @@ export const toThread = (raw: RawRecord): MessageThread => {
     subject: pick(raw, "subject") || "Conversation",
     category: pick(raw, "category"),
     counterpartRole: pick(raw, "counterpartRole"),
+    counterpartUserId: pick(raw, "counterpartUserId"),
     counterpartName: pick(raw, "counterpartName"),
     counterpartDistrict: pick(raw, "counterpartDistrict"),
     lastMessageAt: pick(raw, "lastMessageAt") || pick(raw, "updatedAt"),
