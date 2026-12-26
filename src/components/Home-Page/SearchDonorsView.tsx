@@ -590,10 +590,6 @@ function SearchDonorsContent({
                   donors who consented to share direct contact details
                 </p>
               </div>
-              <Link href="/dashboard/donors" className={secondaryBtn}>
-                <MapPin className="size-4 text-primary" aria-hidden="true" />
-                Post My Availability
-              </Link>
             </div>
 
             {availabilityQuery.isLoading && !availabilityQuery.data ? (
