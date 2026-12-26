@@ -5,10 +5,14 @@ export type MessageThread = {
   subject: string;
   category: string;
   counterpartRole: string;
+  counterpartName: string;
+  counterpartDistrict: string;
+  lastMessageAt: string;
   updatedAt: string;
   status: string;
   messages: {
     id: string;
+    senderUserId: string;
     senderName: string;
     senderRole: string;
     body: string;

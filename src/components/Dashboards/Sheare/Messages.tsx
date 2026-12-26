@@ -3,12 +3,14 @@
 import {
   CheckCircle2,
   Globe,
+  Info,
   Loader2,
   Lock,
   Megaphone,
   MessageSquare,
   MessagesSquare,
   PlusCircle,
+  Search,
   Send,
   Trash2,
   X,
@@ -24,11 +26,10 @@ import {
   dashboardTextareaClass,
   EmptyState,
   ErrorState,
+  formatDhakaDate,
   formatDhakaDateTime,
   getErrorMessage,
   LoadingPanel,
-  PageHeader,
-  StatusBadge,
 } from "@/components/Dashboards/DashboardUi";
 import {
   Dialog,
@@ -51,6 +52,7 @@ import {
   markThreadReviewed,
   replyToThread,
 } from "@/lib/api/Dashboard_Api";
+import { authClient } from "@/lib/auth/client";
 import { ROLE_LABELS, normalizeRole } from "@/lib/constants/roles";
 import type { UserRole } from "@/lib/types/auth-user";
 import type { ContactMessage } from "@/lib/types/contact-message";
@@ -80,6 +82,43 @@ function senderRoleLabel(role: string): string {
   const normalized = normalizeRole(role);
   return normalized ? ROLE_LABELS[normalized] : role;
 }
+
+// Compact relative timestamp for the conversation list and bubbles.
+// Falls back to the shared Dhaka date format for older conversations.
+function formatThreadTime(value?: string | null): string {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+
+  const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+  if (seconds < 60) return "Just now";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return formatDhakaDate(value);
+}
+
+// Role + district pill shown on conversation cards and thread headers.
+function threadMetaLabel(thread: MessageThread): string {
+  const role = threadCounterpartLabel(thread.counterpartRole);
+  return thread.counterpartDistrict ? `${role} · ${thread.counterpartDistrict}` : role;
+}
+
+// Human-friendly conversation status matching the Figma Open / Resolved pills.
+function threadStatusLabel(status: string): string {
+  return status === "closed" ? "Resolved" : "Open";
+}
+
+function threadStatusBadgeClass(status: string): string {
+  return status === "closed"
+    ? "rounded-full bg-success-container px-2 py-0.5 text-[10px] font-semibold text-on-success-container"
+    : "rounded-full bg-warning-container px-2 py-0.5 text-[10px] font-semibold text-on-warning-container";
+}
+
+type ThreadTab = "all" | "closed" | "donor" | "admin";
 
 const DONOR_TOPICS = [
   "Request to Become a Volunteer",
@@ -254,7 +293,9 @@ function ComposeDialog({ role, open, onOpenChange, onSent }: ComposeProps) {
   );
 }
 
-// Thread list + active conversation + reply/mark-reviewed controls.
+// Figma-style split workspace: filterable conversation list on the left,
+// active thread with reply bar on the right. All actions still go through the
+// participant-scoped APIs; only presentation/layout changed here.
 function ThreadWorkspace({
   threads,
   role,
@@ -264,6 +305,9 @@ function ThreadWorkspace({
   role: UserRole;
   onChanged: () => void;
 }) {
+  const { data: session } = authClient.useSession();
+  const currentUserId =
+    (session?.user as { id?: string } | undefined)?.id ?? "";
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
   const [isReplying, setIsReplying] = useState(false);
@@ -274,9 +318,75 @@ function ThreadWorkspace({
     null,
   );
   const [threadDeleteOpen, setThreadDeleteOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [tab, setTab] = useState<ThreadTab>("all");
+
+  const donorCount = threads.filter(
+    (thread) => normalizeRole(thread.counterpartRole) === "donor",
+  ).length;
+  const adminCount = threads.filter(
+    (thread) => normalizeRole(thread.counterpartRole) === "admin",
+  ).length;
+  const closedCount = threads.filter(
+    (thread) => thread.status === "closed",
+  ).length;
+
+  // Role-specific filter tabs mirror the Figma segmented controls.
+  const tabs: { key: ThreadTab; label: string }[] =
+    role === "volunteer"
+      ? [
+          { key: "all", label: `My Chats (${threads.length})` },
+          { key: "donor", label: `Donors (${donorCount})` },
+          { key: "admin", label: `Admins (${adminCount})` },
+        ]
+      : role === "donor"
+        ? [
+            { key: "all", label: `My Chats (${threads.length})` },
+            { key: "closed", label: `Closed (${closedCount})` },
+          ]
+        : [];
+
+  // Applies the active tab first, then the keyword search across safe fields.
+  const keyword = search.trim().toLowerCase();
+  const tabThreads = threads.filter((thread) => {
+    if (role === "volunteer") {
+      if (tab === "donor") {
+        return normalizeRole(thread.counterpartRole) === "donor";
+      }
+      if (tab === "admin") {
+        return normalizeRole(thread.counterpartRole) === "admin";
+      }
+      return true;
+    }
+    if (role === "donor" && tab === "closed") {
+      return thread.status === "closed";
+    }
+    return true;
+  });
+  const visibleThreads = keyword
+    ? tabThreads.filter((thread) => {
+        const lastMessage = thread.messages[thread.messages.length - 1];
+        return [
+          thread.counterpartName,
+          thread.counterpartDistrict,
+          thread.subject,
+          threadCounterpartLabel(thread.counterpartRole),
+          lastMessage?.body ?? "",
+        ].some((value) => (value || "").toLowerCase().includes(keyword));
+      })
+    : tabThreads;
 
   const activeThread =
-    threads.find((thread) => thread.id === selectedId) ?? threads[0] ?? null;
+    visibleThreads.find((thread) => thread.id === selectedId) ??
+    visibleThreads[0] ??
+    null;
+  const activeName =
+    activeThread?.counterpartName ||
+    activeThread?.subject ||
+    "this conversation";
+  const activeRoleLabel = activeThread
+    ? threadCounterpartLabel(activeThread.counterpartRole)
+    : "Participant";
 
   async function handleReply(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -324,207 +434,346 @@ function ThreadWorkspace({
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-      {/* Thread list */}
-      <aside className="flex flex-col gap-2 lg:col-span-4">
-        <div className={`${dashboardCardClass} flex flex-col divide-y divide-outline-variant overflow-hidden`}>
-          {threads.map((thread) => {
-            const active = activeThread?.id === thread.id;
-            return (
-              <button
-                key={thread.id}
-                type="button"
-                onClick={() => {
-                  setSelectedId(thread.id);
-                  setActionError(null);
-                  setNotice(null);
-                }}
-                aria-pressed={active}
-                className={
-                  active
-                    ? "flex flex-col gap-1.5 bg-surface-low px-4 py-3 text-left"
-                    : "flex flex-col gap-1.5 px-4 py-3 text-left transition-colors hover:bg-surface-low/60"
-                }
-              >
-                <span className="flex min-w-0 items-start justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-1.5">
-                    <span
-                      className={threadBadgeClass(
-                        threadCounterpartLabel(thread.counterpartRole),
-                      )}
-                    >
-                      {threadCounterpartLabel(thread.counterpartRole)}
-                    </span>
-                    <span className="truncate text-sm font-semibold text-foreground">
-                      {thread.subject}
-                    </span>
-                  </span>
-                  <StatusBadge status={thread.status} />
-                </span>
-                <span className="font-mono text-[11px] text-on-surface-variant">
-                  {formatDhakaDateTime(thread.updatedAt)}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </aside>
+      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
+        {/* Left: conversation finder + scrollable thread list */}
+        <aside
+          aria-label="Conversations"
+          className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-4 lg:col-span-5 lg:h-[490px]"
+        >
+          {tabs.length > 0 ? (
+            <div
+              role="tablist"
+              aria-label="Filter conversations"
+              className={`grid shrink-0 gap-1 rounded-lg border border-outline-variant bg-surface-low p-1 ${
+                tabs.length === 3 ? "grid-cols-3" : "grid-cols-2"
+              }`}
+            >
+              {tabs.map((item) => {
+                const active = tab === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      setTab(item.key);
+                      setActionError(null);
+                      setNotice(null);
+                    }}
+                    className={
+                      active
+                        ? "rounded-md border border-outline-variant bg-surface-lowest px-2 py-1.5 text-xs font-semibold text-primary shadow-sm"
+                        : "rounded-md px-2 py-1.5 text-xs font-medium text-on-surface-variant transition-colors hover:text-foreground"
+                    }
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex shrink-0 items-center justify-between gap-2 px-1">
+              <span className="text-xs font-semibold text-foreground">
+                All Volunteers
+              </span>
+              <span className="font-mono text-[11px] text-on-surface-variant">
+                {threads.length}{" "}
+                {threads.length === 1 ? "volunteer" : "volunteers"}
+              </span>
+            </div>
+          )}
 
-      {/* Active thread */}
-      <section className={`${dashboardCardClass} flex min-h-96 flex-col lg:col-span-8`}>
-        {activeThread ? (
-          <>
-            <header className="flex flex-wrap items-start justify-between gap-3 border-b border-outline-variant px-5 py-4">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
+          <div className="relative shrink-0">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-on-surface-variant"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={
+                role === "admin"
+                  ? "Search volunteer by name or district..."
+                  : role === "volunteer"
+                    ? "Search donor or admin by name..."
+                    : "Search conversation by name or district..."
+              }
+              aria-label="Search conversations"
+              className={`${dashboardInputClass} pl-9`}
+            />
+          </div>
+
+          <div className="flex max-h-[360px] min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1 lg:max-h-none">
+            {visibleThreads.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-outline-variant bg-surface-lowest p-4 text-center text-xs text-on-surface-variant">
+                No conversations match your search.
+              </div>
+            ) : (
+              visibleThreads.map((thread) => {
+                const active = activeThread?.id === thread.id;
+                const lastMessage =
+                  thread.messages[thread.messages.length - 1];
+                const counterpartName =
+                  thread.counterpartName || thread.subject || "Conversation";
+                const preview = lastMessage?.body || "No messages yet.";
+                const badgeLabel = threadMetaLabel(thread);
+                return (
+                  <button
+                    key={thread.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedId(thread.id);
+                      setActionError(null);
+                      setNotice(null);
+                    }}
+                    aria-pressed={active}
+                    className={`flex w-full shrink-0 flex-col gap-1.5 rounded-lg border p-3 text-left transition-colors ${
+                      active
+                        ? "border-primary bg-surface-low"
+                        : "border-outline-variant bg-surface-lowest hover:border-primary/50"
+                    }`}
+                  >
+                    <span className="flex w-full items-center justify-between gap-2">
+                      <span
+                        className={threadBadgeClass(
+                          threadCounterpartLabel(thread.counterpartRole),
+                        )}
+                      >
+                        {badgeLabel}
+                      </span>
+                      <span
+                        suppressHydrationWarning
+                        className="shrink-0 text-[11px] text-on-surface-variant tabular-nums"
+                      >
+                        {formatThreadTime(
+                          thread.lastMessageAt || thread.updatedAt,
+                        )}
+                      </span>
+                    </span>
+                    <span className="flex w-full items-center justify-between gap-2">
+                      <span className="truncate font-heading text-sm font-bold text-foreground">
+                        {counterpartName}
+                      </span>
+                      <span
+                        className={threadStatusBadgeClass(thread.status)}
+                      >
+                        {threadStatusLabel(thread.status)}
+                      </span>
+                    </span>
+                    <span className="line-clamp-1 text-xs text-on-surface-variant">
+                      {preview}
+                    </span>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </aside>
+
+        {/* Right: active conversation */}
+        <section
+          aria-label="Active conversation"
+          className="flex min-h-[480px] flex-col gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:p-5 lg:col-span-7 lg:h-[490px]"
+        >
+          {activeThread ? (
+            <>
+              <header className="flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-outline-variant pb-4">
+                <div className="min-w-0">
                   <span
                     className={threadBadgeClass(
                       threadCounterpartLabel(activeThread.counterpartRole),
                     )}
                   >
-                    {threadCounterpartLabel(activeThread.counterpartRole)}
+                    {threadMetaLabel(activeThread)}
                   </span>
-                  <h2 className="font-heading text-base font-bold text-foreground">
-                    {activeThread.subject}
+                  <h2 className="mt-2 font-heading text-lg font-bold text-foreground">
+                    {activeName}
                   </h2>
+                  <p className="mt-0.5 text-xs text-on-surface-variant">
+                    {role === "donor"
+                      ? `You ↔ ${activeName} (${activeRoleLabel})`
+                      : `${activeRoleLabel} (${activeName}) ↔ ${ROLE_LABELS[role]} (You)`}
+                  </p>
+                  {activeThread.subject && (
+                    <p className="mt-0.5 truncate text-[11px] text-on-surface-variant/80">
+                      {activeThread.subject}
+                    </p>
+                  )}
                 </div>
-                <p className="mt-0.5 text-xs text-on-surface-variant">
-                  Conversation messages are only visible to authorized participants.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {role === "volunteer" && activeThread.status !== "closed" && (
+
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  {role === "admin" && (
+                    <Link
+                      href="/dashboard/admin/all-users"
+                      className="inline-flex h-8 items-center rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                    >
+                      Open All Users
+                    </Link>
+                  )}
+                  {role === "volunteer" && (
+                    <Link
+                      href="/dashboard/volunteers/blood-camp-announcements"
+                      className="inline-flex h-8 items-center rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                    >
+                      Announce Camp
+                    </Link>
+                  )}
+                  {role === "volunteer" && activeThread.status !== "closed" && (
+                    <button
+                      type="button"
+                      disabled={isReviewing}
+                      onClick={handleMarkReviewed}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-success/30 bg-success-container px-3 text-xs font-semibold text-on-success-container transition-colors hover:opacity-90 disabled:opacity-60"
+                    >
+                      {isReviewing ? (
+                        <Loader2
+                          className="size-3.5 animate-spin"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <CheckCircle2
+                          className="size-3.5"
+                          aria-hidden="true"
+                        />
+                      )}
+                      Mark Reviewed
+                    </button>
+                  )}
                   <button
                     type="button"
-                    disabled={isReviewing}
-                    onClick={handleMarkReviewed}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-success/30 bg-success-container px-3 text-xs font-semibold text-on-success-container transition-colors hover:opacity-90 disabled:opacity-60"
+                    onClick={() => setThreadDeleteOpen(true)}
+                    className="inline-flex h-8 items-center gap-1 rounded-lg bg-danger/10 px-3 text-xs font-semibold text-danger transition-colors hover:bg-danger/15"
                   >
-                    {isReviewing ? (
-                      <Loader2
-                        className="size-3.5 animate-spin"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                    )}
-                    Mark Reviewed
+                    <Trash2 className="size-3.5" aria-hidden="true" />
+                    Clear
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setThreadDeleteOpen(true)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-danger/25 bg-danger/10 px-3 text-xs font-semibold text-danger transition-colors hover:bg-danger/15"
-                >
-                  <Trash2 className="size-3.5" aria-hidden="true" />
-                  Delete
-                </button>
-              </div>
-            </header>
+                </div>
+              </header>
 
-            <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 py-4">
-              {activeThread.messages.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-outline-variant bg-surface-low px-4 py-6 text-center text-xs text-on-surface-variant">
-                  No messages in this thread yet.
-                </p>
-              ) : (
-                activeThread.messages.map((message) => (
-                  <article
-                    key={message.id}
-                    className="rounded-xl border border-outline-variant bg-surface-low p-3.5"
-                  >
-                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-foreground">
-                        {message.senderName || "Participant"}
-                        {message.senderRole ? (
-                          <span className="ml-1.5 font-normal text-on-surface-variant">
-                            ({senderRoleLabel(message.senderRole)})
-                          </span>
-                        ) : null}
-                      </p>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-[10px] text-on-surface-variant">
-                          {formatDhakaDateTime(message.createdAt)}
-                        </span>
+              <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1">
+                {activeThread.messages.length === 0 ? (
+                  <div className="rounded-lg border border-dashed border-outline-variant bg-background p-4 text-center text-xs text-on-surface-variant">
+                    Start a conversation with {activeName}.
+                  </div>
+                ) : (
+                  activeThread.messages.map((message) => {
+                    const isOwn = currentUserId
+                      ? message.senderUserId === currentUserId
+                      : normalizeRole(message.senderRole) === role;
+                    const roleLabel = senderRoleLabel(message.senderRole);
+                    return (
+                      <article
+                        key={message.id}
+                        className={`relative max-w-[88%] rounded-lg border border-outline-variant p-3.5 ${
+                          isOwn
+                            ? "self-end bg-surface-low"
+                            : "self-start bg-background"
+                        } ${message.canDelete ? "pr-10" : ""}`}
+                      >
                         {message.canDelete && (
                           <button
                             type="button"
-                            onClick={() =>
-                              setMessageToDeleteId(message.id)
-                            }
+                            onClick={() => setMessageToDeleteId(message.id)}
                             aria-label="Delete your message"
                             title="Delete message"
-                            className="inline-flex size-7 items-center justify-center rounded-md text-on-surface-variant transition-colors hover:bg-danger/10 hover:text-danger"
+                            className="absolute top-2.5 right-2.5 inline-flex size-6 items-center justify-center rounded text-on-surface-variant transition-colors hover:bg-danger/10 hover:text-danger"
                           >
                             <Trash2 className="size-3.5" aria-hidden="true" />
                           </button>
                         )}
-                      </div>
-                    </div>
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground">
-                      {message.body}
-                    </p>
-                  </article>
-                ))
-              )}
-            </div>
+                        <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <span
+                            className={`text-xs font-semibold ${
+                              isOwn ? "text-primary" : "text-foreground"
+                            }`}
+                          >
+                            {isOwn
+                              ? `${message.senderName || "You"} (You)`
+                              : `${message.senderName || "Participant"}${roleLabel ? ` · ${roleLabel}` : ""}`}
+                          </span>
+                          <span
+                            suppressHydrationWarning
+                            className="text-[10px] text-on-surface-variant tabular-nums"
+                          >
+                            {formatThreadTime(message.createdAt)}
+                          </span>
+                        </div>
+                        <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                          {message.body}
+                        </p>
+                      </article>
+                    );
+                  })
+                )}
+              </div>
 
-            <div className="flex flex-col gap-2.5 border-t border-outline-variant bg-surface-low px-5 py-4">
-              {notice && (
-                <p
-                  role="status"
-                  aria-live="polite"
-                  className="flex items-center justify-end gap-1.5 text-xs font-medium text-on-success-container"
-                >
-                  <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                  {notice}
-                </p>
-              )}
-              {activeThread.status === "closed" ? (
-                <p className="rounded-lg border border-outline-variant bg-surface-lowest px-4 py-3 text-center text-xs text-on-surface-variant">
-                  This conversation is closed and can no longer receive replies.
-                </p>
-              ) : (
-                <form onSubmit={handleReply} noValidate className="flex flex-col gap-2.5">
-                  {actionError && (
-                    <p role="alert" className="text-xs font-medium text-danger">
-                      {actionError}
-                    </p>
-                  )}
-                  <label className="flex flex-col gap-1.5">
-                    <span className="sr-only">Reply message</span>
-                    <textarea
-                      rows={3}
-                      value={replyText}
-                      onChange={(event) => setReplyText(event.target.value)}
-                      placeholder="Write a reply..."
-                      className={dashboardTextareaClass}
-                    />
-                  </label>
-                  <div className="flex justify-end">
-                    <button
-                      type="submit"
-                      disabled={isReplying}
-                      className="pulse-btn inline-flex h-10 items-center gap-2 px-5 text-sm font-semibold disabled:opacity-65"
-                    >
-                      {isReplying ? (
-                        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                      ) : (
-                        <Send className="size-4" aria-hidden="true" />
-                      )}
-                      {isReplying ? "Sending..." : "Send Reply"}
-                    </button>
-                  </div>
-                </form>
-              )}
+              <div className="flex shrink-0 flex-col gap-2.5 border-t border-outline-variant pt-4">
+                {notice && (
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="flex items-center gap-1.5 text-xs font-medium text-on-success-container"
+                  >
+                    <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                    {notice}
+                  </p>
+                )}
+                {activeThread.status === "closed" ? (
+                  <p className="rounded-lg border border-outline-variant bg-surface-low px-4 py-3 text-center text-xs text-on-surface-variant">
+                    This conversation is closed and can no longer receive
+                    replies.
+                  </p>
+                ) : (
+                  <form
+                    onSubmit={handleReply}
+                    noValidate
+                    className="flex flex-col gap-2"
+                  >
+                    {actionError && (
+                      <p role="alert" className="text-xs font-medium text-danger">
+                        {actionError}
+                      </p>
+                    )}
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <label className="min-w-0 flex-1">
+                        <span className="sr-only">Reply message</span>
+                        <input
+                          type="text"
+                          value={replyText}
+                          onChange={(event) => setReplyText(event.target.value)}
+                          placeholder={`Message ${activeName}...`}
+                          maxLength={2000}
+                          className={dashboardInputClass}
+                        />
+                      </label>
+                      <button
+                        type="submit"
+                        disabled={isReplying}
+                        className="pulse-btn inline-flex h-10 shrink-0 items-center justify-center gap-2 px-5 text-sm font-semibold disabled:opacity-65"
+                      >
+                        {isReplying ? (
+                          <Loader2
+                            className="size-4 animate-spin"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Send className="size-4" aria-hidden="true" />
+                        )}
+                        {isReplying ? "Sending..." : "Send Message"}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="grid flex-1 place-items-center p-6 text-center text-sm text-on-surface-variant">
+              No conversations match your filters.
             </div>
-          </>
-        ) : (
-          <div className="grid flex-1 place-items-center p-6 text-sm text-on-surface-variant">
-            Select a conversation to view messages.
-          </div>
-        )}
-      </section>
+          )}
+        </section>
       </div>
 
       <ConfirmDialog
@@ -567,27 +816,36 @@ function ThreadWorkspace({
 
 const ROLE_COPY: Record<
   UserRole,
-  { eyebrow: string; title: string; description: string; composeLabel?: string }
+  {
+    eyebrow: string;
+    title: string;
+    description: string;
+    composeLabel?: string;
+    eyebrowClass: string;
+  }
 > = {
   donor: {
     eyebrow: "Donor → Volunteer Only",
-    title: "Messages",
+    title: "Messages to Volunteer",
     description:
-      "Apply to become a volunteer, inform volunteers about a new blood event, or ask for help. All donor messages are handled directly by Volunteers.",
+      "Apply to become a volunteer, inform volunteers about a new blood event, or ask for help. Continue your active chats or start a new message to the Volunteer Desk.",
     composeLabel: "Message Volunteer",
+    eyebrowClass: "bg-info-container text-on-info-container",
   },
   volunteer: {
     eyebrow: "Donor Resolution & Public Coordination",
     title: "Volunteer Messages",
     description:
-      "Respond to donor messages, escalate to Admin, or coordinate urgent blood requests with the community.",
+      "Respond to Donor messages, escalate to Admin, or review public urgent coordination messages from the Home page.",
     composeLabel: "Message Admin",
+    eyebrowClass: "border border-primary/20 bg-primary/10 text-primary",
   },
   admin: {
     eyebrow: "Volunteer → Admin Channel Only",
     title: "Admin Messages",
     description:
       "Only Volunteers can message Admin directly. Donor messages are filtered and resolved at the Volunteer level.",
+    eyebrowClass: "border border-primary/20 bg-primary/10 text-primary",
   },
 };
 
@@ -642,8 +900,8 @@ function PublicMessagesPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-start gap-3 rounded-xl border border-outline-variant bg-surface-low p-4">
-        <MessageSquare
+      <div className="flex items-start gap-3 rounded-lg border border-outline-variant bg-surface-low p-4">
+        <Info
           className="mt-0.5 size-4 shrink-0 text-primary"
           aria-hidden="true"
         />
@@ -683,15 +941,25 @@ function PublicMessagesPanel({
           return (
             <article
               key={item.id}
-              className={`${dashboardCardClass} flex flex-col gap-4 p-5`}
+              className={`${dashboardCardClass} relative flex flex-col justify-between gap-4 p-5`}
             >
-              <div className="flex items-start justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(item)}
+                aria-label={`Delete public message from ${item.name || "sender"}`}
+                title="Delete message"
+                className="absolute top-3 right-3 inline-flex size-7 shrink-0 items-center justify-center rounded text-on-surface-variant transition-colors hover:bg-danger/10 hover:text-danger"
+              >
+                <Trash2 className="size-3.5" aria-hidden="true" />
+              </button>
+
+              <div className="flex flex-col gap-3 pr-6">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className={
                       isReviewed
-                        ? "inline-flex w-fit items-center rounded-full bg-success-container px-2.5 py-1 text-[11px] font-semibold text-on-success-container"
-                        : "inline-flex w-fit items-center rounded-full bg-info-container px-2.5 py-1 text-[11px] font-semibold text-on-info-container"
+                        ? "inline-flex w-fit items-center rounded-full bg-success-container px-2.5 py-0.5 text-[11px] font-semibold text-on-success-container"
+                        : "inline-flex w-fit items-center rounded-full bg-info-container px-2.5 py-0.5 text-[11px] font-semibold text-on-info-container"
                     }
                   >
                     {isReviewed ? "Reviewed" : "New Inquiry"}
@@ -700,32 +968,23 @@ function PublicMessagesPanel({
                     {formatDhakaDateTime(item.createdAt)}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setDeleteTarget(item)}
-                  aria-label={`Delete public message from ${item.name || "sender"}`}
-                  title="Delete message"
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-danger/10 hover:text-danger"
-                >
-                  <Trash2 className="size-4" aria-hidden="true" />
-                </button>
-              </div>
 
-              <div className="flex flex-col gap-1">
-                <h3 className="font-heading text-base font-bold text-foreground">
-                  {item.name}
-                </h3>
-                <a
-                  href={`mailto:${item.email}`}
-                  className="w-fit break-all font-mono text-xs text-on-surface-variant hover:text-primary"
-                >
-                  {item.email}
-                </a>
-              </div>
+                <div className="flex flex-col gap-0.5">
+                  <h3 className="font-heading text-base font-bold text-foreground">
+                    {item.name}
+                  </h3>
+                  <a
+                    href={`mailto:${item.email}`}
+                    className="w-fit break-all font-mono text-xs text-on-surface-variant hover:text-primary"
+                  >
+                    {item.email}
+                  </a>
+                </div>
 
-              <p className="flex-1 text-sm leading-relaxed whitespace-pre-wrap text-foreground">
-                {item.message}
-              </p>
+                <p className="text-sm leading-relaxed whitespace-pre-wrap text-on-surface-variant">
+                  {item.message}
+                </p>
+              </div>
 
               <div className="flex flex-wrap items-center gap-2 border-t border-outline-variant pt-3">
                 <Link
@@ -804,31 +1063,35 @@ export function MessagesPage({ role }: { role: UserRole }) {
 
   return (
     <>
-      <PageHeader
-        icon={MessageSquare}
-        title={copy.title}
-        description={copy.description}
-        action={
-          copy.composeLabel ? (
-            <button
-              type="button"
-              onClick={() => {
-                setComposeOpen(true);
-                setNotice(null);
-              }}
-              className="pulse-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold"
-            >
-              <PlusCircle className="size-4" aria-hidden="true" />
-              {copy.composeLabel}
-            </button>
-          ) : undefined
-        }
-      />
-
-      <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-surface-container px-3 py-1 text-[11px] font-semibold text-primary">
-        <Lock className="size-3.5" aria-hidden="true" />
-        {copy.eyebrow}
-      </p>
+      <header className="flex flex-col justify-between gap-4 border-b border-outline-variant pb-6 md:flex-row md:items-end">
+        <div className="flex flex-col gap-2">
+          <span
+            className={`inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${copy.eyebrowClass}`}
+          >
+            <Lock className="size-3.5" aria-hidden="true" />
+            {copy.eyebrow}
+          </span>
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl sm:leading-9">
+            {copy.title}
+          </h1>
+          <p className="max-w-2xl text-sm leading-relaxed text-on-surface-variant">
+            {copy.description}
+          </p>
+        </div>
+        {copy.composeLabel && (
+          <button
+            type="button"
+            onClick={() => {
+              setComposeOpen(true);
+              setNotice(null);
+            }}
+            className="pulse-btn inline-flex shrink-0 items-center justify-center gap-2 self-start px-5 py-2.5 text-sm font-semibold md:self-auto"
+          >
+            <PlusCircle className="size-4" aria-hidden="true" />
+            {copy.composeLabel}
+          </button>
+        )}
+      </header>
 
       {notice && (
         <p
