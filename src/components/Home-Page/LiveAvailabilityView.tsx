@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   BadgeCheck,
-  MapPin,
   PhoneCall,
   Search,
   SearchX,
@@ -128,14 +127,6 @@ export function LiveAvailabilityView() {
               className={selectClass}
             />
           </div>
-
-          <Link
-            href="/dashboard/donors"
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-outline-variant bg-surface-low px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:border-primary/40 hover:bg-surface-container"
-          >
-            <MapPin className="size-4" aria-hidden="true" />
-            Post My Availability
-          </Link>
         </div>
 
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
