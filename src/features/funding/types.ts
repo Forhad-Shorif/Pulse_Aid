@@ -1,10 +1,18 @@
-// Funding checkout + verified funding history contracts, scaffolded from
-// Docs/07-OTHER-COLLECTIONS.md. Exact DTO fields lock together with the backend
-// Zod schema when the payments/fundings module is implemented.
+// Funding checkout, public ledger and own-history DTOs matching the backend
+// payments/fundings modules.
+
+export type FundingGuestDetails = {
+  name: string;
+  email: string;
+  phone?: string;
+  image?: string;
+};
 
 export type FundingCheckoutInput = {
   /** Contribution amount in whole BDT; the backend validates min/max policy. */
   amount: number;
+  /** Required only for guests; signed-in users are resolved from the session. */
+  guest?: FundingGuestDetails;
 };
 
 export type FundingCheckoutSession = {
@@ -16,10 +24,24 @@ export type FundingCheckoutSession = {
   checkoutUrl: string;
 };
 
+// Raw public ledger row from GET /fundings/recent (safe display fields only).
+export type PublicFundingRecord = {
+  id: string;
+  donorName: string;
+  donorImage: string | null;
+  amount: number;
+  currency: "BDT";
+  gateway: "sslcommerz" | "stripe";
+  createdAt: string;
+};
+
 export type FundingRecord = {
   id: string;
   amount: number;
   currency: "BDT";
   status: "successful" | "refunded";
+  gateway: "sslcommerz" | "stripe";
   createdAt: string;
 };
+
+export type FundingGatewayFilter = "all" | "SSLCommerz" | "Stripe";

@@ -1,14 +1,15 @@
-// Funding contribution gateway + contribution ledger record shape. First
-// release uses SSLCommerz only; its hosted checkout covers bKash, Nagad,
-// Rocket, cards and bank before a verified ledger entry is written.
+// Funding contribution gateways + contribution ledger row shape. SSLCommerz
+// hosted checkout is active; Stripe is shown as coming soon until its backend
+// integration is approved and implemented.
 
-export type PaymentGateway = "SSLCommerz";
+export type PaymentGateway = "SSLCommerz" | "Stripe";
 
 export type ContributionRecord = {
   id: string;
   donorName: string;
+  donorImage: string | null;
   amount: number;
   gateway: PaymentGateway;
-  /** ISO date string (YYYY-MM-DD) formatted in Asia/Dhaka at render time. */
+  /** ISO timestamp from the backend verified ledger (formatted in Dhaka time). */
   date: string;
 };
