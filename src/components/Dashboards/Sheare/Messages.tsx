@@ -547,7 +547,7 @@ function ThreadWorkspace({
         {/* Left: conversation finder + scrollable thread list */}
         <aside
           aria-label="Conversations"
-          className="flex h-[490px] max-h-[calc(100svh-14rem)] min-h-[360px] flex-col gap-3 overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-4 lg:col-span-5"
+          className="flex h-[560px] max-h-[calc(100svh-14rem)] min-h-[360px] flex-col gap-3 overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-4 lg:col-span-4"
         >
           {tabs.length > 0 ? (
             <div
@@ -681,12 +681,12 @@ function ThreadWorkspace({
         {/* Right: active conversation */}
         <section
           aria-label="Active conversation"
-          className="flex h-[490px] max-h-[calc(100svh-14rem)] min-h-[360px] flex-col gap-4 overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:p-5 lg:col-span-7"
+          className="flex h-[560px] max-h-[calc(100svh-14rem)] min-h-[360px] flex-col gap-4 overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:p-5 lg:col-span-8"
         >
           {activeGroup ? (
             <>
-              <header className="flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-outline-variant pb-4">
-                <div className="min-w-0">
+              <header className="flex shrink-0 flex-col gap-3 border-b border-outline-variant pb-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 sm:flex-1">
                   <span
                     className={threadBadgeClass(
                       threadCounterpartLabel(activeGroup.counterpartRole),
@@ -714,7 +714,7 @@ function ThreadWorkspace({
                   )}
                 </div>
 
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <div className="flex shrink-0 flex-wrap items-center gap-2 self-end sm:ml-auto sm:flex-nowrap sm:self-start">
                   {role === "admin" && (
                     <Link
                       href="/dashboard/admin/all-users"
