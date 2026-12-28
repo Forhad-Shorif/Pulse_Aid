@@ -184,8 +184,12 @@ export async function createMessageThread(body: {
   subject: string;
   message: string;
   recipientPolicy: string;
-}) {
-  return apiFetch<unknown>("/messages/threads", { method: "POST", body });
+}): Promise<MessageThread> {
+  const data = await apiFetch<unknown>("/messages/threads", {
+    method: "POST",
+    body,
+  });
+  return toThread(asRecord(data));
 }
 
 export async function replyToThread(threadId: string, message: string) {

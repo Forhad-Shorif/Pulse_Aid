@@ -41,11 +41,13 @@ import {
 } from "@/components/ui/dialog";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import {
+  createAdminVolunteerThread,
   createMessageThread,
   deleteContactMessage,
   deleteMessageThread,
   deleteThreadMessage,
   getAdminMessageThreads,
+  getAdminUsers,
   getContactMessages,
   getMessageThreads,
   markContactMessageReviewed,
@@ -54,6 +56,7 @@ import {
 } from "@/lib/api/Dashboard_Api";
 import { authClient } from "@/lib/auth/client";
 import { ROLE_LABELS, normalizeRole } from "@/lib/constants/roles";
+import type { AdminUser } from "@/lib/types/admin-user";
 import type { UserRole } from "@/lib/types/auth-user";
 import type { ContactMessage } from "@/lib/types/contact-message";
 import type { MessageThread } from "@/lib/types/message-thread";
@@ -219,7 +222,7 @@ function threadStatusBadgeClass(status: string): string {
     : "rounded-full bg-warning-container px-2 py-0.5 text-[10px] font-semibold text-on-warning-container";
 }
 
-type ThreadTab = "all" | "closed" | "donor" | "admin";
+type ThreadTab = "all" | "closed" | "donor" | "admin" | "volunteers";
 
 const DONOR_TOPICS = [
   "Request to Become a Volunteer",
@@ -228,22 +231,36 @@ const DONOR_TOPICS = [
 ] as const;
 
 type ComposeProps = {
-  role: "donor" | "volunteer";
+  role: "donor" | "volunteer" | "admin";
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSent: () => void;
+  onSent: (thread?: MessageThread) => void;
+  recipient?: { id: string; name: string } | null;
 };
 
-// Compose modal for donor → Volunteer Desk and volunteer → System Admin.
-// Recipient is fixed by the backend routing policy; never user-selectable.
-function ComposeDialog({ role, open, onOpenChange, onSent }: ComposeProps) {
-  const [topic, setTopic] = useState<string>(DONOR_TOPICS[0]);
+// Compose modal for donor → Volunteer Desk, volunteer → System Admin and
+// admin → selected volunteer. Recipient is always fixed server-side.
+function ComposeDialog({
+  role,
+  open,
+  onOpenChange,
+  onSent,
+  recipient,
+}: ComposeProps) {
+  const [topic, setTopic] = useState<string>(
+    role === "admin" ? "" : DONOR_TOPICS[0],
+  );
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
 
+  const isAdmin = role === "admin";
   const isVolunteer = role === "volunteer";
-  const recipientLabel = isVolunteer ? "System Admin" : "Volunteer Desk";
+  const recipientLabel = isAdmin
+    ? recipient?.name || "Volunteer"
+    : isVolunteer
+      ? "System Admin"
+      : "Volunteer Desk";
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -255,18 +272,37 @@ function ComposeDialog({ role, open, onOpenChange, onSent }: ComposeProps) {
       return;
     }
     const data = parsed.data;
+    if (isAdmin) {
+      if (!recipient) {
+        setError("Choose a volunteer first.");
+        return;
+      }
+      if (data.topic.trim().length < 3) {
+        setError("Please enter a subject (at least 3 characters).");
+        return;
+      }
+    }
 
     setIsSending(true);
     setError(null);
     try {
-      await createMessageThread({
-        subject: isVolunteer ? data.topic.trim() || "Message to Admin" : data.topic,
-        message: data.message,
-        recipientPolicy: isVolunteer ? "admin" : "volunteer_desk",
-      });
+      const thread =
+        isAdmin && recipient
+          ? await createAdminVolunteerThread({
+              volunteerId: recipient.id,
+              subject: data.topic.trim(),
+              message: data.message,
+            })
+          : await createMessageThread({
+              subject: isVolunteer
+                ? data.topic.trim() || "Message to Admin"
+                : data.topic,
+              message: data.message,
+              recipientPolicy: isVolunteer ? "admin" : "volunteer_desk",
+            });
       setMessage("");
       onOpenChange(false);
-      onSent();
+      onSent(thread);
     } catch (caught) {
       setError(
         getErrorMessage(caught, "Could not send your message. Please try again."),
@@ -289,12 +325,18 @@ function ComposeDialog({ role, open, onOpenChange, onSent }: ComposeProps) {
       >
         <DialogHeader className="gap-1 border-b border-outline-variant px-6 py-5 text-left">
           <DialogTitle className="font-heading text-lg font-bold">
-            {isVolunteer ? "Message System Admin" : "Message Volunteer Desk"}
+            {isAdmin
+              ? "Message Volunteer"
+              : isVolunteer
+                ? "Message System Admin"
+                : "Message Volunteer Desk"}
           </DialogTitle>
           <DialogDescription className="text-xs text-on-surface-variant">
-            {isVolunteer
-              ? "Send escalation, approval, or coordination requests directly to the Admin team."
-              : "Volunteers handle donor messages directly. Do not include passwords or sensitive account secrets."}
+            {isAdmin
+              ? "Send a direct coordination message to this volunteer. They will see it in their inbox."
+              : isVolunteer
+                ? "Send escalation, approval, or coordination requests directly to the Admin team."
+                : "Volunteers handle donor messages directly. Do not include passwords or sensitive account secrets."}
           </DialogDescription>
         </DialogHeader>
 
@@ -315,14 +357,18 @@ function ComposeDialog({ role, open, onOpenChange, onSent }: ComposeProps) {
 
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-foreground">
-                {isVolunteer ? "Subject" : "Topic"}
+                {isVolunteer || isAdmin ? "Subject" : "Topic"}
               </span>
-              {isVolunteer ? (
+              {isVolunteer || isAdmin ? (
                 <input
                   type="text"
                   value={topic}
                   onChange={(event) => setTopic(event.target.value)}
-                  placeholder="e.g., Volunteer Role Upgrade — Nadia Islam"
+                  placeholder={
+                    isAdmin
+                      ? "e.g., Blood camp coordination"
+                      : "e.g., Volunteer Role Upgrade — Nadia Islam"
+                  }
                   className={dashboardInputClass}
                 />
               ) : (
@@ -421,10 +467,34 @@ function ThreadWorkspace({
   } | null>(null);
   const [threadDeleteOpen, setThreadDeleteOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [tab, setTab] = useState<ThreadTab>("all");
+  const [tab, setTab] = useState<ThreadTab>(
+    role === "admin" ? "volunteers" : "all",
+  );
+  const [adminComposeTarget, setAdminComposeTarget] =
+    useState<AdminUser | null>(null);
+
+  // Admin's All Volunteers tab reads the active volunteer directory.
+  const volunteersQuery = useApiQuery(
+    role === "admin" ? "admin-message-volunteers" : null,
+    (signal) =>
+      getAdminUsers(
+        { role: "volunteers", status: "active", limit: 50 },
+        signal,
+      ),
+  );
+  const volunteerItems =
+    role === "admin" ? volunteersQuery.data?.items ?? [] : [];
+  const volunteerTotal = volunteersQuery.data?.meta.total ?? volunteerItems.length;
 
   // One card per counterpart person, with all their threads folded inside.
   const groups = buildThreadGroups(threads);
+  const adminChatGroups =
+    role === "admin"
+      ? groups.filter(
+          (group) => normalizeRole(group.counterpartRole) === "volunteer",
+        )
+      : groups;
+  const sourceGroups = role === "admin" ? adminChatGroups : groups;
   const donorCount = groups.filter(
     (group) => normalizeRole(group.counterpartRole) === "donor",
   ).length;
@@ -435,22 +505,26 @@ function ThreadWorkspace({
 
   // Role-specific filter tabs mirror the Figma segmented controls.
   const tabs: { key: ThreadTab; label: string }[] =
-    role === "volunteer"
+    role === "admin"
       ? [
-          { key: "all", label: `My Chats (${groups.length})` },
-          { key: "donor", label: `Donors (${donorCount})` },
-          { key: "admin", label: `Admins (${adminCount})` },
+          { key: "volunteers", label: `All Volunteers (${volunteerTotal})` },
+          { key: "all", label: `My Chats (${adminChatGroups.length})` },
         ]
-      : role === "donor"
+      : role === "volunteer"
         ? [
             { key: "all", label: `My Chats (${groups.length})` },
-            { key: "closed", label: `Closed (${closedCount})` },
+            { key: "donor", label: `Donors (${donorCount})` },
+            { key: "admin", label: `Admins (${adminCount})` },
           ]
-        : [];
+        : [
+            { key: "all", label: `My Chats (${groups.length})` },
+            { key: "closed", label: `Closed (${closedCount})` },
+          ];
 
   // Applies the active tab first, then the keyword search across safe fields.
   const keyword = search.trim().toLowerCase();
-  const tabGroups = groups.filter((group) => {
+  const tabGroups = sourceGroups.filter((group) => {
+    if (role === "admin") return true;
     if (role === "volunteer") {
       if (tab === "donor") {
         return normalizeRole(group.counterpartRole) === "donor";
@@ -479,11 +553,24 @@ function ThreadWorkspace({
         );
       })
     : tabGroups;
+  const visibleVolunteers = keyword
+    ? volunteerItems.filter((volunteer) =>
+        [
+          volunteer.name,
+          volunteer.email,
+          volunteer.district,
+          volunteer.upazila,
+        ].some((value) => (value || "").toLowerCase().includes(keyword)),
+      )
+    : volunteerItems;
 
   const activeGroup =
-    visibleGroups.find((group) => group.id === selectedId) ??
-    visibleGroups[0] ??
-    null;
+    (role === "admin"
+      ? adminChatGroups.find((group) => group.id === selectedId)
+      : visibleGroups.find((group) => group.id === selectedId)) ??
+    (role === "admin" && tab === "volunteers"
+      ? null
+      : visibleGroups[0] ?? null);
   const activeName = activeGroup?.counterpartName || "this conversation";
   const activeRoleLabel = activeGroup
     ? threadCounterpartLabel(activeGroup.counterpartRole)
@@ -615,7 +702,95 @@ function ThreadWorkspace({
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain pr-1">
-            {visibleGroups.length === 0 ? (
+            {role === "admin" && tab === "volunteers" ? (
+              volunteersQuery.isLoading && !volunteersQuery.data ? (
+                <div className="rounded-lg border border-dashed border-outline-variant bg-surface-lowest p-4 text-center text-xs text-on-surface-variant">
+                  Loading volunteers...
+                </div>
+              ) : volunteersQuery.error ? (
+                <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-outline-variant bg-surface-lowest p-4 text-center text-xs text-on-surface-variant">
+                  <span>{volunteersQuery.error}</span>
+                  <button
+                    type="button"
+                    onClick={volunteersQuery.refetch}
+                    className="inline-flex h-8 items-center rounded-lg border border-outline-variant px-3 text-xs font-semibold text-foreground hover:bg-surface-low"
+                  >
+                    Retry
+                  </button>
+                </div>
+              ) : visibleVolunteers.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-outline-variant bg-surface-lowest p-4 text-center text-xs text-on-surface-variant">
+                  No active volunteers match your search.
+                </div>
+              ) : (
+                visibleVolunteers.map((volunteer) => {
+                  const group = adminChatGroups.find(
+                    (item) => item.id === volunteer.id,
+                  );
+                  const hasOpenChat = Boolean(group && !group.allClosed);
+                  const active = activeGroup?.id === volunteer.id;
+                  const lastEntry = group?.messages[group.messages.length - 1];
+                  return (
+                    <button
+                      key={volunteer.id}
+                      type="button"
+                      onClick={() => {
+                        setActionError(null);
+                        setNotice(null);
+                        if (hasOpenChat && group) {
+                          setSelectedId(group.id);
+                        } else {
+                          setAdminComposeTarget(volunteer);
+                        }
+                      }}
+                      aria-pressed={active}
+                      className={`flex w-full shrink-0 flex-col gap-1.5 rounded-lg border p-3 text-left transition-colors ${
+                        active
+                          ? "border-primary bg-surface-low"
+                          : "border-outline-variant bg-surface-lowest hover:border-primary/50"
+                      }`}
+                    >
+                      <span className="flex w-full items-center justify-between gap-2">
+                        <span className={threadBadgeClass("Volunteer")}>
+                          {volunteer.district
+                            ? `Volunteer · ${volunteer.district}`
+                            : "Volunteer"}
+                        </span>
+                        {group && (
+                          <span
+                            suppressHydrationWarning
+                            className="shrink-0 text-[11px] text-on-surface-variant tabular-nums"
+                          >
+                            {formatThreadTime(group.lastMessageAt)}
+                          </span>
+                        )}
+                      </span>
+                      <span className="flex w-full items-center justify-between gap-2">
+                        <span className="truncate font-heading text-sm font-bold text-foreground">
+                          {volunteer.name || "Volunteer"}
+                        </span>
+                        <span
+                          className={
+                            hasOpenChat
+                              ? "shrink-0 rounded-full bg-success-container px-2 py-0.5 text-[10px] font-semibold text-on-success-container"
+                              : "shrink-0 rounded-full bg-info-container px-2 py-0.5 text-[10px] font-semibold text-on-info-container"
+                          }
+                        >
+                          {hasOpenChat ? "Open Chat" : "New"}
+                        </span>
+                      </span>
+                      <span className="line-clamp-1 text-xs text-on-surface-variant">
+                        {hasOpenChat
+                          ? lastEntry?.message.body || "Continue conversation"
+                          : group
+                            ? "Previous chat closed · Start a new message"
+                            : "Click to start a conversation"}
+                      </span>
+                    </button>
+                  );
+                })
+              )
+            ) : visibleGroups.length === 0 ? (
               <div className="rounded-lg border border-dashed border-outline-variant bg-surface-lowest p-4 text-center text-xs text-on-surface-variant">
                 No conversations match your search.
               </div>
@@ -891,7 +1066,9 @@ function ThreadWorkspace({
             </>
           ) : (
             <div className="grid flex-1 place-items-center p-6 text-center text-sm text-on-surface-variant">
-              No conversations match your filters.
+              {role === "admin" && tab === "volunteers"
+                ? "Select a volunteer from All Volunteers to start or continue a conversation."
+                : "No conversations match your filters."}
             </div>
           )}
         </section>
@@ -938,6 +1115,29 @@ function ThreadWorkspace({
           onChanged();
         }}
       />
+
+      {role === "admin" && adminComposeTarget && (
+        <ComposeDialog
+          key={adminComposeTarget.id}
+          role="admin"
+          open
+          recipient={{
+            id: adminComposeTarget.id,
+            name: adminComposeTarget.name || "Volunteer",
+          }}
+          onOpenChange={(open) => {
+            if (!open) setAdminComposeTarget(null);
+          }}
+          onSent={(thread) => {
+            const targetName = adminComposeTarget.name || "the volunteer";
+            setAdminComposeTarget(null);
+            setTab("all");
+            setSelectedId(thread?.counterpartUserId || adminComposeTarget.id);
+            setNotice(`Message sent to ${targetName}.`);
+            onChanged();
+          }}
+        />
+      )}
     </>
   );
 }
@@ -969,10 +1169,10 @@ const ROLE_COPY: Record<
     eyebrowClass: "border border-primary/20 bg-primary/10 text-primary",
   },
   admin: {
-    eyebrow: "Volunteer → Admin Channel Only",
+    eyebrow: "Admin → Volunteer Coordination",
     title: "Admin Messages",
     description:
-      "Only Volunteers can message Admin directly. Donor messages are filtered and resolved at the Volunteer level.",
+      "Start a new conversation with any active volunteer or continue existing volunteer chats. Donor messages remain handled at the Volunteer level.",
     eyebrowClass: "border border-primary/20 bg-primary/10 text-primary",
   },
 };

@@ -165,3 +165,16 @@ export async function getAdminMessageThreads(
   );
   return mapList(data, toThread);
 }
+
+// Admin starts or continues a direct conversation with one active volunteer.
+export async function createAdminVolunteerThread(body: {
+  volunteerId: string;
+  subject: string;
+  message: string;
+}): Promise<MessageThread> {
+  const data = await apiFetch<unknown>("/admin/messages/threads", {
+    method: "POST",
+    body,
+  });
+  return toThread(asRecord(data));
+}
