@@ -547,7 +547,7 @@ function ThreadWorkspace({
         {/* Left: conversation finder + scrollable thread list */}
         <aside
           aria-label="Conversations"
-          className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-4 lg:col-span-5 lg:h-[490px]"
+          className="flex h-[490px] max-h-[calc(100svh-14rem)] min-h-[360px] flex-col gap-3 overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-4 lg:col-span-5"
         >
           {tabs.length > 0 ? (
             <div
@@ -614,7 +614,7 @@ function ThreadWorkspace({
             />
           </div>
 
-          <div className="flex max-h-[360px] min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1 lg:max-h-none">
+          <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain pr-1">
             {visibleGroups.length === 0 ? (
               <div className="rounded-lg border border-dashed border-outline-variant bg-surface-lowest p-4 text-center text-xs text-on-surface-variant">
                 No conversations match your search.
@@ -681,7 +681,7 @@ function ThreadWorkspace({
         {/* Right: active conversation */}
         <section
           aria-label="Active conversation"
-          className="flex min-h-[480px] flex-col gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:p-5 lg:col-span-7 lg:h-[490px]"
+          className="flex h-[490px] max-h-[calc(100svh-14rem)] min-h-[360px] flex-col gap-4 overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:p-5 lg:col-span-7"
         >
           {activeGroup ? (
             <>
@@ -763,7 +763,7 @@ function ThreadWorkspace({
                 </div>
               </header>
 
-              <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1">
+              <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pr-1">
                 {activeGroup.messages.length === 0 ? (
                   <div className="rounded-lg border border-dashed border-outline-variant bg-background p-4 text-center text-xs text-on-surface-variant">
                     Start a conversation with {activeName}.
