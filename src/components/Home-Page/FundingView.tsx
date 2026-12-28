@@ -32,8 +32,8 @@ import {
 import {
   DEFAULT_FUNDING_GATEWAY,
   FUNDING_GATEWAYS,
-  FUNDING_PAYMENT_METHODS,
-} from "@/features/funding/gateways";
+  getFundingProvider,
+} from "@/features/funding/providers";
 import type { FundingGatewayFilter } from "@/features/funding/types";
 import { authClient } from "@/lib/auth/client";
 import type { ContributionRecord, PaymentGateway } from "@/lib/types/funding";
@@ -48,8 +48,6 @@ const MAX_AMOUNT = 1_000_000;
 // backend enforces the same byte cap and MIME signature checks.
 const MAX_IMAGE_BYTES = 512 * 1024;
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const STRIPE_COMING_SOON_MESSAGE =
-  "Stripe payment is coming soon. Please use SSLCommerz for now.";
 
 const IMPACT_ITEMS = [
   {
@@ -118,13 +116,12 @@ function DonorAvatar({
 }
 
 // What: public funding page with impact breakdown and verified contribution ledger.
-// Why: lets community members support blood logistics through SSLCommerz while
-// keeping totals private, the ledger public-safe, and Stripe clearly marked as
-// coming soon instead of faking its checkout.
+// Why: lets community members support blood logistics through SSLCommerz or
+// Stripe while keeping totals private and the ledger public-safe.
 // How: loads real verified contributions with a gateway filter; the Give Fund
 // dialog resolves account details on the backend for signed-in users and
 // collects guest details + optional 512 KB photo for guests before redirecting
-// to the SSLCommerz hosted checkout page.
+// to the selected provider's hosted checkout page.
 export function FundingView() {
   const { data: session, isPending: sessionLoading } = authClient.useSession();
   const sessionUser = session?.user as
@@ -271,11 +268,6 @@ export function FundingView() {
   function handleGatewaySelect(next: PaymentGateway) {
     setGateway(next);
     setFormError(null);
-    if (next === "Stripe") {
-      showToast.info(STRIPE_COMING_SOON_MESSAGE, {
-        id: "stripe-coming-soon",
-      });
-    }
   }
 
   function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -305,13 +297,6 @@ export function FundingView() {
     event.preventDefault();
     if (submitting || sessionLoading) return;
     setFormError(null);
-
-    if (gateway === "Stripe") {
-      showToast.info(STRIPE_COMING_SOON_MESSAGE, {
-        id: "stripe-coming-soon",
-      });
-      return;
-    }
 
     const parsedAmount = Number(amount);
     if (!Number.isInteger(parsedAmount) || parsedAmount < MIN_AMOUNT) {
@@ -369,8 +354,10 @@ export function FundingView() {
         }
       }
 
+      const provider = getFundingProvider(gateway);
       const checkout = await createFundingCheckout({
         amount: parsedAmount,
+        gateway: provider.key,
         ...(guestDetails
           ? {
               guest: {
@@ -381,7 +368,7 @@ export function FundingView() {
           : {}),
       });
 
-      showToast.info("Redirecting to SSLCommerz secure checkout...", {
+      showToast.info(provider.redirectMessage, {
         id: "funding-redirect",
       });
       window.location.assign(checkout.checkoutUrl);
@@ -603,8 +590,8 @@ export function FundingView() {
                   Contribute to PulseAid
                 </DialogTitle>
                 <DialogDescription className="text-xs leading-relaxed text-on-surface-variant">
-                  Choose an amount and pay securely through SSLCommerz. Stripe
-                  is coming soon.
+                  Choose an amount and pay securely through SSLCommerz or
+                  Stripe.
                 </DialogDescription>
               </div>
               <button
@@ -678,7 +665,7 @@ export function FundingView() {
                 <div className="grid grid-cols-2 gap-2">
                   {FUNDING_GATEWAYS.map((option) => {
                     const active = gateway === option;
-                    const isStripe = option === "Stripe";
+                    const provider = getFundingProvider(option);
                     return (
                       <button
                         key={option}
@@ -697,38 +684,30 @@ export function FundingView() {
                           <span className="text-sm font-semibold text-foreground">
                             {option}
                           </span>
-                          {isStripe ? (
-                            <span className="rounded-full bg-warning-container px-2 py-0.5 text-[10px] font-semibold text-on-warning-container">
-                              Soon
-                            </span>
-                          ) : active ? (
+                          {active && (
                             <BadgeCheck
                               className="size-4 shrink-0 text-success"
                               aria-hidden="true"
                             />
-                          ) : null}
+                          )}
                         </span>
                         <span className="text-[11px] leading-snug text-on-surface-variant">
-                          {isStripe
-                            ? "Coming soon"
-                            : "bKash, Nagad, cards & bank"}
+                          {provider.description}
                         </span>
                       </button>
                     );
                   })}
                 </div>
-                {gateway === "SSLCommerz" && (
-                  <div className="flex flex-wrap gap-1.5 pt-0.5">
-                    {FUNDING_PAYMENT_METHODS.map((method) => (
-                      <span
-                        key={method}
-                        className="rounded-full border border-outline-variant bg-surface-lowest px-2.5 py-1 text-[11px] font-medium text-foreground"
-                      >
-                        {method}
-                      </span>
-                    ))}
-                  </div>
-                )}
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {getFundingProvider(gateway).methods.map((method) => (
+                    <span
+                      key={method}
+                      className="rounded-full border border-outline-variant bg-surface-lowest px-2.5 py-1 text-[11px] font-medium text-foreground"
+                    >
+                      {method}
+                    </span>
+                  ))}
+                </div>
               </div>
 
               {isSignedIn ? (

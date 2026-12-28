@@ -17,14 +17,16 @@ type ImageUploadResponse = {
   error?: { message?: string };
 };
 
-// Creates a hosted SSLCommerz checkout session on the backend. The backend
-// validates the amount, resolves signed-in profile data or guest fields, and
-// stores a pending transaction; the browser never marks payment successful.
+// Creates a hosted SSLCommerz or Stripe checkout session on the backend. The
+// backend validates the amount, resolves signed-in profile data or guest
+// fields, and stores a pending transaction; the browser never marks payment
+// successful.
 export function createFundingCheckout(input: FundingCheckoutInput) {
   return apiFetch<FundingCheckoutSession>("/payments/checkout", {
     method: "POST",
     body: {
       amount: input.amount,
+      gateway: input.gateway,
       ...(input.guest ? { guest: input.guest } : {}),
     },
   });

@@ -1,6 +1,5 @@
-// Funding contribution gateways + contribution ledger row shape. SSLCommerz
-// hosted checkout is active; Stripe is shown as coming soon until its backend
-// integration is approved and implemented.
+// Funding contribution gateways + contribution ledger row shape. Both
+// SSLCommerz and Stripe use hosted checkout pages via the backend.
 
 export type PaymentGateway = "SSLCommerz" | "Stripe";
 

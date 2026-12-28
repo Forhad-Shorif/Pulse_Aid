@@ -1,6 +1,8 @@
 // Funding checkout, public ledger and own-history DTOs matching the backend
 // payments/fundings modules.
 
+export type FundingGatewayKey = "sslcommerz" | "stripe";
+
 export type FundingGuestDetails = {
   name: string;
   email: string;
@@ -11,6 +13,8 @@ export type FundingGuestDetails = {
 export type FundingCheckoutInput = {
   /** Contribution amount in whole BDT; the backend validates min/max policy. */
   amount: number;
+  /** Provider selected in the Give Fund dialog. */
+  gateway: FundingGatewayKey;
   /** Required only for guests; signed-in users are resolved from the session. */
   guest?: FundingGuestDetails;
 };
@@ -19,8 +23,8 @@ export type FundingCheckoutSession = {
   transactionId: string;
   amount: number;
   currency: "BDT";
-  gateway: "sslcommerz";
-  /** Hosted SSLCommerz checkout page where the donor picks bKash/Nagad/Rocket/card. */
+  gateway: FundingGatewayKey;
+  /** Hosted SSLCommerz or Stripe checkout page where the donor pays. */
   checkoutUrl: string;
 };
 
@@ -31,7 +35,7 @@ export type PublicFundingRecord = {
   donorImage: string | null;
   amount: number;
   currency: "BDT";
-  gateway: "sslcommerz" | "stripe";
+  gateway: FundingGatewayKey;
   createdAt: string;
 };
 
@@ -40,7 +44,7 @@ export type FundingRecord = {
   amount: number;
   currency: "BDT";
   status: "successful" | "refunded";
-  gateway: "sslcommerz" | "stripe";
+  gateway: FundingGatewayKey;
   createdAt: string;
 };
 
