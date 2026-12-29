@@ -1,7 +1,13 @@
-import { Quote, Star } from "lucide-react";
+"use client";
 
+import { Heart, Quote, Star } from "lucide-react";
+import { useState } from "react";
+
+import { toggleReviewLike } from "@/lib/api/Dashboard_Api";
 import type { Review, ReviewRole } from "@/lib/types/review";
 import { cn } from "@/lib/utils";
+
+import { getReviewVisitorId } from "./visitor";
 
 // Role labels + color tokens shared by public cards, forms, filters and queue.
 export const ROLE_META: Record<
@@ -78,7 +84,7 @@ export function StarRating({ rating }: { rating: number }) {
         <Star
           key={value}
           className={cn(
-            "size-4",
+            "size-3.5",
             value <= rating ? "fill-current" : "opacity-30",
           )}
           aria-hidden="true"
@@ -88,99 +94,169 @@ export function StarRating({ rating }: { rating: number }) {
   );
 }
 
-// Skeleton card matching the final grid card proportions during loading.
+// Heart + count button; updates from the server response and blocks double taps.
+function ReviewLikeButton({
+  reviewId,
+  initialLiked,
+  initialCount,
+}: {
+  reviewId: string;
+  initialLiked: boolean;
+  initialCount: number;
+}) {
+  const [liked, setLiked] = useState(initialLiked);
+  const [count, setCount] = useState(initialCount);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  // Sends a toggle request and replaces local count with the persisted result.
+  async function handleToggle() {
+    if (pending) return;
+    setPending(true);
+    setFailed(false);
+    try {
+      const next = await toggleReviewLike(reviewId, getReviewVisitorId());
+      setLiked(next.liked);
+      setCount(next.likeCount);
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={handleToggle}
+      disabled={pending}
+      aria-pressed={liked}
+      aria-label={
+        liked
+          ? `Remove love from this review, ${count} loves`
+          : `Love this review, ${count} loves`
+      }
+      title={failed ? "Could not update love. Please try again." : undefined}
+      className={cn(
+        "flex shrink-0 flex-col items-center gap-0.5 rounded-lg px-1.5 py-1 transition-colors hover:bg-danger/5 hover:text-danger disabled:cursor-not-allowed disabled:opacity-60",
+        liked ? "text-danger" : "text-on-surface-variant",
+      )}
+    >
+      <Heart
+        className={cn("size-4 transition-transform", liked && "fill-current scale-110")}
+        aria-hidden="true"
+      />
+      <span className="font-mono text-[10px] leading-none font-semibold">
+        {count}
+      </span>
+    </button>
+  );
+}
+
+// Skeleton card matching the compact final grid card during loading.
 export function ReviewCardSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="flex min-h-64 animate-pulse flex-col justify-between gap-6 rounded-2xl border border-outline-variant bg-surface-lowest p-6"
+      className="flex min-h-44 animate-pulse flex-col justify-between gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-4"
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-3">
-          <span className="h-4 w-24 rounded bg-surface-container" />
-          <span className="h-6 w-24 rounded-full bg-surface-low" />
+          <span className="h-3.5 w-20 rounded bg-surface-container" />
+          <span className="h-5 w-20 rounded-full bg-surface-low" />
         </div>
         <span className="h-3 w-full rounded bg-surface-low" />
         <span className="h-3 w-5/6 rounded bg-surface-low" />
         <span className="h-3 w-2/3 rounded bg-surface-low" />
       </div>
-      <div className="flex items-center justify-between gap-3 border-t border-outline-variant pt-4">
-        <div className="flex items-center gap-3">
-          <span className="size-10 rounded-full bg-surface-container" />
-          <div className="flex flex-col gap-1.5">
-            <span className="h-3 w-24 rounded bg-surface-low" />
-            <span className="h-2.5 w-16 rounded bg-surface-low" />
+      <div className="flex items-center justify-between gap-3 border-t border-outline-variant pt-3">
+        <div className="flex items-center gap-2">
+          <span className="size-8 rounded-full bg-surface-container" />
+          <div className="flex flex-col gap-1">
+            <span className="h-2.5 w-20 rounded bg-surface-low" />
+            <span className="h-2 w-14 rounded bg-surface-low" />
           </div>
         </div>
-        <span className="h-2.5 w-16 rounded bg-surface-low" />
+        <span className="h-6 w-6 rounded bg-surface-low" />
       </div>
     </div>
   );
 }
 
-// Public approved review card shared by the home section and /reviews page.
+// Compact public approved review card shared by home section and /reviews page.
 export function ReviewCard({ review }: { review: Review }) {
   const meta = ROLE_META[review.role];
   const dateLabel = formatReviewDate(review.createdAt);
 
   return (
-    <article className="flex h-full flex-col justify-between gap-6 rounded-2xl border border-outline-variant bg-surface-lowest p-6">
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+    <article className="flex h-full flex-col justify-between gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-4">
+      <div className="flex flex-col gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
           {review.rating > 0 ? (
             <StarRating rating={review.rating} />
           ) : (
-            <span className="text-[11px] font-medium text-on-surface-variant">
+            <span className="text-[10px] font-medium text-on-surface-variant">
               Approved story
             </span>
           )}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <span
               className={cn(
-                "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                "rounded-full px-2 py-0.5 text-[10px] font-semibold",
                 meta.badgeClass,
               )}
             >
               {meta.label}
             </span>
             {review.bloodGroup && (
-              <span className="rounded-full border border-outline-variant bg-surface-low px-2 py-0.5 font-mono text-[11px] font-semibold text-primary">
+              <span className="rounded-full border border-outline-variant bg-surface-low px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary">
                 {review.bloodGroup}
               </span>
             )}
           </div>
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex gap-1.5">
           <Quote
-            className="size-6 text-outline-variant"
+            className="mt-0.5 size-4 shrink-0 text-outline-variant"
             aria-hidden="true"
           />
-          <p className="text-sm leading-relaxed text-foreground">
+          <p
+            className="line-clamp-4 text-[13px] leading-snug text-foreground"
+            title={review.text}
+          >
             {review.text || "No review text was provided."}
           </p>
         </div>
       </div>
 
-      <footer className="flex items-center justify-between gap-3 border-t border-outline-variant pt-4">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+      <footer className="flex items-center justify-between gap-2 border-t border-outline-variant pt-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
             {getReviewerInitials(review.name)}
           </span>
           <div className="min-w-0">
-            <p className="truncate font-heading text-sm font-bold text-foreground">
+            <p className="truncate font-heading text-xs font-bold text-foreground">
               {review.name}
             </p>
-            <p className="truncate text-xs text-on-surface-variant">
+            <p className="truncate text-[11px] text-on-surface-variant">
               {[review.district, meta.label].filter(Boolean).join(" • ")}
             </p>
           </div>
         </div>
-        {dateLabel && (
-          <span className="shrink-0 font-mono text-[11px] text-on-surface-variant">
-            {dateLabel}
-          </span>
-        )}
+        <div className="flex shrink-0 items-center gap-1.5">
+          {dateLabel && (
+            <span className="font-mono text-[10px] text-on-surface-variant">
+              {dateLabel}
+            </span>
+          )}
+          <ReviewLikeButton
+            key={`${review.id}:${review.liked}:${review.likeCount}`}
+            reviewId={review.id}
+            initialLiked={review.liked}
+            initialCount={review.likeCount}
+          />
+        </div>
       </footer>
     </article>
   );

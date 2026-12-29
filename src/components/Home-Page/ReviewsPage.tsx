@@ -18,6 +18,7 @@ import {
   ReviewCardSkeleton,
 } from "@/features/reviews/ReviewCard";
 import { ReviewFormDialog } from "@/features/reviews/ReviewFormDialog";
+import { getReviewVisitorId } from "@/features/reviews/visitor";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { getApprovedReviews } from "@/lib/api/Dashboard_Api";
 import type { ReviewRole } from "@/lib/types/review";
@@ -35,7 +36,12 @@ export function ReviewsPage() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const query = useApiQuery(`reviews:public:${filter}:${page}`, (signal) =>
-    getApprovedReviews(signal, { page, limit: PAGE_SIZE, role: filter }),
+    getApprovedReviews(signal, {
+      page,
+      limit: PAGE_SIZE,
+      role: filter,
+      visitorId: getReviewVisitorId(),
+    }),
   );
   const reviews = query.data?.items ?? [];
   const total = query.data?.meta.total ?? 0;

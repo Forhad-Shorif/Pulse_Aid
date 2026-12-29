@@ -12,6 +12,8 @@ export type Review = {
   bloodGroup: string;
   rating: number;
   text: string;
+  likeCount: number;
+  liked: boolean;
   createdAt: string;
 };
 

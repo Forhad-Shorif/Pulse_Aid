@@ -348,6 +348,8 @@ const toReviewBase = (raw: RawRecord): Review => {
     bloodGroup: pick(raw, "bloodGroup", "blood_group", "group"),
     rating,
     text: pick(raw, "review", "text", "message", "comment", "details"),
+    likeCount: Math.max(0, Math.round(Number(raw.likeCount) || 0)),
+    liked: raw.liked === true,
     createdAt: pick(raw, "createdAt", "date", "publishedAt"),
   };
 };
@@ -383,12 +385,14 @@ export async function getApprovedReviews(
     page?: number;
     limit?: number;
     role?: ReviewRole | "all";
+    visitorId?: string;
   } = {},
 ): Promise<PagedResult<Review>> {
   const path = withQuery("/reviews", {
     page: options.page ?? 1,
     limit: options.limit ?? 20,
     role: options.role && options.role !== "all" ? options.role : undefined,
+    visitorId: options.visitorId || undefined,
   });
   const { data, meta } = await apiFetchPage<unknown>(path, { signal });
   const items = mapList(data, toReview).filter(
@@ -418,6 +422,24 @@ export async function getReviewModerationQueue(
   return {
     items: mapList(data, toModerationReview),
     meta: toMeta(meta, Array.isArray(data) ? data.length : 0),
+  };
+}
+
+// What: toggles one review like for the current user/guest visitor.
+// Why: the heart control needs the fresh liked state and total count.
+// How: posts the browser visitor id; backend prefers auth user id when signed in.
+export async function toggleReviewLike(
+  reviewId: string,
+  visitorId: string,
+): Promise<{ liked: boolean; likeCount: number }> {
+  const data = await apiFetch<unknown>(
+    `/reviews/${encodeURIComponent(reviewId)}/like`,
+    { method: "POST", body: visitorId ? { visitorId } : {} },
+  );
+  const raw = asRecord(data);
+  return {
+    liked: raw.liked === true,
+    likeCount: Math.max(0, Math.round(Number(raw.likeCount) || 0)),
   };
 }
 

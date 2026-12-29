@@ -18,6 +18,7 @@ import {
   ReviewCardSkeleton,
 } from "@/features/reviews/ReviewCard";
 import { ReviewFormDialog } from "@/features/reviews/ReviewFormDialog";
+import { getReviewVisitorId } from "@/features/reviews/visitor";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { getApprovedReviews } from "@/lib/api/Dashboard_Api";
 import type { ReviewRole } from "@/lib/types/review";
@@ -32,7 +33,12 @@ export function CommunityReviews() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const query = useApiQuery(`home:approved-reviews:${filter}`, (signal) =>
-    getApprovedReviews(signal, { page: 1, limit: 3, role: filter }),
+    getApprovedReviews(signal, {
+      page: 1,
+      limit: 3,
+      role: filter,
+      visitorId: getReviewVisitorId(),
+    }),
   );
   const reviews = query.data?.items ?? [];
   const total = query.data?.meta.total ?? 0;
