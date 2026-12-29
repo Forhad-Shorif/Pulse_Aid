@@ -62,7 +62,7 @@ export function ContactForm() {
   }
 
   return (
-    <section id="contact" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16">
+    <section id="contact" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 md:py-10">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
         <div className="flex flex-col gap-6 lg:col-span-5">
           <div>

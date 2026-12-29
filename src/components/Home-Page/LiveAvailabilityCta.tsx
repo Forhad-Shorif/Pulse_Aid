@@ -11,7 +11,7 @@ export function LiveAvailabilityCta() {
   return (
     <section
       aria-labelledby="live-availability-cta-heading"
-      className="mx-auto max-w-7xl px-4 pb-12 sm:px-6"
+      className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 md:py-10"
     >
       <div className="flex flex-col gap-6 rounded-2xl border border-outline-variant bg-surface-lowest p-6 shadow-sm md:p-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">

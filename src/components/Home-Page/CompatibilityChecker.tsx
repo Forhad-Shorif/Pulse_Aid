@@ -73,7 +73,7 @@ export function CompatibilityChecker() {
       id="compatibility"
       className="border-y border-outline-variant bg-surface-low"
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 px-4 py-8 sm:px-6 md:gap-8 md:py-16 lg:grid-cols-12 lg:gap-10">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 px-4 py-6 sm:px-6 sm:py-8 md:gap-8 md:py-10 lg:grid-cols-12 lg:gap-10">
         <div className="flex flex-col gap-3 sm:gap-4 lg:col-span-5">
           <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-[32px] md:leading-10">
             Check blood compatibility before you donate

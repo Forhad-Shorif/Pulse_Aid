@@ -35,7 +35,7 @@ export function QuickSearch() {
       aria-label="Quick donor search"
       className="border-b border-outline-variant bg-surface-low"
     >
-      <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 sm:py-5">
+      <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 sm:py-4">
         <form
           onSubmit={handleSubmit}
           className="grid grid-cols-2 items-end gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3 shadow-sm sm:gap-4 sm:p-4 md:grid-cols-12 md:p-5"

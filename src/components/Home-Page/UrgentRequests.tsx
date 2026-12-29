@@ -92,7 +92,7 @@ export function UrgentRequests() {
   return (
     <section
       id="requests"
-      className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 md:py-16"
+      className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 md:py-10"
     >
       <div className="mb-5 flex flex-col justify-between gap-3 sm:mb-8 sm:gap-4 md:flex-row md:items-end">
         <div>

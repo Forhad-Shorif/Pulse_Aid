@@ -25,7 +25,7 @@ const IMPACT_STATS = [
 export function HeroBanner() {
   return (
     <section className="border-b border-outline-variant bg-surface-lowest dark:bg-linear-to-br dark:from-surface-lowest dark:via-background dark:to-surface-low">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-5 px-4 py-6 sm:gap-8 sm:px-6 sm:py-10 md:py-16 lg:grid-cols-12 lg:gap-10">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-5 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8 md:py-10 lg:grid-cols-12 lg:gap-10">
         <div className="flex flex-col gap-3.5 sm:gap-5 lg:col-span-6">
           <span className="inline-flex w-fit max-w-full items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-2.5 py-0.5 text-[10px] font-semibold text-foreground sm:px-3 sm:py-1 sm:text-[11px]">
             <ShieldCheck className="size-3 shrink-0 text-primary sm:size-3.5" aria-hidden="true" />

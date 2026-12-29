@@ -30,7 +30,7 @@ const PORTAL_LINKS = [
 export function PublicFooter() {
   return (
     <footer className="mt-auto border-t border-outline-variant bg-inverse-surface text-inverse-on-surface">
-      <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 pt-7 pb-6 sm:gap-8 sm:px-6 sm:pt-12 sm:pb-8">
+      <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 pt-7 pb-6 sm:gap-8 sm:px-6 sm:pt-10 sm:pb-6">
         {/* Emergency coordination banner */}
         <div className="flex flex-col justify-between gap-3 rounded-xl border border-inverse-outline/50 bg-inverse-surface p-4 sm:gap-5 sm:p-7 lg:flex-row lg:items-center">
           <div className="flex max-w-2xl flex-col gap-1.5 sm:gap-2">
