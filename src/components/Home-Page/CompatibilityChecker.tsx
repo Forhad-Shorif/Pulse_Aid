@@ -71,7 +71,7 @@ export function CompatibilityChecker() {
   return (
     <section
       id="compatibility"
-      className="border-y border-outline-variant bg-surface-low"
+      className="border-y border-outline-variant bg-surface-low dark:bg-surface-low/60"
     >
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 px-4 py-6 sm:px-6 sm:py-8 md:gap-8 md:py-10 lg:grid-cols-12 lg:gap-10">
         <div className="flex flex-col gap-3 md:gap-4 lg:col-span-5">

@@ -47,7 +47,7 @@ export function CommunityReviews() {
   return (
     <section
       id="reviews"
-      className="border-b border-outline-variant bg-surface-low"
+      className="border-b border-outline-variant bg-surface-low dark:bg-surface-low/60"
     >
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8 md:py-10">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">

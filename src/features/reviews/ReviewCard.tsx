@@ -192,7 +192,7 @@ export function ReviewCard({ review }: { review: Review }) {
   const dateLabel = formatReviewDate(review.createdAt);
 
   return (
-    <article className="flex h-full flex-col justify-between gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:gap-3 sm:p-4">
+    <article className="glow-card flex h-full flex-col justify-between gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:gap-3 sm:p-4">
       <div className="flex flex-col gap-2 sm:gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-1">
           {review.rating > 0 ? (

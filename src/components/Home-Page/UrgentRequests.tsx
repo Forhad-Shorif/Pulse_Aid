@@ -221,7 +221,7 @@ export function UrgentRequests() {
           {items.map((request) => (
             <article
               key={request.id}
-              className="flex h-full flex-col justify-between gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 transition-colors hover:border-primary/40 md:gap-4 md:rounded-2xl md:p-5"
+              className="glow-card flex h-full flex-col justify-between gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 hover:border-primary/40 md:gap-4 md:rounded-2xl md:p-5"
             >
               <div className="flex flex-col gap-2.5 md:gap-4">
                 <header className="flex items-start justify-between gap-2 md:gap-3">

@@ -33,7 +33,7 @@ export function QuickSearch() {
   return (
     <section
       aria-label="Quick donor search"
-      className="border-b border-outline-variant bg-surface-low"
+      className="border-b border-outline-variant bg-surface-low dark:bg-surface-low/60"
     >
       <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 sm:py-4">
         <form
