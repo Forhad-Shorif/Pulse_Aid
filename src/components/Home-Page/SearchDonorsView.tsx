@@ -64,14 +64,15 @@ type AppliedSearch = {
 };
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-outline-variant bg-surface-lowest px-3.5 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15";
+  "h-10 w-full min-w-0 rounded-lg border border-outline-variant bg-surface-lowest px-2.5 text-xs text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 sm:px-3 md:h-11 md:rounded-xl md:px-3.5 md:text-sm";
 
-const labelClass = "flex flex-col gap-1.5 text-xs font-semibold text-foreground";
+const labelClass =
+  "flex min-w-0 flex-col gap-1 text-[11px] font-semibold text-foreground sm:gap-1.5 sm:text-xs";
 
 const DEFAULT_DISTRICT_ID = getDistrictByName("Dhaka")?.id ?? "";
 
 const secondaryBtn =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface-lowest px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-surface-low";
+  "inline-flex items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2 text-[11px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-surface-low sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-sm";
 
 // Safe registered donor card: shows consented profile fields only. Contact
 // details stay private here and are shared through Live Availability instead.
@@ -312,24 +313,24 @@ function SearchDonorsContent({
   }
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-10 pb-20 sm:px-6 md:py-12">
-      <div className="flex flex-col gap-7">
+    <section className="mx-auto w-full max-w-7xl px-4 py-6 pb-12 sm:px-6 sm:py-8 sm:pb-16 md:py-10 md:pb-20">
+      <div className="flex flex-col gap-4 sm:gap-5 md:gap-7">
         <header className="max-w-3xl">
-          <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl sm:leading-tight">
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl sm:leading-tight md:text-4xl">
             Search verified blood donors
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-on-surface-variant md:text-base">
+          <p className="mt-1.5 text-[13px] leading-relaxed text-on-surface-variant sm:mt-2 sm:text-sm md:text-base">
             Select a blood group, district, and upazila to find eligible donors
             near your hospital, or browse live donor availability posts.
           </p>
         </header>
 
         {/* Mode tabs */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3 sm:gap-4">
           <div
             role="tablist"
             aria-label="Donor search mode"
-            className="inline-flex w-fit max-w-full overflow-x-auto rounded-xl border border-outline-variant bg-surface-low p-1"
+            className="grid w-full grid-cols-2 rounded-lg border border-outline-variant bg-surface-low p-1 sm:inline-flex sm:w-fit sm:rounded-xl"
           >
             {(
               [
@@ -346,7 +347,7 @@ function SearchDonorsContent({
                   aria-selected={active}
                   onClick={() => setMode(tab.id)}
                   className={cn(
-                    "shrink-0 rounded-lg px-4 py-2 text-sm font-semibold transition-colors",
+                    "shrink-0 rounded-md px-2 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors sm:rounded-lg sm:px-4 sm:py-2 sm:text-sm",
                     active
                       ? "border border-outline-variant bg-surface-lowest text-primary shadow-sm"
                       : "text-on-surface-variant hover:text-foreground",
@@ -361,13 +362,13 @@ function SearchDonorsContent({
           {/* Search form card */}
           <form
             onSubmit={runSearch}
-            className="flex flex-col gap-5 rounded-2xl border border-outline-variant bg-surface-lowest p-5 sm:p-6"
+            className="flex flex-col gap-3.5 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 sm:gap-4 sm:rounded-2xl sm:p-5 md:gap-5 md:p-6"
           >
-            <div className="flex flex-col gap-2">
-              <span className="text-xs font-semibold text-on-surface-variant">
+            <div className="flex flex-col gap-1.5 sm:gap-2">
+              <span className="text-[11px] font-semibold text-on-surface-variant sm:text-xs">
                 Quick select blood group
               </span>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
                 {BLOOD_GROUPS.map((group) => {
                   const active = bloodGroup === group;
                   return (
@@ -377,7 +378,7 @@ function SearchDonorsContent({
                       onClick={() => setBloodGroup(group)}
                       aria-pressed={active}
                       className={cn(
-                        "rounded-full border px-3.5 py-1.5 font-mono text-xs font-semibold transition-colors",
+                        "rounded-full border px-2 py-1.5 font-mono text-[11px] font-semibold transition-colors sm:px-3.5 sm:text-xs",
                         active
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-outline-variant bg-surface-low text-foreground hover:border-primary/40",
@@ -390,9 +391,9 @@ function SearchDonorsContent({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4 lg:gap-4">
               <label className={labelClass}>
-                Blood Group
+                <span>Blood Group</span>
                 <select
                   value={bloodGroup}
                   onChange={(event) =>
@@ -409,7 +410,7 @@ function SearchDonorsContent({
               </label>
 
               <label className={labelClass}>
-                District
+                <span>District</span>
                 <DistrictSelect
                   value={district}
                   onChange={selectDistrict}
@@ -419,8 +420,8 @@ function SearchDonorsContent({
                 />
               </label>
 
-              <label className={labelClass}>
-                Upazila
+              <label className={`${labelClass} col-span-2 sm:col-span-1`}>
+                <span>Upazila</span>
                 <UpazilaSelect
                   districtId={district === "all" ? "" : district}
                   value={upazila}
@@ -431,28 +432,28 @@ function SearchDonorsContent({
                 />
               </label>
 
-              <div className="flex items-end">
+              <div className="col-span-2 flex items-end sm:col-span-1">
                 <button
                   type="submit"
-                  className="pulse-btn inline-flex h-11 w-full items-center justify-center gap-2 text-sm font-semibold"
+                  className="pulse-btn inline-flex h-10 w-full items-center justify-center gap-1.5 text-xs font-semibold md:h-11 md:gap-2 md:text-sm"
                 >
-                  <Search className="size-4" aria-hidden="true" />
+                  <Search className="size-3.5 md:size-4" aria-hidden="true" />
                   Search Donors
                 </button>
               </div>
             </div>
 
-            <div className="flex flex-col gap-2 border-t border-outline-variant pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-on-surface-variant">
+            <div className="flex flex-col gap-1.5 border-t border-outline-variant pt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:pt-4">
+              <label className="inline-flex cursor-pointer items-start gap-1.5 text-[11px] leading-snug text-on-surface-variant sm:items-center sm:gap-2 sm:text-xs md:text-sm">
                 <input
                   type="checkbox"
                   checked={includeCompatible}
                   onChange={(event) => setIncludeCompatible(event.target.checked)}
-                  className="size-4 rounded border-outline-variant accent-[var(--primary)]"
+                  className="mt-0.5 size-3.5 shrink-0 rounded border-outline-variant accent-[var(--primary)] sm:mt-0 sm:size-4"
                 />
                 Include compatible universal donors (e.g., O-)
               </label>
-              <p className="text-xs font-medium text-primary">
+              <p className="text-[10px] font-medium text-primary sm:text-xs">
                 {compatibilityHint}
               </p>
             </div>
@@ -463,15 +464,15 @@ function SearchDonorsContent({
         {mode === "registered" && (
           <div ref={resultsRef} className="scroll-mt-24">
             {!applied ? (
-              <div className="flex flex-col items-center gap-4 rounded-2xl border border-outline-variant bg-surface-lowest px-6 py-12 text-center md:py-16">
-                <span className="grid size-14 place-items-center rounded-full bg-surface-low text-primary">
-                  <UserSearch className="size-6" aria-hidden="true" />
+              <div className="flex flex-col items-center gap-3 rounded-xl border border-outline-variant bg-surface-lowest px-4 py-8 text-center sm:gap-4 sm:rounded-2xl sm:px-6 sm:py-10 md:py-14">
+                <span className="grid size-12 place-items-center rounded-full bg-surface-low text-primary sm:size-14">
+                  <UserSearch className="size-5 sm:size-6" aria-hidden="true" />
                 </span>
                 <div className="max-w-md">
-                  <h2 className="font-heading text-xl font-bold text-foreground">
+                  <h2 className="font-heading text-lg font-bold text-foreground sm:text-xl">
                     Ready to find a donor
                   </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-on-surface-variant">
+                  <p className="mt-1 text-[13px] leading-relaxed text-on-surface-variant sm:mt-1.5 sm:text-sm">
                     Select a blood group and location above, then click{" "}
                     <strong className="text-foreground">Search Donors</strong> —
                     or try a quick preset below.
@@ -502,15 +503,15 @@ function SearchDonorsContent({
                 onRetry={registeredQuery.refetch}
               />
             ) : registeredResults.length === 0 ? (
-              <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-outline-variant bg-surface-lowest px-6 py-12 text-center">
-                <span className="grid size-12 place-items-center rounded-full bg-surface-container text-primary">
-                  <Search className="size-5" aria-hidden="true" />
+              <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-outline-variant bg-surface-lowest px-4 py-8 text-center sm:gap-4 sm:rounded-2xl sm:px-6 sm:py-10">
+                <span className="grid size-11 place-items-center rounded-full bg-surface-container text-primary sm:size-12">
+                  <Search className="size-4 sm:size-5" aria-hidden="true" />
                 </span>
                 <div className="max-w-md">
-                  <h2 className="font-heading text-lg font-bold text-foreground">
+                  <h2 className="font-heading text-base font-bold text-foreground sm:text-lg">
                     No matching donors found
                   </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-on-surface-variant">
+                  <p className="mt-1 text-xs leading-relaxed text-on-surface-variant sm:mt-1.5 sm:text-sm">
                     No consented registered donors match {applied.bloodGroup} in{" "}
                     {applied.district === "all"
                       ? "any district"
@@ -534,20 +535,20 @@ function SearchDonorsContent({
                   <button
                     type="button"
                     onClick={resetSearch}
-                    className="pulse-btn inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold"
+                    className="pulse-btn inline-flex items-center justify-center px-4 py-2 text-[11px] font-semibold sm:px-5 sm:py-2.5 sm:text-sm"
                   >
                     Reset Search
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col gap-5">
-                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-3 sm:gap-5">
+                <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center sm:gap-3">
                   <div>
-                    <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground">
+                    <h2 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                       Matching donors
                     </h2>
-                    <p className="mt-0.5 text-sm text-on-surface-variant">
+                    <p className="mt-0.5 text-xs text-on-surface-variant sm:text-sm">
                       Showing {registeredResults.length}
                       {registeredTotal > registeredResults.length
                         ? ` of ${registeredTotal}`
@@ -578,13 +579,13 @@ function SearchDonorsContent({
 
         {/* Live availability tab */}
         {mode === "availability" && (
-          <div className="flex flex-col gap-5">
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 sm:gap-5">
+            <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center sm:gap-3">
               <div>
-                <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground">
+                <h2 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                   Nearby donors ready to donate
                 </h2>
-                <p className="mt-0.5 text-sm text-on-surface-variant">
+                <p className="mt-0.5 text-xs text-on-surface-variant sm:text-sm">
                   Showing {availabilityResults.length} live availability{" "}
                   {availabilityResults.length === 1 ? "post" : "posts"} — active
                   donors who consented to share direct contact details
@@ -600,15 +601,15 @@ function SearchDonorsContent({
                 onRetry={availabilityQuery.refetch}
               />
             ) : availabilityResults.length === 0 ? (
-              <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-outline-variant bg-surface-lowest px-6 py-12 text-center">
-                <span className="grid size-12 place-items-center rounded-full bg-surface-container text-primary">
-                  <Search className="size-5" aria-hidden="true" />
+              <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-outline-variant bg-surface-lowest px-4 py-8 text-center sm:gap-4 sm:rounded-2xl sm:px-6 sm:py-10">
+                <span className="grid size-11 place-items-center rounded-full bg-surface-container text-primary sm:size-12">
+                  <Search className="size-4 sm:size-5" aria-hidden="true" />
                 </span>
                 <div className="max-w-md">
-                  <h2 className="font-heading text-lg font-bold text-foreground">
+                  <h2 className="font-heading text-base font-bold text-foreground sm:text-lg">
                     No live availability posts match your filter
                   </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-on-surface-variant">
+                  <p className="mt-1 text-xs leading-relaxed text-on-surface-variant sm:mt-1.5 sm:text-sm">
                     Try a different blood group or district, or browse all live
                     donor availability posts.
                   </p>
@@ -628,7 +629,7 @@ function SearchDonorsContent({
                   </button>
                   <Link
                     href="/live-availability"
-                    className="pulse-btn inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold"
+                    className="pulse-btn inline-flex items-center justify-center px-4 py-2 text-[11px] font-semibold sm:px-5 sm:py-2.5 sm:text-sm"
                   >
                     View Live Availability
                   </Link>
