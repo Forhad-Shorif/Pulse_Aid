@@ -9,21 +9,11 @@ import {
   formatCompatibilityGroups,
 } from "@/lib/constants/blood";
 import type { BloodGroup } from "@/lib/types/blood-group";
+import { cn } from "@/lib/utils";
 
-const GROUP_LABELS: Record<BloodGroup, string> = {
-  "O+": "O+ (Common Donor)",
-  "O-": "O- (Universal Donor)",
-  "A+": "A+",
-  "A-": "A-",
-  "B+": "B+",
-  "B-": "B-",
-  "AB+": "AB+ (Universal Recipient)",
-  "AB-": "AB-",
-};
-
-// What: compact compatibility select used inside the Services & Safety Guide.
-// Why: mirrors the Figma guide's blood-group dropdown without duplicating the
-// compatibility matrix on the safety page.
+// What: compact compatibility picker used inside the Services & Safety Guide.
+// Why: tap-friendly blood-group chips work better than a small dropdown on
+// mobile while keeping the shared compatibility data as the single source.
 // How: holds the selected group in local state and renders the shared
 // CAN_DONATE_TO / CAN_RECEIVE_FROM values in two summary boxes.
 export function SafetyGuideCompatibility() {
@@ -31,43 +21,57 @@ export function SafetyGuideCompatibility() {
 
   return (
     <>
-      <div className="flex flex-col gap-4 border-b border-outline-variant pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-outline-variant pb-3 sm:gap-4 sm:pb-4">
         <div>
-          <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground">
+          <h2 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Blood Compatibility Guide
           </h2>
-          <p className="mt-0.5 text-sm text-on-surface-variant">
+          <p className="mt-0.5 text-xs text-on-surface-variant sm:text-sm">
             Select a blood group to see who it can donate to and receive from.
           </p>
         </div>
-        <select
+        <div
+          role="radiogroup"
           aria-label="Select blood group"
-          value={selected}
-          onChange={(event) => setSelected(event.target.value as BloodGroup)}
-          className="h-11 rounded-xl border border-outline-variant bg-surface-lowest px-4 font-mono text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
+          className="grid grid-cols-4 gap-1.5 sm:grid-cols-8 sm:gap-2"
         >
-          {BLOOD_GROUPS.map((group) => (
-            <option key={group} value={group}>
-              {GROUP_LABELS[group]}
-            </option>
-          ))}
-        </select>
+          {BLOOD_GROUPS.map((group) => {
+            const active = selected === group;
+            return (
+              <button
+                key={group}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setSelected(group)}
+                className={cn(
+                  "min-h-9 rounded-lg border py-2 font-mono text-xs font-semibold transition-colors sm:rounded-xl sm:text-sm",
+                  active
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-outline-variant bg-surface-low text-foreground hover:border-primary/50",
+                )}
+              >
+                {group}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="flex flex-col gap-1.5 rounded-xl border border-outline-variant bg-surface-low p-5">
-          <span className="text-xs font-semibold text-on-surface-variant">
+      <div className="grid grid-cols-1 gap-2.5 sm:gap-4 md:grid-cols-2">
+        <div className="flex flex-col gap-1 rounded-xl border border-outline-variant bg-surface-low p-3.5 sm:gap-1.5 sm:p-5">
+          <span className="text-[11px] font-semibold text-on-surface-variant sm:text-xs">
             Can Donate Blood To
           </span>
-          <span className="font-mono text-base font-semibold text-primary">
+          <span className="font-mono text-sm font-semibold text-primary sm:text-base">
             {formatCompatibilityGroups(CAN_DONATE_TO[selected])}
           </span>
         </div>
-        <div className="flex flex-col gap-1.5 rounded-xl border border-outline-variant bg-surface-low p-5">
-          <span className="text-xs font-semibold text-on-surface-variant">
+        <div className="flex flex-col gap-1 rounded-xl border border-outline-variant bg-surface-low p-3.5 sm:gap-1.5 sm:p-5">
+          <span className="text-[11px] font-semibold text-on-surface-variant sm:text-xs">
             Can Receive Blood From
           </span>
-          <span className="font-mono text-base font-semibold text-success">
+          <span className="font-mono text-sm font-semibold text-success sm:text-base">
             {formatCompatibilityGroups(CAN_RECEIVE_FROM[selected])}
           </span>
         </div>
