@@ -109,7 +109,7 @@ export function ContactForm() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-outline-variant bg-surface-lowest p-5 sm:p-7 lg:col-span-7">
+        <div className="rounded-2xl border border-outline-variant bg-surface-lowest p-4 sm:p-5 md:p-7 lg:col-span-7">
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="flex flex-col gap-1.5">

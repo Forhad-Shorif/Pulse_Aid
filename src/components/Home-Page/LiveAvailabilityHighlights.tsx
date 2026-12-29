@@ -36,7 +36,7 @@ export function LiveAvailabilityHighlights({
   return (
     <ul
       aria-label="Why these donors are ready to help"
-      className={`grid grid-cols-1 gap-3 sm:grid-cols-3 ${className}`}
+      className={`grid grid-cols-1 gap-3 md:grid-cols-3 ${className}`}
     >
       {HIGHLIGHTS.map((item) => {
         const Icon = item.icon;

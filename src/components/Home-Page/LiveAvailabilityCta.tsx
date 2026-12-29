@@ -25,7 +25,7 @@ export function LiveAvailabilityCta() {
             </span>
             <h2
               id="live-availability-cta-heading"
-              className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+              className="font-heading text-2xl font-bold tracking-tight text-foreground md:text-3xl"
             >
               Live Donor Availability
             </h2>
@@ -37,7 +37,7 @@ export function LiveAvailabilityCta() {
 
           <Link
             href="/live-availability"
-            className="pulse-btn inline-flex shrink-0 items-center justify-center gap-2 self-start px-6 py-3 text-sm font-semibold md:self-center"
+            className="pulse-btn inline-flex shrink-0 items-center justify-center gap-2 self-start px-4 py-2.5 text-xs font-semibold sm:px-5 md:self-center md:px-6 md:py-3 md:text-sm"
           >
             <Radio className="size-4" aria-hidden="true" />
             View Live Availability

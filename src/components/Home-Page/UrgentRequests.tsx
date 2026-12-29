@@ -44,9 +44,9 @@ function RequestCardSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="flex h-full flex-col justify-between gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 sm:gap-4 sm:rounded-2xl sm:p-5"
+      className="flex h-full flex-col justify-between gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 md:gap-4 md:rounded-2xl md:p-5"
     >
-      <div className="flex animate-pulse flex-col gap-2.5 sm:gap-4">
+      <div className="flex animate-pulse flex-col gap-2.5 md:gap-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-1 flex-col gap-2">
             <span className="h-4 w-2/3 rounded bg-surface-container" />
@@ -57,7 +57,7 @@ function RequestCardSkeleton() {
         <span className="h-3 w-3/4 rounded bg-surface-low" />
         <span className="h-3 w-1/2 rounded bg-surface-low" />
       </div>
-      <div className="flex items-center justify-between gap-2 border-t border-outline-variant pt-2.5 sm:gap-3 sm:pt-4">
+      <div className="flex items-center justify-between gap-2 border-t border-outline-variant pt-2.5 md:gap-3 md:pt-4">
         <span className="h-6 w-20 rounded-full bg-surface-low" />
         <span className="h-8 w-24 rounded-lg bg-surface-container" />
       </div>
@@ -67,11 +67,11 @@ function RequestCardSkeleton() {
 
 // What: featured urgent blood request preview from the latest Figma home page.
 // Why: shows real verified pending requests and a live need pulse instead of fake cards.
-// How: fetches `/requests?status=pending&limit=3` via the shared query hook and
+// How: fetches `/requests?status=pending&limit=4` via the shared query hook and
 // renders loading, error/retry, empty, and data states with safe public fields only.
 export function UrgentRequests() {
   const query = useApiQuery("home:urgent-requests", (signal) =>
-    getAllRequests({ status: "pending", page: 1, limit: 3 }, signal),
+    getAllRequests({ status: "pending", page: 1, limit: 4 }, signal),
   );
 
   const items = useMemo(() => query.data?.items ?? [], [query.data]);
@@ -94,9 +94,9 @@ export function UrgentRequests() {
       id="requests"
       className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 md:py-10"
     >
-      <div className="mb-5 flex flex-col justify-between gap-3 sm:mb-8 sm:gap-4 md:flex-row md:items-end">
+      <div className="mb-5 flex flex-col justify-between gap-3 sm:mb-6 sm:gap-4 md:mb-8 md:flex-row md:items-end">
         <div>
-          <h2 className="mb-1 font-heading text-2xl font-bold tracking-tight text-foreground sm:mb-1.5 sm:text-[32px] sm:leading-10">
+          <h2 className="mb-1 font-heading text-2xl font-bold tracking-tight text-foreground sm:mb-1.5 md:text-[32px] md:leading-10">
             Urgent blood requests
           </h2>
           <p className="text-[13px] text-on-surface-variant sm:text-sm md:text-base">
@@ -106,7 +106,7 @@ export function UrgentRequests() {
         </div>
         <Link
           href="/donation-requests"
-          className="pulse-btn inline-flex shrink-0 items-center justify-center gap-1.5 self-start px-4 py-2 text-xs font-semibold sm:gap-2 sm:px-6 sm:py-3 sm:text-sm md:self-auto"
+          className="pulse-btn inline-flex shrink-0 items-center justify-center gap-1.5 self-start px-4 py-2 text-xs font-semibold md:gap-2 md:px-6 md:py-3 md:text-sm md:self-auto"
         >
           View all pending requests
           <ArrowRight className="size-4" aria-hidden="true" />
@@ -114,10 +114,10 @@ export function UrgentRequests() {
       </div>
 
       {/* Live Blood Need Pulse derived from fetched pending requests */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:mb-8 sm:gap-4 sm:rounded-2xl sm:p-4">
-        <div className="flex items-center gap-2 sm:gap-2.5">
-          <Activity className="size-4 text-primary sm:size-5" aria-hidden="true" />
-          <h3 className="text-xs font-semibold text-foreground sm:text-sm">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:mb-6 md:mb-8 md:gap-4 md:rounded-2xl md:p-4">
+        <div className="flex items-center gap-2 md:gap-2.5">
+          <Activity className="size-4 text-primary md:size-5" aria-hidden="true" />
+          <h3 className="text-xs font-semibold text-foreground md:text-sm">
             Live Blood Need Pulse
           </h3>
         </div>
@@ -161,8 +161,9 @@ export function UrgentRequests() {
         <div
           aria-label="Loading urgent blood requests"
           aria-busy="true"
-          className="grid grid-cols-1 items-stretch gap-3 sm:gap-5 md:grid-cols-3"
+          className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-3 md:gap-4 lg:grid-cols-4"
         >
+          <RequestCardSkeleton />
           <RequestCardSkeleton />
           <RequestCardSkeleton />
           <RequestCardSkeleton />
@@ -216,45 +217,45 @@ export function UrgentRequests() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 items-stretch gap-3 sm:gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-3 md:gap-4 lg:grid-cols-4">
           {items.map((request) => (
             <article
               key={request.id}
-              className="flex h-full flex-col justify-between gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 transition-colors hover:border-primary/40 sm:gap-4 sm:rounded-2xl sm:p-5"
+              className="flex h-full flex-col justify-between gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 transition-colors hover:border-primary/40 md:gap-4 md:rounded-2xl md:p-5"
             >
-              <div className="flex flex-col gap-2.5 sm:gap-4">
-                <header className="flex items-start justify-between gap-2 sm:gap-3">
+              <div className="flex flex-col gap-2.5 md:gap-4">
+                <header className="flex items-start justify-between gap-2 md:gap-3">
                   <div className="min-w-0">
-                    <h3 className="truncate font-heading text-sm font-bold text-foreground sm:text-base">
+                    <h3 className="truncate font-heading text-sm font-bold text-foreground md:text-base">
                       {request.recipientName || "Blood request"}
                     </h3>
-                    <p className="mt-0.5 truncate text-[11px] text-on-surface-variant sm:text-xs">
+                    <p className="mt-0.5 truncate text-[11px] text-on-surface-variant md:text-xs">
                       {request.hospitalName || "Hospital not specified"}
                     </p>
                   </div>
                   {request.bloodGroup && (
-                    <span className="shrink-0 rounded-full border border-outline-variant bg-surface-low px-2 py-0.5 font-mono text-[10px] font-semibold text-primary sm:px-3 sm:py-1 sm:text-[11px]">
+                    <span className="shrink-0 rounded-full border border-outline-variant bg-surface-low px-2 py-0.5 font-mono text-[10px] font-semibold text-primary md:px-3 md:py-1 md:text-[11px]">
                       {request.bloodGroup}
                     </span>
                   )}
                 </header>
 
-                <div className="flex flex-col gap-1 text-on-surface-variant sm:gap-1.5 sm:text-sm">
-                  <span className="inline-flex items-start gap-1 sm:gap-1.5">
+                <div className="flex flex-col gap-1 text-on-surface-variant md:gap-1.5 md:text-sm">
+                  <span className="inline-flex items-start gap-1 md:gap-1.5">
                     <MapPin
-                      className="mt-0.5 size-3.5 shrink-0 sm:size-4"
+                      className="mt-0.5 size-3.5 shrink-0 md:size-4"
                       aria-hidden="true"
                     />
-                    <span className="flex flex-col text-[11px] leading-snug sm:text-xs">
+                    <span className="flex flex-col text-[11px] leading-snug md:text-xs">
                       <span className="font-medium text-foreground">
                         {request.upazila || "—"}
                       </span>
                       <span>{request.district || "—"}</span>
                     </span>
                   </span>
-                  <span className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums sm:gap-1.5 sm:text-xs">
+                  <span className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums md:gap-1.5 md:text-xs">
                     <CalendarClock
-                      className="size-3.5 shrink-0 sm:size-4"
+                      className="size-3.5 shrink-0 md:size-4"
                       aria-hidden="true"
                     />
                     {formatScheduleLabel(
@@ -265,16 +266,16 @@ export function UrgentRequests() {
                 </div>
               </div>
 
-              <footer className="flex items-center justify-between gap-2 border-t border-outline-variant pt-2.5 sm:gap-3 sm:pt-4">
-                <span className="inline-flex items-center rounded-full bg-warning-container px-2 py-0.5 text-[10px] font-semibold text-on-warning-container sm:px-2.5 sm:text-[11px]">
+              <footer className="flex items-center justify-between gap-2 border-t border-outline-variant pt-2.5 md:gap-3 md:pt-4">
+                <span className="inline-flex items-center rounded-full bg-warning-container px-2 py-0.5 text-[10px] font-semibold text-on-warning-container md:px-2.5 md:text-[11px]">
                   {request.status === "pending" ? "Pending" : request.status}
                 </span>
                 <Link
                   href={`/donation-requests/${encodeURIComponent(request.id)}`}
-                  className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-[11px] font-semibold text-primary-foreground shadow-sm shadow-primary/25 transition-all hover:bg-primary/90 hover:shadow-md hover:shadow-primary/30 sm:gap-1.5 sm:px-4 sm:py-2 sm:text-xs"
+                  className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-[11px] font-semibold text-primary-foreground shadow-sm shadow-primary/25 transition-all hover:bg-primary/90 hover:shadow-md hover:shadow-primary/30 md:gap-1.5 md:px-4 md:py-2 md:text-xs"
                 >
                   View Details
-                  <ArrowRight className="size-3 sm:size-3.5" aria-hidden="true" />
+                  <ArrowRight className="size-3 md:size-3.5" aria-hidden="true" />
                 </Link>
               </footer>
             </article>

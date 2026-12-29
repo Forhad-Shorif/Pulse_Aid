@@ -17,7 +17,7 @@ export function HeroPrimaryAction() {
     return (
       <span
         aria-hidden="true"
-        className="inline-block h-10 w-full animate-pulse rounded-xl bg-surface-container sm:h-[46px] sm:w-40"
+        className="inline-block h-10 w-full animate-pulse rounded-xl bg-surface-container sm:h-10 sm:w-36 md:h-[46px] md:w-40"
       />
     );
   }
@@ -26,7 +26,7 @@ export function HeroPrimaryAction() {
     return (
       <Link
         href="/donation-requests"
-        className="pulse-btn inline-flex w-full items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold sm:w-auto sm:gap-2 sm:px-6 sm:py-3 sm:text-sm"
+        className="pulse-btn inline-flex w-full items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold sm:w-auto sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm md:px-6 md:py-3"
       >
         <Droplet className="size-3.5 sm:size-4" fill="currentColor" aria-hidden="true" />
         Donate Blood
@@ -37,7 +37,7 @@ export function HeroPrimaryAction() {
   return (
     <Link
       href="/register"
-      className="pulse-btn inline-flex w-full items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold sm:w-auto sm:gap-2 sm:px-6 sm:py-3 sm:text-sm"
+      className="pulse-btn inline-flex w-full items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold sm:w-auto sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm md:px-6 md:py-3"
     >
       <HeartHandshake className="size-3.5 sm:size-4" aria-hidden="true" />
       Join as a Donor

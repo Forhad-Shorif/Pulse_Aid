@@ -13,7 +13,7 @@ import {
 import type { BloodGroup } from "@/lib/types/blood-group";
 
 const inputClass =
-  "h-9 w-full min-w-0 rounded-lg border border-outline-variant bg-surface-lowest px-2 font-mono text-xs text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 sm:h-10 sm:px-2.5 sm:text-sm";
+  "h-9 w-full min-w-0 rounded-lg border border-outline-variant bg-surface-lowest px-2 font-mono text-xs text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 md:h-10 md:px-2.5 md:text-sm";
 
 // What: interactive blood compatibility selector + informational eligibility check.
 // Why: mirrors the Figma home section while keeping medical guidance non-definitive.
@@ -74,8 +74,8 @@ export function CompatibilityChecker() {
       className="border-y border-outline-variant bg-surface-low"
     >
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 px-4 py-6 sm:px-6 sm:py-8 md:gap-8 md:py-10 lg:grid-cols-12 lg:gap-10">
-        <div className="flex flex-col gap-3 sm:gap-4 lg:col-span-5">
-          <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-[32px] md:leading-10">
+        <div className="flex flex-col gap-3 md:gap-4 lg:col-span-5">
+          <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground md:text-[32px] md:leading-10">
             Check blood compatibility before you donate
           </h2>
           <p className="text-[13px] leading-relaxed text-on-surface-variant sm:text-sm md:text-base">
@@ -84,20 +84,20 @@ export function CompatibilityChecker() {
           </p>
 
           {/* Informational eligibility check */}
-          <div className="flex flex-col gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:gap-3 sm:p-5">
+          <div className="flex flex-col gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3 md:gap-3 md:p-5">
             <div className="flex items-center gap-2">
-              <ClipboardCheck className="size-4 text-primary sm:size-5" aria-hidden="true" />
-              <h3 className="font-heading text-sm font-semibold text-foreground sm:text-base">
+              <ClipboardCheck className="size-4 text-primary md:size-5" aria-hidden="true" />
+              <h3 className="font-heading text-sm font-semibold text-foreground md:text-base">
                 Can I Donate Today? (30s Check)
               </h3>
             </div>
 
             <form
               onSubmit={handleEligibilityCheck}
-              className="grid grid-cols-3 gap-2 pt-0.5 sm:gap-3 sm:pt-1"
+              className="grid grid-cols-3 gap-2 pt-0.5 md:gap-3 md:pt-1"
             >
-              <label className="flex min-w-0 flex-col gap-1 sm:gap-1.5">
-                <span className="text-[10px] leading-tight font-semibold text-on-surface-variant sm:text-[11px]">
+              <label className="flex min-w-0 flex-col gap-1 md:gap-1.5">
+                <span className="text-[10px] leading-tight font-semibold text-on-surface-variant md:text-[11px]">
                   Age (yrs)
                 </span>
                 <input
@@ -110,8 +110,8 @@ export function CompatibilityChecker() {
                   className={inputClass}
                 />
               </label>
-              <label className="flex min-w-0 flex-col gap-1 sm:gap-1.5">
-                <span className="text-[10px] leading-tight font-semibold text-on-surface-variant sm:text-[11px]">
+              <label className="flex min-w-0 flex-col gap-1 md:gap-1.5">
+                <span className="text-[10px] leading-tight font-semibold text-on-surface-variant md:text-[11px]">
                   Weight (kg)
                 </span>
                 <input
@@ -124,8 +124,8 @@ export function CompatibilityChecker() {
                   className={inputClass}
                 />
               </label>
-              <label className="flex min-w-0 flex-col gap-1 sm:gap-1.5">
-                <span className="text-[10px] leading-tight font-semibold text-on-surface-variant sm:text-[11px]">
+              <label className="flex min-w-0 flex-col gap-1 md:gap-1.5">
+                <span className="text-[10px] leading-tight font-semibold text-on-surface-variant md:text-[11px]">
                   Days Since Last
                 </span>
                 <input
@@ -140,21 +140,21 @@ export function CompatibilityChecker() {
               </label>
               <button
                 type="submit"
-                className="col-span-3 mt-0.5 inline-flex h-9 w-full items-center justify-center rounded-lg border border-outline-variant bg-surface-low px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-surface-container sm:mt-1 sm:h-10 sm:px-4 sm:text-sm"
+                className="col-span-3 mt-0.5 inline-flex h-9 w-full items-center justify-center rounded-lg border border-outline-variant bg-surface-low px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-surface-container md:mt-1 md:h-10 md:px-4 md:text-sm"
               >
                 Check General Guidance
               </button>
             </form>
 
-            <div className="min-h-0 sm:min-h-[6.5rem] lg:min-h-[5.5rem]">
+            <div className="min-h-0 md:min-h-[6.5rem] lg:min-h-[5.5rem]">
               {checkResult ? (
                 <div
                   role="status"
                   aria-live="polite"
                   className={
                     checkResult.tone === "ok"
-                      ? "flex items-start gap-2 rounded-lg bg-success-container p-2.5 text-[11px] leading-relaxed text-on-success-container sm:p-3 sm:text-xs"
-                      : "flex items-start gap-2 rounded-lg bg-warning-container p-2.5 text-[11px] leading-relaxed text-on-warning-container sm:p-3 sm:text-xs"
+                      ? "flex items-start gap-2 rounded-lg bg-success-container p-2.5 text-[11px] leading-relaxed text-on-success-container md:p-3 md:text-xs"
+                      : "flex items-start gap-2 rounded-lg bg-warning-container p-2.5 text-[11px] leading-relaxed text-on-warning-container md:p-3 md:text-xs"
                   }
                 >
                   {checkResult.tone === "ok" ? (
@@ -165,7 +165,7 @@ export function CompatibilityChecker() {
                   <span>{checkResult.text}</span>
                 </div>
               ) : (
-                <div className="flex items-start gap-2 rounded-lg border border-dashed border-outline-variant bg-surface-low/60 p-2.5 text-[11px] leading-relaxed text-on-surface-variant sm:p-3 sm:text-xs">
+                <div className="flex items-start gap-2 rounded-lg border border-dashed border-outline-variant bg-surface-low/60 p-2.5 text-[11px] leading-relaxed text-on-surface-variant md:p-3 md:text-xs">
                   <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   <span>
                     Enter your age, weight and last donation gap, then press
@@ -175,7 +175,7 @@ export function CompatibilityChecker() {
               )}
             </div>
 
-            <p className="flex items-start gap-1.5 text-[10px] leading-relaxed text-on-surface-variant sm:text-[11px]">
+            <p className="flex items-start gap-1.5 text-[10px] leading-relaxed text-on-surface-variant md:text-[11px]">
               <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
               Informational only — this is not medical clearance. Hospital blood
               bank screening decides final eligibility.
@@ -184,10 +184,10 @@ export function CompatibilityChecker() {
         </div>
 
         {/* Compatibility matrix card */}
-        <div className="flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 sm:gap-6 sm:rounded-2xl sm:p-7 lg:col-span-7">
-          <div className="flex flex-col gap-4 sm:gap-5">
+        <div className="flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 md:gap-6 md:rounded-2xl md:p-7 lg:col-span-7">
+          <div className="flex flex-col gap-4 md:gap-5">
             <div>
-              <p className="mb-2 text-[11px] font-semibold text-on-surface-variant sm:mb-3 sm:text-xs">
+              <p className="mb-2 text-[11px] font-semibold text-on-surface-variant md:mb-3 md:text-xs">
                 Select blood group
               </p>
               <div
@@ -217,49 +217,49 @@ export function CompatibilityChecker() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 border-t border-outline-variant pt-4 sm:gap-4 sm:pt-5">
-              <div className="rounded-lg bg-surface-low p-3 sm:p-4">
-                <p className="mb-1 text-[11px] font-semibold text-on-surface-variant sm:mb-1.5 sm:text-xs">
+            <div className="grid grid-cols-2 gap-2.5 border-t border-outline-variant pt-4 md:gap-4 md:pt-5">
+              <div className="rounded-lg bg-surface-low p-3 md:p-4">
+                <p className="mb-1 text-[11px] font-semibold text-on-surface-variant md:mb-1.5 md:text-xs">
                   Can Donate To
                 </p>
-                <p className="font-mono text-sm font-semibold text-primary sm:text-base">
+                <p className="font-mono text-sm font-semibold text-primary md:text-base">
                   {formatCompatibilityGroups(CAN_DONATE_TO[selectedGroup])}
                 </p>
               </div>
-              <div className="rounded-lg bg-surface-low p-3 sm:p-4">
-                <p className="mb-1 text-[11px] font-semibold text-on-surface-variant sm:mb-1.5 sm:text-xs">
+              <div className="rounded-lg bg-surface-low p-3 md:p-4">
+                <p className="mb-1 text-[11px] font-semibold text-on-surface-variant md:mb-1.5 md:text-xs">
                   Can Receive From
                 </p>
-                <p className="font-mono text-sm font-semibold text-info sm:text-base">
+                <p className="font-mono text-sm font-semibold text-info md:text-base">
                   {formatCompatibilityGroups(CAN_RECEIVE_FROM[selectedGroup])}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-outline-variant pt-4 sm:gap-4 sm:pt-5">
-            <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
-              <div className="flex flex-col gap-0.5 rounded-lg border border-outline-variant bg-surface-lowest p-2.5 sm:p-3">
-                <span className="font-mono text-xs font-semibold text-primary sm:text-sm">
+          <div className="flex flex-col gap-3 border-t border-outline-variant pt-4 md:gap-4 md:pt-5">
+            <div className="grid grid-cols-3 gap-2 md:gap-2.5">
+              <div className="flex flex-col gap-0.5 rounded-lg border border-outline-variant bg-surface-lowest p-2.5 md:p-3">
+                <span className="font-mono text-xs font-semibold text-primary md:text-sm">
                   1 Unit
                 </span>
-                <span className="text-[10px] leading-snug text-on-surface-variant sm:text-xs">
+                <span className="text-[10px] leading-snug text-on-surface-variant md:text-xs">
                   Can help up to 3 patients
                 </span>
               </div>
-              <div className="flex flex-col gap-0.5 rounded-lg border border-outline-variant bg-surface-lowest p-2.5 sm:p-3">
-                <span className="font-mono text-xs font-semibold text-foreground sm:text-sm">
+              <div className="flex flex-col gap-0.5 rounded-lg border border-outline-variant bg-surface-lowest p-2.5 md:p-3">
+                <span className="font-mono text-xs font-semibold text-foreground md:text-sm">
                   90 Days
                 </span>
-                <span className="text-[10px] leading-snug text-on-surface-variant sm:text-xs">
+                <span className="text-[10px] leading-snug text-on-surface-variant md:text-xs">
                   Common recovery interval
                 </span>
               </div>
-              <div className="flex flex-col gap-0.5 rounded-lg border border-outline-variant bg-surface-lowest p-2.5 sm:p-3">
-                <span className="font-mono text-xs font-semibold text-info sm:text-sm">
+              <div className="flex flex-col gap-0.5 rounded-lg border border-outline-variant bg-surface-lowest p-2.5 md:p-3">
+                <span className="font-mono text-xs font-semibold text-info md:text-sm">
                   8–10 min
                 </span>
-                <span className="text-[10px] leading-snug text-on-surface-variant sm:text-xs">
+                <span className="text-[10px] leading-snug text-on-surface-variant md:text-xs">
                   Typical blood draw time
                 </span>
               </div>
@@ -295,10 +295,10 @@ export function CompatibilityChecker() {
           </div>
 
           {/* Simple prep notes keep the right card taller and useful */}
-          <div className="rounded-xl border border-outline-variant bg-surface-low p-3 sm:p-4">
+          <div className="rounded-xl border border-outline-variant bg-surface-low p-3 md:p-4">
             <div className="flex items-center gap-2">
               <ClipboardCheck className="size-4 text-primary" aria-hidden="true" />
-              <h3 className="text-xs font-semibold text-foreground sm:text-sm">
+              <h3 className="text-xs font-semibold text-foreground md:text-sm">
                 Before you donate
               </h3>
             </div>

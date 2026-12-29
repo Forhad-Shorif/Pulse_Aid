@@ -85,7 +85,7 @@ export function CommunityReviews() {
               )}
             </span>
 
-            <h2 className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-[32px] sm:leading-10">
+            <h2 className="font-heading text-3xl font-bold tracking-tight text-foreground md:text-[32px] md:leading-10">
               Stories from donors &amp; families we served
             </h2>
             <p className="text-sm leading-relaxed text-pretty text-on-surface-variant md:text-base">
@@ -95,11 +95,11 @@ export function CommunityReviews() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 md:gap-3">
             <div
               role="group"
               aria-label="Filter reviews by role"
-              className="inline-flex flex-wrap items-center gap-1 rounded-full border border-outline-variant bg-surface-lowest p-1"
+              className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-2xl border border-outline-variant bg-surface-lowest p-1 md:rounded-full"
             >
               {REVIEW_ROLE_FILTERS.map((option) => {
                 const active = filter === option.value;
@@ -110,7 +110,7 @@ export function CommunityReviews() {
                     aria-pressed={active}
                     onClick={() => setFilter(option.value)}
                     className={cn(
-                      "rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
+                      "rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors md:px-3.5 md:py-1.5 md:text-xs",
                       active
                         ? "border border-outline-variant bg-surface-lowest font-semibold text-primary shadow-sm"
                         : "text-on-surface-variant hover:text-foreground",
@@ -124,7 +124,7 @@ export function CommunityReviews() {
 
             <Link
               href="/reviews"
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-outline-variant bg-surface-lowest px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-container"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-surface-container md:gap-2 md:px-4 md:py-2.5 md:text-sm"
             >
               View All Reviews
             </Link>
@@ -135,9 +135,9 @@ export function CommunityReviews() {
                 setSuccessMessage(null);
                 setModalOpen(true);
               }}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 md:gap-2 md:px-4 md:py-2.5 md:text-sm"
             >
-              <MessageSquarePlus className="size-4" aria-hidden="true" />
+              <MessageSquarePlus className="size-3.5 md:size-4" aria-hidden="true" />
               Write a Review
             </button>
           </div>
