@@ -171,7 +171,7 @@ export function PublicFooter() {
                   href="tel:+8801335292712"
                   className="font-mono text-xs font-semibold text-inverse-on-surface hover:underline sm:text-sm"
                 >
-                  +880 1711-000911
+                 +8801335292712
                 </a>
               </div>
               <div className="flex flex-col gap-0.5 border-t border-inverse-outline/50 pt-1.5 sm:pt-2">
