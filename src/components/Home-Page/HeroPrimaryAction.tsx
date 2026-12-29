@@ -17,7 +17,7 @@ export function HeroPrimaryAction() {
     return (
       <span
         aria-hidden="true"
-        className="inline-block h-[46px] w-40 animate-pulse rounded-xl bg-surface-container"
+        className="inline-block h-10 w-full animate-pulse rounded-xl bg-surface-container sm:h-[46px] sm:w-40"
       />
     );
   }
@@ -26,9 +26,9 @@ export function HeroPrimaryAction() {
     return (
       <Link
         href="/donation-requests"
-        className="pulse-btn inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold"
+        className="pulse-btn inline-flex w-full items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold sm:w-auto sm:gap-2 sm:px-6 sm:py-3 sm:text-sm"
       >
-        <Droplet className="size-4" fill="currentColor" aria-hidden="true" />
+        <Droplet className="size-3.5 sm:size-4" fill="currentColor" aria-hidden="true" />
         Donate Blood
       </Link>
     );
@@ -37,9 +37,9 @@ export function HeroPrimaryAction() {
   return (
     <Link
       href="/register"
-      className="pulse-btn inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold"
+      className="pulse-btn inline-flex w-full items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold sm:w-auto sm:gap-2 sm:px-6 sm:py-3 sm:text-sm"
     >
-      <HeartHandshake className="size-4" aria-hidden="true" />
+      <HeartHandshake className="size-3.5 sm:size-4" aria-hidden="true" />
       Join as a Donor
     </Link>
   );
