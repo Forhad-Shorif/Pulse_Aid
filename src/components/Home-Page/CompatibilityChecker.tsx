@@ -140,7 +140,7 @@ export function CompatibilityChecker() {
               </label>
               <button
                 type="submit"
-                className="mt-0.5 inline-flex h-9 items-center justify-center rounded-lg border border-outline-variant bg-surface-low px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-surface-container sm:col-span-3 sm:mt-1 sm:h-10 sm:px-4 sm:text-sm"
+                className="col-span-3 mt-0.5 inline-flex h-9 w-full items-center justify-center rounded-lg border border-outline-variant bg-surface-low px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-surface-container sm:mt-1 sm:h-10 sm:px-4 sm:text-sm"
               >
                 Check General Guidance
               </button>
