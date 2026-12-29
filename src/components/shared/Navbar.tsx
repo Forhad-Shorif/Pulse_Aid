@@ -80,10 +80,10 @@ export function PublicNavbar() {
               24/7 Emergency Helpline:
             </span>
             <a
-              href="tel:+8801711000911"
+              href="tel:+8801335292712"
               className="shrink-0 font-mono text-xs font-semibold text-inverse-on-surface hover:underline"
             >
-              +880 1711-000911
+              +8801335292712
             </a>
           </div>
 

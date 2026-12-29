@@ -106,14 +106,14 @@ export function PublicFooter() {
                 </svg>
               </a>
               <a
-                href="tel:+8801711000911"
+                href="tel:+8801335292712"
                 aria-label="Call PulseAid emergency helpline"
                 className="grid size-8 place-items-center rounded-full border border-inverse-outline text-inverse-on-surface transition-colors hover:bg-primary hover:text-primary-foreground sm:size-9"
               >
                 <PhoneCall className="size-3.5 sm:size-4" aria-hidden="true" />
               </a>
               <a
-                href="mailto:support@pulseaid.org"
+                href="mailto:forhadshorif79@gmail.com"
                 aria-label="Email PulseAid support"
                 className="grid size-8 place-items-center rounded-full border border-inverse-outline text-inverse-on-surface transition-colors hover:bg-primary hover:text-primary-foreground sm:size-9"
               >
@@ -168,7 +168,7 @@ export function PublicFooter() {
                   Emergency Dispatch
                 </span>
                 <a
-                  href="tel:+8801711000911"
+                  href="tel:+8801335292712"
                   className="font-mono text-xs font-semibold text-inverse-on-surface hover:underline sm:text-sm"
                 >
                   +880 1711-000911
