@@ -25,8 +25,8 @@ import type { ReviewRole } from "@/lib/types/review";
 import { cn } from "@/lib/utils";
 
 // What: community reviews section from the latest Figma home page.
-// Why: shows only the latest 3 approved reviews, with an honest moderated form.
-// How: queries `/reviews?limit=3&role=...` and opens the shared review dialog.
+// Why: shows only the latest 4 approved reviews, with an honest moderated form.
+// How: queries `/reviews?limit=4&role=...` and opens the shared review dialog.
 export function CommunityReviews() {
   const [filter, setFilter] = useState<"all" | ReviewRole>("all");
   const [modalOpen, setModalOpen] = useState(false);
@@ -35,7 +35,7 @@ export function CommunityReviews() {
   const query = useApiQuery(`home:approved-reviews:${filter}`, (signal) =>
     getApprovedReviews(signal, {
       page: 1,
-      limit: 3,
+      limit: 4,
       role: filter,
       visitorId: getReviewVisitorId(),
     }),
@@ -168,8 +168,9 @@ export function CommunityReviews() {
           <div
             aria-label="Loading community reviews"
             aria-busy="true"
-            className="grid grid-cols-1 gap-5 md:grid-cols-3"
+            className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4"
           >
+            <ReviewCardSkeleton />
             <ReviewCardSkeleton />
             <ReviewCardSkeleton />
             <ReviewCardSkeleton />
@@ -233,7 +234,7 @@ export function CommunityReviews() {
             reviews yet.
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
             {reviews.map((review) => (
               <ReviewCard key={review.id} review={review} />
             ))}

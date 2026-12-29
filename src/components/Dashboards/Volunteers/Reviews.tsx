@@ -99,7 +99,7 @@ export function ReviewModerationPage() {
       <PageHeader
         icon={Star}
         title="Community Reviews"
-        description="Review all submitted stories from the community. Approved reviews appear on the home page (latest 3) and the public /reviews page (latest 20 per page)."
+        description="Review all submitted stories from the community. Approved reviews appear on the home page (latest 4) and the public /reviews page (latest 20 per page)."
       />
 
       {notice && (
@@ -254,7 +254,7 @@ export function ReviewModerationPage() {
         }
         description={
           pendingDecision?.status === "approved"
-            ? `${pendingDecision.name}'s review will appear publicly on the home page (latest 3) and /reviews page (latest 20 per page).`
+            ? `${pendingDecision.name}'s review will appear publicly on the home page (latest 4) and /reviews page (latest 20 per page).`
             : pendingDecision
               ? `${pendingDecision.name}'s review will be rejected and removed from public pages.`
               : ""

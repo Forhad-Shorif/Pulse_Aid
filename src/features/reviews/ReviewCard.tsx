@@ -138,15 +138,18 @@ function ReviewLikeButton({
       }
       title={failed ? "Could not update love. Please try again." : undefined}
       className={cn(
-        "flex shrink-0 flex-col items-center gap-0.5 rounded-lg px-1.5 py-1 transition-colors hover:bg-danger/5 hover:text-danger disabled:cursor-not-allowed disabled:opacity-60",
+        "flex shrink-0 flex-col items-center gap-0.5 rounded-lg px-1 py-0.5 transition-colors hover:bg-danger/5 hover:text-danger disabled:cursor-not-allowed disabled:opacity-60 sm:px-1.5",
         liked ? "text-danger" : "text-on-surface-variant",
       )}
     >
       <Heart
-        className={cn("size-4 transition-transform", liked && "fill-current scale-110")}
+        className={cn(
+          "size-5 transition-transform sm:size-6",
+          liked && "scale-110 fill-current",
+        )}
         aria-hidden="true"
       />
-      <span className="font-mono text-[10px] leading-none font-semibold">
+      <span className="font-mono text-[10px] leading-none font-semibold sm:text-[11px]">
         {count}
       </span>
     </button>
@@ -158,26 +161,26 @@ export function ReviewCardSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="flex min-h-44 animate-pulse flex-col justify-between gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-4"
+      className="flex min-h-40 animate-pulse flex-col justify-between gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:min-h-44 sm:gap-3 sm:p-4"
     >
-      <div className="flex flex-col gap-2.5">
-        <div className="flex items-center justify-between gap-3">
-          <span className="h-3.5 w-20 rounded bg-surface-container" />
-          <span className="h-5 w-20 rounded-full bg-surface-low" />
+      <div className="flex flex-col gap-2 sm:gap-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="h-3 w-14 rounded bg-surface-container sm:h-3.5 sm:w-20" />
+          <span className="h-4 w-14 rounded-full bg-surface-low sm:h-5 sm:w-20" />
         </div>
-        <span className="h-3 w-full rounded bg-surface-low" />
-        <span className="h-3 w-5/6 rounded bg-surface-low" />
-        <span className="h-3 w-2/3 rounded bg-surface-low" />
+        <span className="h-2.5 w-full rounded bg-surface-low sm:h-3" />
+        <span className="h-2.5 w-5/6 rounded bg-surface-low sm:h-3" />
+        <span className="h-2.5 w-2/3 rounded bg-surface-low sm:h-3" />
       </div>
-      <div className="flex items-center justify-between gap-3 border-t border-outline-variant pt-3">
-        <div className="flex items-center gap-2">
-          <span className="size-8 rounded-full bg-surface-container" />
+      <div className="flex items-center justify-between gap-2 border-t border-outline-variant pt-2.5 sm:gap-3 sm:pt-3">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <span className="size-7 rounded-full bg-surface-container sm:size-8" />
           <div className="flex flex-col gap-1">
-            <span className="h-2.5 w-20 rounded bg-surface-low" />
-            <span className="h-2 w-14 rounded bg-surface-low" />
+            <span className="h-2.5 w-16 rounded bg-surface-low sm:w-20" />
+            <span className="h-2 w-12 rounded bg-surface-low sm:w-14" />
           </div>
         </div>
-        <span className="h-6 w-6 rounded bg-surface-low" />
+        <span className="size-5 rounded bg-surface-low sm:size-6" />
       </div>
     </div>
   );
@@ -189,9 +192,9 @@ export function ReviewCard({ review }: { review: Review }) {
   const dateLabel = formatReviewDate(review.createdAt);
 
   return (
-    <article className="flex h-full flex-col justify-between gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-4">
-      <div className="flex flex-col gap-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
+    <article className="flex h-full flex-col justify-between gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:gap-3 sm:p-4">
+      <div className="flex flex-col gap-2 sm:gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-1">
           {review.rating > 0 ? (
             <StarRating rating={review.rating} />
           ) : (
@@ -199,10 +202,10 @@ export function ReviewCard({ review }: { review: Review }) {
               Approved story
             </span>
           )}
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
             <span
               className={cn(
-                "rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                "rounded-full px-1.5 py-0.5 text-[10px] font-semibold sm:px-2",
                 meta.badgeClass,
               )}
             >
@@ -218,11 +221,11 @@ export function ReviewCard({ review }: { review: Review }) {
 
         <div className="flex gap-1.5">
           <Quote
-            className="mt-0.5 size-4 shrink-0 text-outline-variant"
+            className="mt-0.5 hidden size-4 shrink-0 text-outline-variant sm:block"
             aria-hidden="true"
           />
           <p
-            className="line-clamp-4 text-[13px] leading-snug text-foreground"
+            className="line-clamp-3 text-xs leading-snug text-foreground sm:line-clamp-4 sm:text-[13px]"
             title={review.text}
           >
             {review.text || "No review text was provided."}
@@ -230,23 +233,23 @@ export function ReviewCard({ review }: { review: Review }) {
         </div>
       </div>
 
-      <footer className="flex items-center justify-between gap-2 border-t border-outline-variant pt-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+      <footer className="flex items-center justify-between gap-1.5 border-t border-outline-variant pt-2.5 sm:gap-2 sm:pt-3">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground sm:size-8 sm:text-[10px]">
             {getReviewerInitials(review.name)}
           </span>
           <div className="min-w-0">
-            <p className="truncate font-heading text-xs font-bold text-foreground">
+            <p className="truncate font-heading text-[11px] font-bold text-foreground sm:text-xs">
               {review.name}
             </p>
-            <p className="truncate text-[11px] text-on-surface-variant">
+            <p className="truncate text-[10px] text-on-surface-variant sm:text-[11px]">
               {[review.district, meta.label].filter(Boolean).join(" • ")}
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           {dateLabel && (
-            <span className="font-mono text-[10px] text-on-surface-variant">
+            <span className="hidden font-mono text-[10px] text-on-surface-variant sm:inline">
               {dateLabel}
             </span>
           )}
