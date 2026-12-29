@@ -177,61 +177,61 @@ export function LiveAvailabilityView() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
             {posts.map((post) => (
               <article
                 key={post.id}
-                className="glow-card flex h-full flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-5 hover:border-primary/40 sm:p-6"
+                className="glow-card flex h-full flex-col justify-between gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 hover:border-primary/40 sm:gap-3 sm:rounded-2xl sm:p-4"
               >
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center gap-3">
-                    <InitialsAvatar name={post.name} size="lg" />
+                <div className="flex flex-col gap-2.5 sm:gap-3">
+                  <div className="flex items-center gap-2 sm:gap-2.5">
+                    <InitialsAvatar name={post.name} size="md" />
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <h3 className="truncate font-heading text-base font-bold text-foreground">
+                      <div className="flex items-center gap-1">
+                        <h3 className="truncate font-heading text-sm font-bold text-foreground sm:text-base">
                           {post.name}
                         </h3>
                         <BadgeCheck
-                          className="size-4 shrink-0 text-primary"
+                          className="size-3.5 shrink-0 text-primary sm:size-4"
                           aria-label="Verified donor"
                         />
                       </div>
-                      <div className="text-xs leading-snug text-on-surface-variant">
+                      <div className="text-[11px] leading-snug text-on-surface-variant sm:text-xs">
                         <p className="truncate font-medium text-foreground">
                           {post.upazila || "—"}
                         </p>
                         <p className="truncate">{post.district || "—"}</p>
                       </div>
                     </div>
-                    <span className="shrink-0 rounded-full border border-outline-variant bg-surface-low px-3 py-1 font-mono text-xs font-semibold text-primary">
+                    <span className="shrink-0 rounded-full border border-outline-variant bg-surface-low px-2 py-0.5 font-mono text-[10px] font-semibold text-primary sm:px-2.5 sm:text-[11px]">
                       {post.bloodGroup}
                     </span>
                   </div>
 
-                  <div className="flex flex-col gap-1 rounded-xl bg-surface-low p-3">
-                    <span className="text-sm font-semibold text-foreground">
+                  <div className="flex flex-col gap-0.5 rounded-xl bg-surface-low p-2.5 sm:gap-1 sm:p-3">
+                    <span className="truncate text-xs font-semibold text-foreground sm:text-sm">
                       {post.area}
                     </span>
-                    <span className="font-mono text-xs text-success">
+                    <span className="font-mono text-[11px] text-success sm:text-xs">
                       {post.availableTime}
                     </span>
                   </div>
 
                   {post.note && (
-                    <p className="text-sm leading-relaxed text-on-surface-variant">
+                    <p className="text-xs leading-relaxed text-on-surface-variant sm:text-sm">
                       {post.note}
                     </p>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-3 border-t border-outline-variant pt-4">
-                  <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center rounded-full bg-success-container px-2.5 py-0.5 text-[11px] font-semibold text-on-success-container">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant pt-2.5 sm:pt-3">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span className="inline-flex items-center rounded-full bg-success-container px-2 py-0.5 text-[10px] font-semibold text-on-success-container sm:px-2.5 sm:text-[11px]">
                       Available
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-on-surface-variant">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-on-surface-variant sm:text-[11px]">
                       <PhoneCall
-                        className="size-3.5 text-primary"
+                        className="size-3 text-primary sm:size-3.5"
                         aria-hidden="true"
                       />
                       Direct contact
@@ -239,10 +239,10 @@ export function LiveAvailabilityView() {
                   </div>
                   <Link
                     href={`/live-availability/${encodeURIComponent(post.id)}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-surface-low px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                    className="inline-flex items-center gap-1 rounded-lg bg-surface-low px-2.5 py-1.5 text-[11px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs"
                   >
                     View Details
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                    <ArrowRight className="size-3 sm:size-3.5" aria-hidden="true" />
                   </Link>
                 </div>
               </article>

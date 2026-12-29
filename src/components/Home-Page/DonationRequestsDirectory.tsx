@@ -34,13 +34,13 @@ import {
 import { showToast } from "@/lib/utils/toast";
 import { cn } from "@/lib/utils";
 
-const PAGE_LIMIT = 9;
+const PAGE_LIMIT = 12;
 
 const selectClass =
-  "h-11 w-full rounded-xl border border-outline-variant bg-surface-lowest px-3.5 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 sm:w-auto";
+  "h-9 w-full rounded-lg border border-outline-variant bg-surface-lowest px-2.5 text-xs text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 sm:h-10 sm:w-auto sm:px-3 sm:text-xs md:h-11 md:rounded-xl md:px-3.5 md:text-sm";
 
 const secondaryBtn =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface-lowest px-4 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-surface-low disabled:cursor-not-allowed disabled:opacity-45";
+  "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-surface-low disabled:cursor-not-allowed disabled:opacity-45 sm:h-10 sm:gap-2 sm:px-4 sm:text-sm md:h-11 md:rounded-xl";
 
 const urgencyTone: Record<"urgent" | "soon" | "normal", string> = {
   urgent: "bg-danger/10 text-danger",
@@ -64,22 +64,22 @@ function DirectoryCardSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="flex animate-pulse flex-col justify-between gap-5 rounded-2xl border border-outline-variant bg-surface-lowest p-5"
+      className="flex animate-pulse flex-col justify-between gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 sm:gap-4 sm:rounded-2xl sm:p-4"
     >
-      <div className="flex flex-col gap-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex flex-1 flex-col gap-2">
-            <span className="h-4 w-2/3 rounded bg-surface-container" />
-            <span className="h-3 w-1/2 rounded bg-surface-low" />
+      <div className="flex flex-col gap-2.5 sm:gap-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-1 flex-col gap-1.5">
+            <span className="h-3.5 w-2/3 rounded bg-surface-container" />
+            <span className="h-2.5 w-1/2 rounded bg-surface-low" />
           </div>
-          <span className="h-7 w-12 rounded-full bg-surface-container" />
+          <span className="h-5 w-10 rounded-full bg-surface-container" />
         </div>
-        <span className="h-3 w-3/4 rounded bg-surface-low" />
-        <span className="h-3 w-1/2 rounded bg-surface-low" />
+        <span className="h-2.5 w-3/4 rounded bg-surface-low" />
+        <span className="h-2.5 w-1/2 rounded bg-surface-low" />
       </div>
-      <div className="flex items-center justify-between gap-3 border-t border-outline-variant pt-4">
-        <span className="h-6 w-24 rounded-full bg-surface-low" />
-        <span className="h-9 w-28 rounded-lg bg-surface-container" />
+      <div className="flex items-center justify-between gap-2 border-t border-outline-variant pt-2.5 sm:pt-3">
+        <span className="h-5 w-20 rounded-full bg-surface-low" />
+        <span className="h-8 w-24 rounded-lg bg-surface-container" />
       </div>
     </div>
   );
@@ -169,22 +169,22 @@ export function DonationRequestsDirectory() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 md:py-12 lg:py-14">
-      <div className="flex flex-col gap-8">
+    <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 md:py-10">
+      <div className="flex flex-col gap-5 sm:gap-6 md:gap-8">
         {/* Page header + filters */}
-        <header className="flex flex-col justify-between gap-6 border-b border-outline-variant pb-6 lg:flex-row lg:items-end">
+        <header className="flex flex-col justify-between gap-4 border-b border-outline-variant pb-4 sm:gap-5 sm:pb-5 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl sm:leading-tight">
+            <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl sm:leading-tight md:text-4xl">
               Pending blood donation requests
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-on-surface-variant md:text-base">
+            <p className="mt-1.5 text-[13px] leading-relaxed text-on-surface-variant sm:text-sm md:text-base">
               All active requests currently awaiting a voluntary donor. Select
               any request to inspect hospital details and confirm donation.
             </p>
           </div>
 
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-            <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5">
               <select
                 aria-label="Filter by blood group"
                 value={bloodGroup}
@@ -222,13 +222,13 @@ export function DonationRequestsDirectory() {
                 aria-pressed={view === "cards"}
                 onClick={() => setView("cards")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors",
+                  "inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs",
                   view === "cards"
                     ? "bg-primary text-primary-foreground"
                     : "text-on-surface-variant hover:text-foreground",
                 )}
               >
-                <LayoutGrid className="size-4" aria-hidden="true" />
+                <LayoutGrid className="size-3.5 sm:size-4" aria-hidden="true" />
                 Cards
               </button>
               <button
@@ -236,13 +236,13 @@ export function DonationRequestsDirectory() {
                 aria-pressed={view === "table"}
                 onClick={() => setView("table")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors",
+                  "inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs",
                   view === "table"
                     ? "bg-primary text-primary-foreground"
                     : "text-on-surface-variant hover:text-foreground",
                 )}
               >
-                <Table2 className="size-4" aria-hidden="true" />
+                <Table2 className="size-3.5 sm:size-4" aria-hidden="true" />
                 Table
               </button>
             </div>
@@ -256,8 +256,8 @@ export function DonationRequestsDirectory() {
               aria-label="Loading pending blood donation requests"
             >
               {view === "cards" ? (
-                <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:grid-cols-3">
-                  {Array.from({ length: 6 }).map((_, index) => (
+                <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+                  {Array.from({ length: 8 }).map((_, index) => (
                     <DirectoryCardSkeleton key={index} />
                   ))}
                 </div>
@@ -268,7 +268,7 @@ export function DonationRequestsDirectory() {
           ) : query.error ? (
             <div
               role="alert"
-              className="flex flex-col items-center gap-3 rounded-2xl border border-danger/25 bg-danger/5 px-6 py-12 text-center"
+              className="flex flex-col items-center gap-3 rounded-2xl border border-danger/25 bg-danger/5 px-4 py-8 text-center sm:px-6 sm:py-10"
             >
               <span className="grid size-12 place-items-center rounded-full bg-danger/10 text-danger">
                 <AlertCircle className="size-5" aria-hidden="true" />
@@ -291,7 +291,7 @@ export function DonationRequestsDirectory() {
               </button>
             </div>
           ) : items.length === 0 ? (
-            <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-outline-variant bg-surface-lowest px-6 py-12 text-center">
+            <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-outline-variant bg-surface-lowest px-4 py-8 text-center sm:gap-4 sm:px-6 sm:py-10">
               <span className="grid size-12 place-items-center rounded-full bg-surface-container text-primary">
                 {hasFilters ? (
                   <Search className="size-5" aria-hidden="true" />
@@ -330,9 +330,9 @@ export function DonationRequestsDirectory() {
               )}
             </div>
           ) : (
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-4 sm:gap-5">
               {/* Result summary */}
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-on-surface-variant">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-on-surface-variant sm:text-xs">
                 <p>
                   Showing <span className="font-semibold text-foreground">{rangeStart}</span>
                   –<span className="font-semibold text-foreground">{rangeEnd}</span>{" "}
@@ -351,43 +351,43 @@ export function DonationRequestsDirectory() {
               {view === "cards" ? (
                 <section
                   aria-label="Pending requests cards"
-                  className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:grid-cols-3"
+                  className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4"
                 >
                   {items.map((request) => {
                     const urgency = getRequestUrgency(request.donationDate);
                     return (
                       <article
                         key={request.id}
-                        className="glow-card flex h-full flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-5 hover:border-primary/40 sm:p-6"
+                        className="glow-card flex h-full flex-col justify-between gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 hover:border-primary/40 sm:gap-3 sm:rounded-2xl sm:p-4"
                       >
-                        <div className="flex flex-col gap-4">
-                          <header className="flex items-start justify-between gap-3">
+                        <div className="flex flex-col gap-2.5 sm:gap-3">
+                          <header className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <h2 className="truncate font-heading text-lg font-bold text-foreground">
+                              <h2 className="truncate font-heading text-sm font-bold text-foreground sm:text-base">
                                 {request.recipientName || "Blood request"}
                               </h2>
-                              <p className="mt-0.5 truncate text-xs text-on-surface-variant">
+                              <p className="mt-0.5 truncate text-[11px] text-on-surface-variant sm:text-xs">
                                 {request.hospitalName || "Hospital not specified"}
                               </p>
                             </div>
                             {request.bloodGroup && (
-                              <span className="shrink-0 rounded-full border border-outline-variant bg-surface-low px-3 py-1 font-mono text-xs font-semibold text-primary">
+                              <span className="shrink-0 rounded-full border border-outline-variant bg-surface-low px-2 py-0.5 font-mono text-[10px] font-semibold text-primary sm:px-2.5 sm:text-[11px]">
                                 {request.bloodGroup}
                               </span>
                             )}
                           </header>
 
-                          <div className="flex flex-col gap-2 text-sm text-on-surface-variant">
-                            <span className="inline-flex items-start gap-2">
+                          <div className="flex flex-col gap-1 text-on-surface-variant sm:gap-1.5">
+                            <span className="inline-flex items-start gap-1.5">
                               <MapPin
-                                className="mt-0.5 size-4 shrink-0 text-primary"
+                                className="mt-0.5 size-3.5 shrink-0 text-primary sm:size-4"
                                 aria-hidden="true"
                               />
                               <LocationLines request={request} />
                             </span>
-                            <span className="inline-flex items-center gap-2 font-mono text-xs tabular-nums">
+                            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] tabular-nums sm:text-xs">
                               <CalendarClock
-                                className="size-4 shrink-0 text-primary"
+                                className="size-3.5 shrink-0 text-primary sm:size-4"
                                 aria-hidden="true"
                               />
                               {formatDateValue(request.donationDate)} •{" "}
@@ -396,10 +396,10 @@ export function DonationRequestsDirectory() {
                           </div>
                         </div>
 
-                        <footer className="flex items-center justify-between gap-2 border-t border-outline-variant pt-4">
+                        <footer className="flex items-center justify-between gap-2 border-t border-outline-variant pt-2.5 sm:pt-3">
                           <span
                             className={cn(
-                              "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                              "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold sm:px-2.5 sm:text-[11px]",
                               urgencyTone[urgency.tone],
                             )}
                           >
@@ -411,16 +411,16 @@ export function DonationRequestsDirectory() {
                               onClick={() => handleCopyAddress(request)}
                               aria-label={`Copy hospital address for ${request.recipientName || "this request"}`}
                               title="Copy hospital address"
-                              className="grid size-9 place-items-center rounded-lg border border-outline-variant text-on-surface-variant transition-colors hover:border-primary/40 hover:text-primary"
+                              className="grid size-8 place-items-center rounded-lg border border-outline-variant text-on-surface-variant transition-colors hover:border-primary/40 hover:text-primary sm:size-9"
                             >
-                              <Copy className="size-4" aria-hidden="true" />
+                              <Copy className="size-3.5 sm:size-4" aria-hidden="true" />
                             </button>
                             <Link
                               href={`/donation-requests/${encodeURIComponent(request.id)}`}
-                              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-sm shadow-primary/25 transition-all hover:bg-primary/90 hover:shadow-md hover:shadow-primary/30"
+                              className="inline-flex h-8 items-center justify-center gap-1 rounded-lg bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground shadow-sm shadow-primary/25 transition-all hover:bg-primary/90 hover:shadow-md hover:shadow-primary/30 sm:h-9 sm:gap-1.5 sm:px-3.5 sm:text-xs"
                             >
                               View Details
-                              <ArrowRight className="size-3.5" aria-hidden="true" />
+                              <ArrowRight className="size-3 sm:size-3.5" aria-hidden="true" />
                             </Link>
                           </div>
                         </footer>
