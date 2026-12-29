@@ -323,15 +323,15 @@ function ComposeDialog({
         showCloseButton={false}
         className="w-full max-w-[calc(100%-2rem)] gap-0 overflow-hidden rounded-2xl border border-outline-variant bg-surface-lowest p-0 text-foreground shadow-2xl sm:max-w-lg"
       >
-        <DialogHeader className="gap-1 border-b border-outline-variant px-6 py-5 text-left">
-          <DialogTitle className="font-heading text-lg font-bold">
+        <DialogHeader className="gap-1 border-b border-outline-variant px-4 py-4 text-left sm:px-6 sm:py-5">
+          <DialogTitle className="font-heading text-base font-bold sm:text-lg">
             {isAdmin
               ? "Message Volunteer"
               : isVolunteer
                 ? "Message System Admin"
                 : "Message Volunteer Desk"}
           </DialogTitle>
-          <DialogDescription className="text-xs text-on-surface-variant">
+          <DialogDescription className="text-[11px] text-on-surface-variant sm:text-xs">
             {isAdmin
               ? "Send a direct coordination message to this volunteer. They will see it in their inbox."
               : isVolunteer
@@ -341,9 +341,9 @@ function ComposeDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} noValidate className="flex flex-col">
-          <div className="flex flex-col gap-4 px-6 py-5">
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold text-foreground">
+          <div className="flex flex-col gap-3 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5">
+            <label className="flex flex-col gap-1 sm:gap-1.5">
+              <span className="text-[11px] font-semibold text-foreground sm:text-xs">
                 Recipient (Fixed)
               </span>
               <input
@@ -355,8 +355,8 @@ function ComposeDialog({
               />
             </label>
 
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold text-foreground">
+            <label className="flex flex-col gap-1 sm:gap-1.5">
+              <span className="text-[11px] font-semibold text-foreground sm:text-xs">
                 {isVolunteer || isAdmin ? "Subject" : "Topic"}
               </span>
               {isVolunteer || isAdmin ? (
@@ -386,8 +386,8 @@ function ComposeDialog({
               )}
             </label>
 
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold text-foreground">Message</span>
+            <label className="flex flex-col gap-1 sm:gap-1.5">
+              <span className="text-[11px] font-semibold text-foreground sm:text-xs">Message</span>
               <textarea
                 rows={4}
                 value={message}
@@ -407,20 +407,20 @@ function ComposeDialog({
             )}
           </div>
 
-          <DialogFooter className="mx-0 mb-0 flex flex-row justify-end gap-2 rounded-b-2xl border-t border-outline-variant bg-surface-low px-6 py-4">
+          <DialogFooter className="mx-0 mb-0 flex flex-row justify-end gap-2 rounded-b-2xl border-t border-outline-variant bg-surface-low px-4 py-3 sm:px-6 sm:py-4">
             <button
               type="button"
               disabled={isSending}
               onClick={() => onOpenChange(false)}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-4 text-sm font-semibold text-foreground hover:bg-surface-container disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-3 text-xs font-semibold text-foreground hover:bg-surface-container disabled:opacity-50 sm:h-10 sm:px-4 sm:text-sm"
             >
-              <X className="size-4" aria-hidden="true" />
+              <X className="size-3.5 sm:size-4" aria-hidden="true" />
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSending}
-              className="pulse-btn inline-flex h-10 items-center gap-1.5 px-5 text-sm font-semibold disabled:opacity-65"
+              className="pulse-btn inline-flex h-9 items-center gap-1.5 px-3.5 text-xs font-semibold disabled:opacity-65 sm:h-10 sm:px-5 sm:text-sm"
             >
               {isSending ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -630,11 +630,11 @@ function ThreadWorkspace({
 
   return (
     <>
-      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-stretch gap-3 sm:gap-4 lg:grid-cols-12">
         {/* Left: conversation finder + scrollable thread list */}
         <aside
           aria-label="Conversations"
-          className="flex h-[560px] max-h-[calc(100svh-14rem)] min-h-[360px] flex-col gap-3 overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-4 lg:col-span-4"
+          className="flex h-[400px] max-h-[calc(100svh-17rem)] min-h-[260px] flex-col gap-2.5 overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:h-[560px] sm:max-h-[calc(100svh-14rem)] sm:min-h-[360px] sm:gap-3 sm:p-4 lg:col-span-4"
         >
           {tabs.length > 0 ? (
             <div
@@ -856,11 +856,11 @@ function ThreadWorkspace({
         {/* Right: active conversation */}
         <section
           aria-label="Active conversation"
-          className="flex h-[560px] max-h-[calc(100svh-14rem)] min-h-[360px] flex-col gap-4 overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:p-5 lg:col-span-8"
+          className="flex h-[420px] max-h-[calc(100svh-17rem)] min-h-[280px] flex-col gap-3 overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:h-[560px] sm:max-h-[calc(100svh-14rem)] sm:min-h-[360px] sm:gap-4 sm:p-4 md:p-5 lg:col-span-8"
         >
           {activeGroup ? (
             <>
-              <header className="flex shrink-0 flex-col gap-3 border-b border-outline-variant pb-4 sm:flex-row sm:items-start sm:justify-between">
+              <header className="flex shrink-0 flex-col gap-2 border-b border-outline-variant pb-3 sm:flex-row sm:items-start sm:justify-between sm:gap-3 sm:pb-4">
                 <div className="min-w-0 sm:flex-1">
                   <span
                     className={threadBadgeClass(
@@ -952,7 +952,7 @@ function ThreadWorkspace({
                     return (
                       <article
                         key={message.id}
-                        className={`relative max-w-[88%] rounded-lg border border-outline-variant p-3.5 ${
+                        className={`relative max-w-[90%] rounded-lg border border-outline-variant p-2.5 sm:max-w-[88%] sm:p-3.5 ${
                           isOwn
                             ? "self-end bg-surface-low"
                             : "self-start bg-background"
@@ -996,7 +996,7 @@ function ThreadWorkspace({
                             {formatThreadTime(message.createdAt)}
                           </span>
                         </div>
-                        <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                        <p className="text-xs leading-relaxed whitespace-pre-wrap text-foreground sm:text-sm">
                           {message.body}
                         </p>
                       </article>
@@ -1047,7 +1047,7 @@ function ThreadWorkspace({
                       <button
                         type="submit"
                         disabled={isReplying}
-                        className="pulse-btn inline-flex h-10 shrink-0 items-center justify-center gap-2 px-5 text-sm font-semibold disabled:opacity-65"
+                        className="pulse-btn inline-flex h-9 shrink-0 items-center justify-center gap-1.5 px-4 text-xs font-semibold disabled:opacity-65 sm:h-10 sm:gap-2 sm:px-5 sm:text-sm"
                       >
                         {isReplying ? (
                           <Loader2
@@ -1227,13 +1227,13 @@ function PublicMessagesPanel({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-start gap-3 rounded-lg border border-outline-variant bg-surface-low p-4">
+    <div className="flex flex-col gap-3 sm:gap-4">
+      <div className="flex items-start gap-2.5 rounded-lg border border-outline-variant bg-surface-low p-3 sm:gap-3 sm:p-4">
         <Info
           className="mt-0.5 size-4 shrink-0 text-primary"
           aria-hidden="true"
         />
-        <p className="text-xs leading-relaxed text-on-surface-variant sm:text-sm">
+        <p className="text-[11px] leading-relaxed text-on-surface-variant sm:text-sm">
           Incoming messages from the home page{" "}
           <strong className="font-semibold text-foreground">
             Need urgent coordination?
@@ -1247,7 +1247,7 @@ function PublicMessagesPanel({
         <p
           role="status"
           aria-live="polite"
-          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-4 py-3 text-sm font-medium text-on-success-container"
+          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-3.5 py-2.5 text-xs font-medium text-on-success-container sm:px-4 sm:py-3 sm:text-sm"
         >
           <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
           {notice}
@@ -1256,20 +1256,20 @@ function PublicMessagesPanel({
       {actionError && (
         <p
           role="alert"
-          className="rounded-lg border border-danger/25 bg-danger/10 px-4 py-3 text-sm font-medium text-danger"
+          className="rounded-lg border border-danger/25 bg-danger/10 px-3.5 py-2.5 text-xs font-medium text-danger sm:px-4 sm:py-3 sm:text-sm"
         >
           {actionError}
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
         {messages.map((item) => {
           const isReviewed = item.status === "reviewed";
           const isReviewing = reviewingId === item.id;
           return (
             <article
               key={item.id}
-              className={`${dashboardCardClass} relative flex flex-col justify-between gap-4 p-5`}
+              className={`${dashboardCardClass} relative flex flex-col justify-between gap-3 p-3.5 sm:gap-4 sm:p-5`}
             >
               <button
                 type="button"
@@ -1298,7 +1298,7 @@ function PublicMessagesPanel({
                 </div>
 
                 <div className="flex flex-col gap-0.5">
-                  <h3 className="font-heading text-base font-bold text-foreground">
+                  <h3 className="font-heading text-sm font-bold text-foreground sm:text-base">
                     {item.name}
                   </h3>
                   <a
@@ -1309,7 +1309,7 @@ function PublicMessagesPanel({
                   </a>
                 </div>
 
-                <p className="text-sm leading-relaxed whitespace-pre-wrap text-on-surface-variant">
+                <p className="text-xs leading-relaxed whitespace-pre-wrap text-on-surface-variant sm:text-sm">
                   {item.message}
                 </p>
               </div>
@@ -1317,7 +1317,7 @@ function PublicMessagesPanel({
               <div className="flex flex-wrap items-center gap-2 border-t border-outline-variant pt-3">
                 <Link
                   href="/dashboard/volunteers/important-announcements"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-[11px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:h-9 sm:px-3.5 sm:text-xs"
                 >
                   <Megaphone className="size-3.5" aria-hidden="true" />
                   Post to Important Notices
@@ -1326,7 +1326,7 @@ function PublicMessagesPanel({
                   type="button"
                   disabled={isReviewed || isReviewing}
                   onClick={() => handleMarkReviewed(item)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-outline-variant px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-surface-low disabled:cursor-default disabled:opacity-60"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-outline-variant px-3 text-[11px] font-semibold text-foreground transition-colors hover:bg-surface-low disabled:cursor-default disabled:opacity-60 sm:h-9 sm:px-3.5 sm:text-xs"
                 >
                   {isReviewing ? (
                     <Loader2
@@ -1391,18 +1391,18 @@ export function MessagesPage({ role }: { role: UserRole }) {
 
   return (
     <>
-      <header className="flex flex-col justify-between gap-4 border-b border-outline-variant pb-6 md:flex-row md:items-end">
-        <div className="flex flex-col gap-2">
+      <header className="flex flex-col justify-between gap-2.5 border-b border-outline-variant pb-3.5 sm:gap-4 sm:pb-6 md:flex-row md:items-end">
+        <div className="flex flex-col gap-1.5 sm:gap-2">
           <span
-            className={`inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${copy.eyebrowClass}`}
+            className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold sm:px-3 sm:py-1 sm:text-xs ${copy.eyebrowClass}`}
           >
-            <Lock className="size-3.5" aria-hidden="true" />
+            <Lock className="size-3 sm:size-3.5" aria-hidden="true" />
             {copy.eyebrow}
           </span>
-          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl sm:leading-9">
+          <h1 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-3xl sm:leading-9">
             {copy.title}
           </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-on-surface-variant">
+          <p className="max-w-2xl text-xs leading-relaxed text-on-surface-variant sm:text-sm">
             {copy.description}
           </p>
         </div>
@@ -1413,9 +1413,9 @@ export function MessagesPage({ role }: { role: UserRole }) {
               setComposeOpen(true);
               setNotice(null);
             }}
-            className="pulse-btn inline-flex shrink-0 items-center justify-center gap-2 self-start px-5 py-2.5 text-sm font-semibold md:self-auto"
+            className="pulse-btn inline-flex shrink-0 items-center justify-center gap-1.5 self-start px-3.5 py-2 text-xs font-semibold sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm md:self-auto"
           >
-            <PlusCircle className="size-4" aria-hidden="true" />
+            <PlusCircle className="size-3.5 sm:size-4" aria-hidden="true" />
             {copy.composeLabel}
           </button>
         )}
@@ -1425,7 +1425,7 @@ export function MessagesPage({ role }: { role: UserRole }) {
         <p
           role="status"
           aria-live="polite"
-          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-4 py-3 text-sm font-medium text-on-success-container"
+          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-3.5 py-2.5 text-xs font-medium text-on-success-container sm:px-4 sm:py-3 sm:text-sm"
         >
           <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
           {notice}
@@ -1447,11 +1447,11 @@ export function MessagesPage({ role }: { role: UserRole }) {
             onClick={() => setInboxTab("internal")}
             className={
               inboxTab === "internal"
-                ? "inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-lowest px-4 py-2 text-xs font-semibold text-primary shadow-sm"
-                : "inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-on-surface-variant transition-colors hover:text-foreground"
+                ? "inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-lowest px-3 py-1.5 text-[11px] font-semibold text-primary shadow-sm sm:gap-2 sm:px-4 sm:py-2 sm:text-xs"
+                : "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-on-surface-variant transition-colors hover:text-foreground sm:gap-2 sm:px-4 sm:py-2 sm:text-xs"
             }
           >
-            <MessageSquare className="size-4" aria-hidden="true" />
+            <MessageSquare className="size-3.5 sm:size-4" aria-hidden="true" />
             Donor &amp; Admin Messages
           </button>
           <button
@@ -1463,11 +1463,11 @@ export function MessagesPage({ role }: { role: UserRole }) {
             onClick={() => setInboxTab("public")}
             className={
               inboxTab === "public"
-                ? "inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-lowest px-4 py-2 text-xs font-semibold text-primary shadow-sm"
-                : "inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-on-surface-variant transition-colors hover:text-foreground"
+                ? "inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-lowest px-3 py-1.5 text-[11px] font-semibold text-primary shadow-sm sm:gap-2 sm:px-4 sm:py-2 sm:text-xs"
+                : "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-on-surface-variant transition-colors hover:text-foreground sm:gap-2 sm:px-4 sm:py-2 sm:text-xs"
             }
           >
-            <Globe className="size-4" aria-hidden="true" />
+            <Globe className="size-3.5 sm:size-4" aria-hidden="true" />
             Public Messages
             {typeof publicCount === "number" && (
               <span className="rounded-full bg-primary px-2 py-0.5 font-mono text-[10px] text-primary-foreground">
@@ -1512,9 +1512,9 @@ export function MessagesPage({ role }: { role: UserRole }) {
                 <button
                   type="button"
                   onClick={() => setComposeOpen(true)}
-                  className="pulse-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
+                  className="pulse-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
                 >
-                  <MessagesSquare className="size-4" aria-hidden="true" />
+                  <MessagesSquare className="size-3.5 sm:size-4" aria-hidden="true" />
                   {copy.composeLabel}
                 </button>
               ) : undefined

@@ -124,22 +124,22 @@ function RoleChangeDialog({
         showCloseButton={false}
         className="w-full max-w-[calc(100%-2rem)] gap-0 overflow-hidden rounded-2xl border border-outline-variant bg-surface-lowest p-0 text-foreground shadow-2xl sm:max-w-md"
       >
-        <div className="flex flex-col items-center gap-3 px-6 pt-7 pb-5 text-center">
-          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-surface-container text-primary">
-            <UserCog className="size-5" aria-hidden="true" />
+        <div className="flex flex-col items-center gap-2.5 px-4 pt-5 pb-4 text-center sm:gap-3 sm:px-6 sm:pt-7 sm:pb-5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-container text-primary sm:size-12">
+            <UserCog className="size-4.5 sm:size-5" aria-hidden="true" />
           </span>
-          <DialogHeader className="items-center gap-1.5 text-center">
-            <DialogTitle className="font-heading text-lg font-bold text-foreground">
+          <DialogHeader className="items-center gap-1 text-center sm:gap-1.5">
+            <DialogTitle className="font-heading text-base font-bold text-foreground sm:text-lg">
               Change user role?
             </DialogTitle>
-            <DialogDescription className="max-w-xs text-sm leading-relaxed text-on-surface-variant">
+            <DialogDescription className="max-w-xs text-xs leading-relaxed text-on-surface-variant sm:text-sm">
               Update permissions for {user.name || user.email || "this user"}.
               Role changes take effect on their next API request.
             </DialogDescription>
           </DialogHeader>
 
-          <label className="flex w-full flex-col gap-1.5 text-left">
-            <span className="text-xs font-semibold text-foreground">New Role</span>
+          <label className="flex w-full flex-col gap-1 text-left sm:gap-1.5">
+            <span className="text-[11px] font-semibold text-foreground sm:text-xs">New Role</span>
             <select
               value={nextRole}
               onChange={(event) => {
@@ -166,12 +166,12 @@ function RoleChangeDialog({
           )}
         </div>
 
-        <DialogFooter className="mx-0 mb-0 flex flex-row justify-end gap-2 rounded-b-2xl border-t border-outline-variant bg-surface-low px-6 py-4">
+        <DialogFooter className="mx-0 mb-0 flex flex-row justify-end gap-2 rounded-b-2xl border-t border-outline-variant bg-surface-low px-4 py-3 sm:px-6 sm:py-4">
           <button
             type="button"
             disabled={isSaving}
             onClick={() => onOpenChange(false)}
-            className="h-10 rounded-lg border border-outline-variant bg-surface-lowest px-4 text-sm font-semibold text-foreground hover:bg-surface-container disabled:opacity-50"
+            className="h-9 rounded-lg border border-outline-variant bg-surface-lowest px-3 text-xs font-semibold text-foreground hover:bg-surface-container disabled:opacity-50 sm:h-10 sm:px-4 sm:text-sm"
           >
             Cancel
           </button>
@@ -179,7 +179,7 @@ function RoleChangeDialog({
             type="button"
             disabled={isSaving || nextRole === currentRole}
             onClick={handleConfirm}
-            className="pulse-btn inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+            className="pulse-btn inline-flex h-9 items-center justify-center gap-1.5 px-3 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-60 sm:h-10 sm:gap-2 sm:px-4 sm:text-sm"
           >
             {isSaving && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
             {isSaving ? "Updating..." : "Confirm Role Change"}
@@ -281,7 +281,7 @@ export function AllUsersPage() {
 
         <button
           type="submit"
-          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-low px-4 text-sm font-semibold text-foreground transition-colors hover:bg-surface-container sm:col-span-2"
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-low px-4 text-xs font-semibold text-foreground transition-colors hover:bg-surface-container sm:col-span-2 sm:h-10 sm:text-sm"
         >
           Apply
         </button>
@@ -406,7 +406,7 @@ export function AllUsersPage() {
             {items.map((user) => {
               const isBlocked = user.status === "blocked";
               return (
-                <li key={user.id} className="flex flex-col gap-3 p-4">
+                <li key={user.id} className="flex flex-col gap-2.5 p-3.5 sm:gap-3 sm:p-4">
                   <div className="min-w-0">
                     <p className="font-heading text-sm font-bold text-foreground">
                       {user.name || "Unnamed user"}
@@ -479,7 +479,7 @@ export function AllUsersPage() {
           </ul>
 
           {meta && (
-            <div className="border-t border-outline-variant px-4 py-3">
+            <div className="border-t border-outline-variant px-3 py-2.5 sm:px-4 sm:py-3">
               <Pagination
                 page={meta.page}
                 totalPages={totalPages}

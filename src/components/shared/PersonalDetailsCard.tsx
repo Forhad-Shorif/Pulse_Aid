@@ -71,8 +71,8 @@ function DetailField({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex flex-col gap-1.5">
-      <span className="text-xs font-semibold text-foreground">
+    <label className="flex flex-col gap-1 sm:gap-1.5">
+      <span className="text-[11px] font-semibold text-foreground sm:text-xs">
         {label}
         {required && <span className="ml-0.5 text-danger">*</span>}
       </span>
@@ -308,17 +308,17 @@ export function PersonalDetailsCard({
   }
 
   return (
-    <section className={`${dashboardCardClass} flex flex-col gap-4 p-5 sm:p-6`}>
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-        <div className="flex items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-surface-container text-primary">
-            <Briefcase className="size-5" aria-hidden="true" />
+    <section className={`${dashboardCardClass} flex flex-col gap-3 p-3.5 sm:gap-4 sm:p-6`}>
+      <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-start sm:gap-3">
+        <div className="flex items-start gap-2.5 sm:gap-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-container text-primary sm:size-10">
+            <Briefcase className="size-4 sm:size-5" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="font-heading text-base font-bold text-foreground">
+            <h2 className="font-heading text-sm font-bold text-foreground sm:text-base">
               Personal &amp; Additional Details
             </h2>
-            <p className="mt-0.5 text-xs leading-relaxed text-on-surface-variant">
+            <p className="mt-0.5 text-[11px] leading-snug text-on-surface-variant sm:text-xs sm:leading-relaxed">
               Add your profession, date of birth, addresses, and emergency
               contact. These details stay private.
             </p>
@@ -331,7 +331,7 @@ export function PersonalDetailsCard({
             setNotice(null);
             setOpen(true);
           }}
-          className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-outline-variant bg-surface-lowest px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-surface-low sm:self-auto"
+          className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 self-start rounded-lg border border-outline-variant bg-surface-lowest px-3 py-1.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-surface-low sm:w-auto sm:gap-2 sm:px-4 sm:py-2 sm:text-xs sm:self-auto"
         >
           {details ? (
             <Pencil className="size-3.5" aria-hidden="true" />
@@ -353,20 +353,29 @@ export function PersonalDetailsCard({
       )}
 
       {details ? (
-        <dl className="grid grid-cols-1 gap-x-6 gap-y-3 border-t border-outline-variant pt-4 sm:grid-cols-2">
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-2.5 border-t border-outline-variant pt-3 sm:gap-x-6 sm:gap-y-3 sm:pt-4">
           {DETAIL_FIELDS.map(({ key, label }) => (
-            <div key={key} className="min-w-0">
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">
+            <div
+              key={key}
+              className={
+                key === "presentAddress" ||
+                key === "permanentAddress" ||
+                key === "bio"
+                  ? "col-span-2 min-w-0"
+                  : "min-w-0"
+              }
+            >
+              <dt className="text-[10px] font-semibold tracking-wide text-on-surface-variant uppercase sm:text-[11px]">
                 {label}
               </dt>
-              <dd className="mt-0.5 text-sm break-words text-foreground">
+              <dd className="mt-0.5 text-xs break-words text-foreground sm:text-sm">
                 {details[key] || "Not provided"}
               </dd>
             </div>
           ))}
         </dl>
       ) : (
-        <div className="flex items-start gap-2 rounded-lg border border-dashed border-outline-variant bg-surface-low px-3.5 py-3 text-xs leading-relaxed text-on-surface-variant">
+        <div className="flex items-start gap-2 rounded-lg border border-dashed border-outline-variant bg-surface-low px-3 py-2.5 text-[11px] leading-relaxed text-on-surface-variant sm:px-3.5 sm:py-3 sm:text-xs">
           <ShieldCheck
             className="mt-0.5 size-4 shrink-0 text-primary"
             aria-hidden="true"

@@ -198,7 +198,7 @@ export function LivePostsView() {
           {/* Mobile cards */}
           <ul className="flex flex-col divide-y divide-outline-variant md:hidden">
             {posts.map((post) => (
-              <li key={post.id} className="flex flex-col gap-3 p-4">
+              <li key={post.id} className="flex flex-col gap-2.5 p-3.5 sm:gap-3 sm:p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-heading text-sm font-bold text-foreground">

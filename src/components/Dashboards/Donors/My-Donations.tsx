@@ -83,9 +83,9 @@ export function MyDonationsPage() {
         action={
           <Link
             href="/donation-requests"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-outline-variant bg-surface-lowest px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-low"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-3 py-1.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-surface-low sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
           >
-            <Search className="size-4 text-primary" aria-hidden="true" />
+            <Search className="size-3.5 text-primary sm:size-4" aria-hidden="true" />
             Browse Requests
           </Link>
         }
@@ -96,10 +96,10 @@ export function MyDonationsPage() {
         <button
           type="button"
           onClick={() => changeTab("in_progress")}
-          className={`${dashboardCardClass} flex items-start gap-3 p-4 text-left transition-colors hover:border-primary/40`}
+          className={`${dashboardCardClass} flex items-start gap-2.5 p-3.5 text-left transition-colors hover:border-primary/40 sm:gap-3 sm:p-4`}
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-info-container text-on-info-container">
-            <Clock className="size-5" aria-hidden="true" />
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-info-container text-on-info-container sm:size-10">
+            <Clock className="size-4.5 sm:size-5" aria-hidden="true" />
           </span>
           <span>
             <span className="block font-heading text-sm font-bold text-foreground">
@@ -112,9 +112,9 @@ export function MyDonationsPage() {
           </span>
         </button>
 
-        <div className={`${dashboardCardClass} flex items-start gap-3 p-4`}>
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-success-container text-on-success-container">
-            <CheckCircle2 className="size-5" aria-hidden="true" />
+        <div className={`${dashboardCardClass} flex items-start gap-2.5 p-3.5 sm:gap-3 sm:p-4`}>
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-success-container text-on-success-container sm:size-10">
+            <CheckCircle2 className="size-4.5 sm:size-5" aria-hidden="true" />
           </span>
           <span>
             <span className="block font-heading text-sm font-bold text-foreground">
@@ -150,9 +150,9 @@ export function MyDonationsPage() {
           action={
             <Link
               href="/donation-requests"
-              className="pulse-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
+              className="pulse-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
             >
-              <Droplet className="size-4" aria-hidden="true" />
+              <Droplet className="size-3.5 sm:size-4" aria-hidden="true" />
               Browse Requests
             </Link>
           }
@@ -229,7 +229,7 @@ export function MyDonationsPage() {
           {/* Mobile cards */}
           <ul className="flex flex-col divide-y divide-outline-variant md:hidden">
             {items.map((donation) => (
-              <li key={donation.id} className="flex flex-col gap-3 p-4">
+              <li key={donation.id} className="flex flex-col gap-2.5 p-3.5 sm:gap-3 sm:p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-heading text-sm font-bold text-foreground">
@@ -269,7 +269,7 @@ export function MyDonationsPage() {
           </ul>
 
           {meta && (
-            <div className="border-t border-outline-variant px-4 py-3">
+            <div className="border-t border-outline-variant px-3 py-2.5 sm:px-4 sm:py-3">
               <Pagination
                 page={meta.page}
                 totalPages={totalPages}

@@ -288,7 +288,7 @@ export function AllBloodRequestsView({
 
         <button
           type="submit"
-          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-low px-4 text-sm font-semibold text-foreground transition-colors hover:bg-surface-container sm:col-span-2"
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-low px-4 text-xs font-semibold text-foreground transition-colors hover:bg-surface-container sm:col-span-2 sm:h-10 sm:text-sm"
         >
           Apply
         </button>
@@ -297,7 +297,7 @@ export function AllBloodRequestsView({
       {actionError && (
         <p
           role="alert"
-          className="rounded-lg border border-danger/25 bg-danger/10 px-4 py-3 text-sm font-medium text-danger"
+          className="rounded-lg border border-danger/25 bg-danger/10 px-3.5 py-2.5 text-xs font-medium text-danger sm:px-4 sm:py-3 sm:text-sm"
         >
           {actionError}
         </p>
@@ -442,7 +442,7 @@ export function AllBloodRequestsView({
               const hint = statusHint(request.status);
               const busy = busyId === request.id;
               return (
-                <li key={request.id} className="flex flex-col gap-3 p-4">
+                <li key={request.id} className="flex flex-col gap-2.5 p-3.5 sm:gap-3 sm:p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-heading text-sm font-bold text-foreground">
@@ -534,7 +534,7 @@ export function AllBloodRequestsView({
           </ul>
 
           {meta && (
-            <div className="border-t border-outline-variant px-4 py-3">
+            <div className="border-t border-outline-variant px-3 py-2.5 sm:px-4 sm:py-3">
               <Pagination
                 page={meta.page}
                 totalPages={totalPages}

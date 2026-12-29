@@ -13,8 +13,8 @@ export default function RouteError({
   reset: () => void;
 }) {
   return (
-    <main className="grid min-h-screen place-items-center bg-surface-low px-4 py-12 text-foreground">
-      <div className="w-full max-w-md rounded-2xl border border-outline-variant bg-surface-lowest p-8 text-center shadow-sm">
+    <main className="grid min-h-screen place-items-center bg-background px-4 py-12 text-foreground">
+      <div className="w-full max-w-md rounded-2xl border border-outline-variant bg-surface-lowest p-6 text-center shadow-sm sm:p-8 dark:bg-linear-to-br dark:from-surface-lowest dark:to-surface-low">
         <span className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-danger/10 text-danger">
           <AlertTriangle className="size-7" aria-hidden="true" />
         </span>

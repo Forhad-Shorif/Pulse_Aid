@@ -89,8 +89,8 @@ function Field({
   className?: string;
 }) {
   return (
-    <label className={`flex flex-col gap-1.5 ${className ?? ""}`}>
-      <span className="text-xs font-semibold text-foreground">{label}</span>
+    <label className={`flex flex-col gap-1 sm:gap-1.5 ${className ?? ""}`}>
+      <span className="text-[11px] font-semibold text-foreground sm:text-xs">{label}</span>
       {children}
     </label>
   );
@@ -157,16 +157,16 @@ function AvailabilityForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col">
-      <DialogHeader className="gap-1 border-b border-outline-variant px-5 py-4 text-left sm:px-6">
-        <DialogTitle className="font-heading text-lg font-bold">
+      <DialogHeader className="gap-1 border-b border-outline-variant px-4 py-4 text-left sm:px-6">
+        <DialogTitle className="font-heading text-base font-bold sm:text-lg">
           {isEditing ? "Edit Blood Availability" : "Post Blood Availability"}
         </DialogTitle>
-        <DialogDescription className="text-xs leading-relaxed text-on-surface-variant">
+        <DialogDescription className="text-[11px] leading-relaxed text-on-surface-variant sm:text-xs">
           Nearby patients can contact you directly by phone or email.
         </DialogDescription>
       </DialogHeader>
 
-      <div className="grid max-h-[62svh] grid-cols-1 gap-4 overflow-y-auto p-5 sm:grid-cols-2 sm:p-6">
+      <div className="grid max-h-[62svh] grid-cols-1 gap-3 overflow-y-auto p-4 sm:grid-cols-2 sm:gap-4 sm:p-6">
         <Field label="Blood Group">
           <select
             value={form.bloodGroup}
@@ -261,7 +261,7 @@ function AvailabilityForm({
             }
             className="mt-0.5 size-4 shrink-0 rounded border-outline-variant accent-[var(--primary)]"
           />
-          <span className="text-xs leading-relaxed text-on-surface-variant">
+          <span className="text-[11px] leading-relaxed text-on-surface-variant sm:text-xs">
             <span className="block font-semibold text-foreground">
               Show my phone and email in the public live availability directory
             </span>
@@ -280,20 +280,20 @@ function AvailabilityForm({
         )}
       </div>
 
-      <DialogFooter className="mx-0 mb-0 flex flex-row justify-end gap-2 rounded-b-2xl border-t border-outline-variant bg-surface-low px-5 py-4 sm:px-6">
+      <DialogFooter className="mx-0 mb-0 flex flex-row justify-end gap-2 rounded-b-2xl border-t border-outline-variant bg-surface-low px-4 py-3 sm:px-6 sm:py-4">
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex h-10 items-center justify-center rounded-lg border border-outline-variant bg-surface-lowest px-4 text-sm font-semibold text-foreground transition-colors hover:bg-surface-container"
+          className="inline-flex h-9 items-center justify-center rounded-lg border border-outline-variant bg-surface-lowest px-3 text-xs font-semibold text-foreground transition-colors hover:bg-surface-container sm:h-10 sm:px-4 sm:text-sm"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isSaving}
-          className="pulse-btn inline-flex h-10 items-center justify-center gap-2 px-5 text-sm font-semibold disabled:opacity-60"
+          className="pulse-btn inline-flex h-9 items-center justify-center gap-1.5 px-3.5 text-xs font-semibold disabled:opacity-60 sm:h-10 sm:gap-2 sm:px-5 sm:text-sm"
         >
-          <Radio className="size-4" aria-hidden="true" />
+          <Radio className="size-3.5 sm:size-4" aria-hidden="true" />
           {isSaving
             ? "Saving..."
             : isEditing
@@ -414,13 +414,13 @@ export function BloodAvailabilitySection() {
   }
 
   return (
-    <section className="flex flex-col gap-4 border-t border-outline-variant pt-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+    <section className="flex flex-col gap-3 border-t border-outline-variant pt-4 sm:gap-4 sm:pt-6">
+      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end sm:gap-3">
         <div>
-          <h2 className="font-heading text-xl font-bold text-foreground">
+          <h2 className="font-heading text-base font-bold text-foreground sm:text-xl">
             My Blood Availability Posts
           </h2>
-          <p className="mt-0.5 text-xs leading-relaxed text-on-surface-variant">
+          <p className="mt-0.5 text-[11px] leading-relaxed text-on-surface-variant sm:text-xs">
             Let nearby patients find your area and contact you directly. Posts
             stay private until you turn on public contact visibility.
           </p>
@@ -428,9 +428,9 @@ export function BloodAvailabilitySection() {
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:self-auto"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:px-4 sm:py-2.5 sm:text-sm sm:self-auto"
         >
-          <Plus className="size-4" aria-hidden="true" />
+          <Plus className="size-3.5 sm:size-4" aria-hidden="true" />
           Post I Can Donate
         </button>
       </div>
@@ -464,31 +464,31 @@ export function BloodAvailabilitySection() {
             <button
               type="button"
               onClick={openCreate}
-              className="pulse-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
+              className="pulse-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
             >
-              <Plus className="size-4" aria-hidden="true" />
+              <Plus className="size-3.5 sm:size-4" aria-hidden="true" />
               Post I Can Donate
             </button>
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
           {posts.map((post) => (
             <article
               key={post.id}
-              className={`${dashboardCardClass} flex flex-col justify-between gap-4 p-5`}
+              className={`${dashboardCardClass} flex flex-col justify-between gap-3 p-3.5 sm:gap-4 sm:p-5`}
             >
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2.5 sm:gap-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2.5">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 font-mono text-sm font-bold text-primary">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 font-mono text-xs font-bold text-primary sm:size-11 sm:text-sm">
                       {post.bloodGroup}
                     </span>
                     <div>
-                      <h3 className="font-heading text-sm font-bold text-foreground">
+                      <h3 className="font-heading text-[13px] font-bold text-foreground sm:text-sm">
                         {[post.district, post.upazila].filter(Boolean).join(", ")}
                       </h3>
-                      <p className="text-xs text-on-surface-variant">
+                      <p className="text-[11px] text-on-surface-variant sm:text-xs">
                         {post.area || "Area not shared"}
                       </p>
                     </div>
@@ -496,7 +496,7 @@ export function BloodAvailabilitySection() {
                   <StatusBadge status={post.status} />
                 </div>
 
-                <div className="flex flex-col gap-1.5 text-xs text-on-surface-variant">
+                <div className="flex flex-col gap-1 text-[11px] text-on-surface-variant sm:gap-1.5 sm:text-xs">
                   <span className="inline-flex items-center gap-1.5">
                     <CalendarClock className="size-3.5 shrink-0" aria-hidden="true" />
                     {post.availableTime}
@@ -526,13 +526,13 @@ export function BloodAvailabilitySection() {
                 </div>
 
                 {post.note && (
-                  <p className="rounded-lg bg-surface-low px-3 py-2 text-xs leading-relaxed text-on-surface-variant">
+                  <p className="rounded-lg bg-surface-low px-3 py-2 text-[11px] leading-relaxed text-on-surface-variant sm:text-xs">
                     {post.note}
                   </p>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-outline-variant pt-3">
+              <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-outline-variant pt-2.5 sm:gap-2 sm:pt-3">
                 <button
                   type="button"
                   onClick={() => openEdit(post)}

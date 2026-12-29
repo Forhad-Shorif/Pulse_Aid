@@ -169,18 +169,18 @@ function ReportFormDialog({
         showCloseButton={false}
         className="max-h-[90svh] w-full max-w-[calc(100%-2rem)] gap-0 overflow-hidden rounded-2xl border border-outline-variant bg-surface-lowest p-0 text-foreground shadow-2xl sm:max-w-lg"
       >
-        <DialogHeader className="gap-1 border-b border-outline-variant px-6 py-5 text-left">
-          <DialogTitle className="font-heading text-lg font-bold">
+        <DialogHeader className="gap-1 border-b border-outline-variant px-4 py-4 text-left sm:px-6 sm:py-5">
+          <DialogTitle className="font-heading text-base font-bold sm:text-lg">
             Report a Concern
           </DialogTitle>
-          <DialogDescription className="text-xs text-on-surface-variant">
+          <DialogDescription className="text-[11px] text-on-surface-variant sm:text-xs">
             Reports are routed to the Volunteer review queue. Do not include
             passwords or sensitive account secrets.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} noValidate className="flex flex-col overflow-y-auto">
-          <div className="flex flex-col gap-4 px-6 py-5">
+          <div className="flex flex-col gap-3 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5">
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-foreground">
                 Reported Person / Account
@@ -230,20 +230,20 @@ function ReportFormDialog({
             )}
           </div>
 
-          <DialogFooter className="mx-0 mb-0 flex flex-row justify-end gap-2 rounded-b-2xl border-t border-outline-variant bg-surface-low px-6 py-4">
+          <DialogFooter className="mx-0 mb-0 flex flex-row justify-end gap-2 rounded-b-2xl border-t border-outline-variant bg-surface-low px-4 py-3 sm:px-6 sm:py-4">
             <button
               type="button"
               disabled={isSubmitting}
               onClick={() => onOpenChange(false)}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-4 text-sm font-semibold text-foreground hover:bg-surface-container disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-3 text-xs font-semibold text-foreground hover:bg-surface-container disabled:opacity-50 sm:h-10 sm:px-4 sm:text-sm"
             >
-              <XCircle className="size-4" aria-hidden="true" />
+              <XCircle className="size-3.5 sm:size-4" aria-hidden="true" />
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="pulse-btn inline-flex h-10 items-center gap-1.5 px-5 text-sm font-semibold disabled:opacity-65"
+              className="pulse-btn inline-flex h-9 items-center gap-1.5 px-3.5 text-xs font-semibold disabled:opacity-65 sm:h-10 sm:px-5 sm:text-sm"
             >
               {isSubmitting ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -315,9 +315,9 @@ export function ReportsPage({ role }: { role: UserRole }) {
                 setFormOpen(true);
                 setNotice(null);
               }}
-              className="pulse-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold"
+              className="pulse-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
             >
-              <Flag className="size-4" aria-hidden="true" />
+              <Flag className="size-3.5 sm:size-4" aria-hidden="true" />
               Submit a Report
             </button>
           ) : undefined
@@ -328,7 +328,7 @@ export function ReportsPage({ role }: { role: UserRole }) {
         <p
           role="status"
           aria-live="polite"
-          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-4 py-3 text-sm font-medium text-on-success-container"
+          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-3.5 py-2.5 text-xs font-medium text-on-success-container sm:px-4 sm:py-3 sm:text-sm"
         >
           <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
           {notice}
@@ -363,22 +363,22 @@ export function ReportsPage({ role }: { role: UserRole }) {
               <button
                 type="button"
                 onClick={() => setFormOpen(true)}
-                className="pulse-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
+                className="pulse-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
               >
-                <Flag className="size-4" aria-hidden="true" />
+                <Flag className="size-3.5 sm:size-4" aria-hidden="true" />
                 Submit a Report
               </button>
             ) : undefined
           }
         />
       ) : (
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-2.5 sm:gap-3">
           {reports.map((report) => {
             const actions = actionsFor(report.status);
             return (
               <article
                 key={report.id}
-                className={`${dashboardCardClass} flex flex-col gap-3 p-5`}
+                className={`${dashboardCardClass} flex flex-col gap-2.5 p-3.5 sm:gap-3 sm:p-5`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -393,10 +393,10 @@ export function ReportsPage({ role }: { role: UserRole }) {
                 </div>
 
                 <div>
-                  <h2 className="font-heading text-base font-bold text-foreground">
+                  <h2 className="font-heading text-sm font-bold text-foreground sm:text-base">
                     {report.reportedPerson || "Unknown account"}
                   </h2>
-                  <p className="mt-0.5 text-sm font-medium text-foreground">
+                  <p className="mt-0.5 text-xs font-medium text-foreground sm:text-sm">
                     {report.issue || "No issue summary provided"}
                   </p>
                   {report.details && report.details !== report.issue && (

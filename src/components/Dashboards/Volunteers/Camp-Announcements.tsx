@@ -195,19 +195,19 @@ function CampFormDialog({
         showCloseButton={false}
         className="max-h-[90svh] w-full max-w-[calc(100%-2rem)] gap-0 overflow-hidden rounded-2xl border border-outline-variant bg-surface-lowest p-0 text-foreground shadow-2xl sm:max-w-2xl"
       >
-        <DialogHeader className="gap-1 border-b border-outline-variant px-6 py-5 text-left">
-          <DialogTitle className="font-heading text-lg font-bold">
+        <DialogHeader className="gap-1 border-b border-outline-variant px-4 py-4 text-left sm:px-6 sm:py-5">
+          <DialogTitle className="font-heading text-base font-bold sm:text-lg">
             {camp ? "Edit Blood Camp Announcement" : "Post New Blood Camp Announcement"}
           </DialogTitle>
-          <DialogDescription className="text-xs text-on-surface-variant">
+          <DialogDescription className="text-[11px] text-on-surface-variant sm:text-xs">
             Published cards appear on the donor Blood Camps page.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} noValidate className="flex flex-col overflow-y-auto">
-          <div className="grid grid-cols-1 gap-4 px-6 py-5 sm:grid-cols-2">
-            <label className="flex flex-col gap-1.5 sm:col-span-2">
-              <span className="text-xs font-semibold text-foreground">
+          <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-2 sm:gap-4 sm:px-6 sm:py-5">
+            <label className="flex flex-col gap-1 sm:col-span-2 sm:gap-1.5">
+              <span className="text-[11px] font-semibold text-foreground sm:text-xs">
                 Camp / Event Title
               </span>
               <input
@@ -219,8 +219,8 @@ function CampFormDialog({
               />
             </label>
 
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold text-foreground">District</span>
+            <label className="flex flex-col gap-1 sm:gap-1.5">
+              <span className="text-[11px] font-semibold text-foreground sm:text-xs">District</span>
               <DistrictSelect
                 value={form.districtId}
                 onChange={(nextDistrictId) => {
@@ -232,8 +232,8 @@ function CampFormDialog({
               />
             </label>
 
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold text-foreground">
+            <label className="flex flex-col gap-1 sm:gap-1.5">
+              <span className="text-[11px] font-semibold text-foreground sm:text-xs">
                 Priority Group
               </span>
               <select
@@ -249,8 +249,8 @@ function CampFormDialog({
               </select>
             </label>
 
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold text-foreground">
+            <label className="flex flex-col gap-1 sm:gap-1.5">
+              <span className="text-[11px] font-semibold text-foreground sm:text-xs">
                 Hospital / Venue
               </span>
               <input
@@ -262,8 +262,8 @@ function CampFormDialog({
               />
             </label>
 
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold text-foreground">Upazila</span>
+            <label className="flex flex-col gap-1 sm:gap-1.5">
+              <span className="text-[11px] font-semibold text-foreground sm:text-xs">Upazila</span>
               <UpazilaSelect
                 districtId={form.districtId}
                 value={form.upazilaId}
@@ -273,8 +273,8 @@ function CampFormDialog({
               />
             </label>
 
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold text-foreground">Date</span>
+            <label className="flex flex-col gap-1 sm:gap-1.5">
+              <span className="text-[11px] font-semibold text-foreground sm:text-xs">Date</span>
               <input
                 type="date"
                 value={form.date}
@@ -284,8 +284,8 @@ function CampFormDialog({
             </label>
 
             <div className="grid grid-cols-2 gap-3">
-              <label className="flex flex-col gap-1.5">
-                <span className="text-xs font-semibold text-foreground">
+              <label className="flex flex-col gap-1 sm:gap-1.5">
+                <span className="text-[11px] font-semibold text-foreground sm:text-xs">
                   Start Time
                 </span>
                 <input
@@ -295,8 +295,8 @@ function CampFormDialog({
                   className={dashboardInputClass}
                 />
               </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="text-xs font-semibold text-foreground">End Time</span>
+              <label className="flex flex-col gap-1 sm:gap-1.5">
+                <span className="text-[11px] font-semibold text-foreground sm:text-xs">End Time</span>
                 <input
                   type="time"
                   value={form.endTime}
@@ -306,8 +306,8 @@ function CampFormDialog({
               </label>
             </div>
 
-            <label className="flex flex-col gap-1.5 sm:col-span-2">
-              <span className="text-xs font-semibold text-foreground">
+            <label className="flex flex-col gap-1 sm:col-span-2 sm:gap-1.5">
+              <span className="text-[11px] font-semibold text-foreground sm:text-xs">
                 Instructions for Donors
               </span>
               <textarea
@@ -329,20 +329,20 @@ function CampFormDialog({
             )}
           </div>
 
-          <DialogFooter className="mx-0 mb-0 flex flex-row justify-end gap-2 rounded-b-2xl border-t border-outline-variant bg-surface-low px-6 py-4">
+          <DialogFooter className="mx-0 mb-0 flex flex-row justify-end gap-2 rounded-b-2xl border-t border-outline-variant bg-surface-low px-4 py-3 sm:px-6 sm:py-4">
             <button
               type="button"
               disabled={isSaving}
               onClick={() => onOpenChange(false)}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-4 text-sm font-semibold text-foreground hover:bg-surface-container disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-3 text-xs font-semibold text-foreground hover:bg-surface-container disabled:opacity-50 sm:h-10 sm:px-4 sm:text-sm"
             >
-              <X className="size-4" aria-hidden="true" />
+              <X className="size-3.5 sm:size-4" aria-hidden="true" />
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="pulse-btn inline-flex h-10 items-center gap-1.5 px-5 text-sm font-semibold disabled:opacity-65"
+              className="pulse-btn inline-flex h-9 items-center gap-1.5 px-3.5 text-xs font-semibold disabled:opacity-65 sm:h-10 sm:px-5 sm:text-sm"
             >
               {isSaving ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -392,9 +392,9 @@ export function CampAnnouncementsPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="pulse-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold"
+            className="pulse-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
           >
-            <PlusCircle className="size-4" aria-hidden="true" />
+            <PlusCircle className="size-3.5 sm:size-4" aria-hidden="true" />
             New Announcement
           </button>
         }
@@ -404,7 +404,7 @@ export function CampAnnouncementsPage() {
         <p
           role="status"
           aria-live="polite"
-          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-4 py-3 text-sm font-medium text-on-success-container"
+          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-3.5 py-2.5 text-xs font-medium text-on-success-container sm:px-4 sm:py-3 sm:text-sm"
         >
           <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
           {notice}
@@ -433,21 +433,21 @@ export function CampAnnouncementsPage() {
             <button
               type="button"
               onClick={openCreate}
-              className="pulse-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
+              className="pulse-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
             >
-              <PlusCircle className="size-4" aria-hidden="true" />
+              <PlusCircle className="size-3.5 sm:size-4" aria-hidden="true" />
               Post New Blood Camp
             </button>
           }
         />
       ) : (
-        <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <section className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
           {camps.map((camp) => (
             <article
               key={camp.id}
-              className={`${dashboardCardClass} flex flex-col justify-between gap-4 p-5`}
+              className={`${dashboardCardClass} flex flex-col justify-between gap-3 p-3.5 sm:gap-4 sm:p-5`}
             >
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-2 sm:gap-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <StatusBadge status={camp.status} />
                   <div className="flex items-center gap-1.5">
@@ -472,21 +472,21 @@ export function CampAnnouncementsPage() {
                   </div>
                 </div>
 
-                <h2 className="font-heading text-lg font-bold text-foreground">
+                <h2 className="font-heading text-base font-bold text-foreground sm:text-lg">
                   {camp.title || "Blood donation camp"}
                 </h2>
 
-                <p className="text-sm text-on-surface-variant">
+                <p className="text-xs text-on-surface-variant sm:text-sm">
                   {[camp.venue, camp.upazila].filter(Boolean).join(", ") || "Venue not set"}
                 </p>
                 {camp.instructions && (
-                  <p className="text-sm leading-relaxed text-on-surface-variant">
+                  <p className="text-xs leading-relaxed text-on-surface-variant sm:text-sm">
                     {camp.instructions}
                   </p>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-outline-variant pt-4 text-xs text-on-surface-variant">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-outline-variant pt-3 text-[11px] text-on-surface-variant sm:gap-x-4 sm:gap-y-2 sm:pt-4 sm:text-xs">
                 <span className="inline-flex items-center gap-1 font-semibold text-primary">
                   <MapPin className="size-3.5" aria-hidden="true" />
                   {[camp.district, camp.upazila].filter(Boolean).join(" · ") || "—"}

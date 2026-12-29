@@ -67,8 +67,8 @@ function FormField({
   className?: string;
 }) {
   return (
-    <label className={`flex flex-col gap-1.5 ${className}`}>
-      <span className="text-xs font-semibold text-foreground">
+    <label className={`flex flex-col gap-1 sm:gap-1.5 ${className}`}>
+      <span className="text-[11px] font-semibold text-foreground sm:text-xs">
         {label}
         {required && <span className="ml-0.5 text-danger">*</span>}
       </span>
@@ -141,13 +141,13 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
   });
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5 sm:gap-5">
       {profile.isBlocked && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-xl border border-danger/25 bg-danger/5 p-4"
+          className="flex items-start gap-2.5 rounded-xl border border-danger/25 bg-danger/5 p-3 sm:gap-3 sm:p-4"
         >
-          <ShieldAlert className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden="true" />
+          <ShieldAlert className="mt-0.5 size-4.5 shrink-0 text-danger sm:size-5" aria-hidden="true" />
           <div>
             <p className="font-heading text-sm font-bold text-foreground">
               Account Blocked — Request Creation Disabled
@@ -166,7 +166,7 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
           aria-live="polite"
           className="flex flex-col justify-between gap-3 rounded-xl border border-success/25 bg-success-container p-4 sm:flex-row sm:items-center"
         >
-          <p className="flex items-center gap-2 text-sm font-medium text-on-success-container">
+          <p className="flex items-center gap-2 text-xs font-medium text-on-success-container sm:text-sm">
             <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
             Donation request created with Pending status.
           </p>
@@ -179,17 +179,17 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
         </div>
       )}
 
-      <section className={`${dashboardCardClass} flex flex-col gap-4 p-5 sm:p-6`}>
+      <section className={`${dashboardCardClass} flex flex-col gap-3 p-3.5 sm:gap-4 sm:p-6`}>
         <div>
-          <h2 className="font-heading text-base font-bold text-foreground">
+          <h2 className="font-heading text-sm font-bold text-foreground sm:text-base">
             Requester Details
           </h2>
-          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-on-surface-variant">
+          <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-on-surface-variant sm:text-xs">
             <Lock className="size-3.5" aria-hidden="true" />
             Taken from your signed-in profile. These fields cannot be edited here.
           </p>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
           <FormField label="Requester Name" required={false}>
             <input
               type="text"
@@ -211,17 +211,17 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
         </div>
       </section>
 
-      <section className={`${dashboardCardClass} flex flex-col gap-4 p-5 sm:p-6`}>
+      <section className={`${dashboardCardClass} flex flex-col gap-3 p-3.5 sm:gap-4 sm:p-6`}>
         <div>
-          <h2 className="font-heading text-base font-bold text-foreground">
+          <h2 className="font-heading text-sm font-bold text-foreground sm:text-base">
             Patient &amp; Hospital Details
           </h2>
-          <p className="mt-0.5 text-xs text-on-surface-variant">
+          <p className="mt-0.5 text-[11px] text-on-surface-variant sm:text-xs">
             Provide accurate details so compatible donors nearby can respond quickly.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
           <FormField label="Recipient Name">
             <input
               type="text"
@@ -359,23 +359,23 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
       {submitError && (
         <p
           role="alert"
-          className="rounded-lg border border-danger/25 bg-danger/10 px-4 py-3 text-sm font-medium text-danger"
+          className="rounded-lg border border-danger/25 bg-danger/10 px-3.5 py-2.5 text-xs font-medium text-danger sm:px-4 sm:py-3 sm:text-sm"
         >
           {submitError}
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap sm:justify-end">
         <Link
           href="/dashboard/donors/my-donation-requests"
-          className="inline-flex h-10 items-center justify-center rounded-lg border border-outline-variant bg-surface-lowest px-5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-low"
+          className="inline-flex h-9 items-center justify-center rounded-lg border border-outline-variant bg-surface-lowest px-4 text-xs font-semibold text-foreground transition-colors hover:bg-surface-low sm:h-10 sm:px-5 sm:text-sm"
         >
           Cancel
         </Link>
         <button
           type="submit"
           disabled={isSubmitting || profile.isBlocked}
-          className="pulse-btn inline-flex h-10 items-center justify-center gap-2 px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-65"
+          className="pulse-btn inline-flex h-9 items-center justify-center gap-1.5 px-4 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-65 sm:h-10 sm:gap-2 sm:px-5 sm:text-sm"
         >
           {isSubmitting ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />

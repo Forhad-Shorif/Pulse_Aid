@@ -53,7 +53,7 @@ export default function BloodCompatibilityPage() {
       <CompatibilityCheckerPanel />
 
       {/* Complete 8-group compatibility matrix */}
-      <section className="w-full overflow-hidden rounded-2xl border border-outline-variant bg-surface-lowest">
+      <section className="w-full overflow-hidden rounded-2xl border border-outline-variant bg-surface-lowest dark:bg-linear-to-br dark:from-surface-lowest dark:to-surface-low">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant px-5 py-4 sm:px-6">
           <h2 className="font-heading text-lg font-bold text-foreground">
             Complete Red Blood Cell Compatibility Matrix

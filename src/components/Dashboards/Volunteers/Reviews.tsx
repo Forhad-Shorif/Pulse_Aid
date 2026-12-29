@@ -106,7 +106,7 @@ export function ReviewModerationPage() {
         <p
           role="status"
           aria-live="polite"
-          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-4 py-3 text-sm font-medium text-on-success-container"
+          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-3.5 py-2.5 text-xs font-medium text-on-success-container sm:px-4 sm:py-3 sm:text-sm"
         >
           <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
           {notice}
@@ -137,7 +137,7 @@ export function ReviewModerationPage() {
               return (
                 <article
                   key={review.id}
-                  className={`${dashboardCardClass} flex flex-col gap-4 p-5`}
+                  className={`${dashboardCardClass} flex flex-col gap-3 p-3.5 sm:gap-4 sm:p-5`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -161,17 +161,17 @@ export function ReviewModerationPage() {
                     </span>
                   </div>
 
-                  <div className="flex gap-2.5 rounded-lg bg-surface-low px-3.5 py-3">
+                  <div className="flex gap-2 rounded-lg bg-surface-low px-3 py-2.5 sm:gap-2.5 sm:px-3.5 sm:py-3">
                     <Quote
                       className="mt-0.5 size-4 shrink-0 text-outline-variant"
                       aria-hidden="true"
                     />
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                    <p className="text-xs leading-relaxed whitespace-pre-wrap text-foreground sm:text-sm">
                       {review.text || "No review text was provided."}
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-outline-variant pt-2.5 sm:gap-3 sm:pt-3">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
                         {getReviewerInitials(review.name)}
@@ -200,7 +200,7 @@ export function ReviewModerationPage() {
                               status: "approved",
                             });
                           }}
-                          className="pulse-btn inline-flex h-9 items-center gap-1.5 px-3.5 text-xs font-semibold"
+                          className="pulse-btn inline-flex h-8 items-center gap-1.5 px-3 text-[11px] font-semibold sm:h-9 sm:px-3.5 sm:text-xs"
                         >
                           <CheckCircle2
                             className="size-3.5"
@@ -220,7 +220,7 @@ export function ReviewModerationPage() {
                               status: "rejected",
                             });
                           }}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-danger/25 bg-danger/5 px-3.5 text-xs font-semibold text-danger hover:bg-danger/10"
+                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-danger/25 bg-danger/5 px-3 text-[11px] font-semibold text-danger hover:bg-danger/10 sm:h-9 sm:px-3.5 sm:text-xs"
                         >
                           <XCircle className="size-3.5" aria-hidden="true" />
                           Reject

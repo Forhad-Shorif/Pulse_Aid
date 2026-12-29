@@ -23,7 +23,7 @@ export function CompatibilityCheckerPanel() {
   const guide = BLOOD_GROUP_GUIDE[selected];
 
   return (
-    <section className="flex flex-col gap-6 rounded-2xl border border-outline-variant bg-surface-lowest p-5 sm:p-6 md:p-8">
+    <section className="flex flex-col gap-6 rounded-2xl border border-outline-variant bg-surface-lowest p-5 sm:p-6 md:p-8 dark:bg-linear-to-br dark:from-surface-lowest dark:to-surface-low">
       <div className="flex flex-col gap-1">
         <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground">
           Interactive Compatibility Checker

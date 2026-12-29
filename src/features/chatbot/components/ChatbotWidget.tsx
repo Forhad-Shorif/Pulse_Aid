@@ -506,7 +506,7 @@ export function ChatbotWidget() {
             <button
               type="button"
               onClick={handleConfirmClear}
-              className="h-10 rounded-lg bg-danger px-4 text-sm font-semibold text-white transition-colors hover:bg-danger/90"
+              className="h-10 rounded-lg bg-danger px-4 text-sm font-semibold text-white transition-colors hover:bg-danger/90 dark:text-[#2a0a0a]"
             >
               Yes, Delete
             </button>

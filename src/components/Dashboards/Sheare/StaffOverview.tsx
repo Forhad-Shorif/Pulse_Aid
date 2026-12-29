@@ -32,7 +32,7 @@ import type { SessionUser } from "@/lib/types/auth-user";
 import { dashboardPath } from "@/app/components/Dashboard-SideBar";
 
 const cardClass =
-  "rounded-xl border border-outline-variant bg-surface-lowest p-4 transition-colors";
+  "rounded-xl border border-outline-variant bg-surface-lowest p-3.5 transition-colors sm:p-4";
 
 // Selector labels map to the backend analytics range keys.
 const RANGE_OPTIONS = [
@@ -64,15 +64,15 @@ function SectionHeader({
   linkLabel?: string;
 }) {
   return (
-    <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+    <div className="flex flex-col justify-between gap-1.5 sm:flex-row sm:items-end sm:gap-2">
       <div>
-        <h2 className="font-heading text-xl font-bold text-foreground">{title}</h2>
-        <p className="mt-0.5 text-xs text-on-surface-variant">{description}</p>
+        <h2 className="font-heading text-base font-bold text-foreground sm:text-xl">{title}</h2>
+        <p className="mt-0.5 text-[11px] text-on-surface-variant sm:text-xs">{description}</p>
       </div>
       {href && linkLabel && (
         <Link
           href={href}
-          className="inline-flex h-8 items-center gap-1.5 self-start rounded-lg bg-primary/10 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:self-auto"
+          className="inline-flex h-7 items-center gap-1.5 self-start rounded-lg bg-primary/10 px-2.5 text-[11px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:h-8 sm:px-3 sm:text-xs sm:self-auto"
         >
           {linkLabel}
           <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -201,38 +201,38 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
 
   return (
     <>
-      <section className="flex flex-col gap-2 border-b border-outline-variant pb-6">
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-surface-low px-2.5 py-1 text-[11px] font-semibold text-primary">
+      <section className="flex flex-col gap-1.5 border-b border-outline-variant pb-3.5 sm:gap-2 sm:pb-6">
+        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-surface-low px-2.5 py-0.5 text-[10px] font-semibold text-primary sm:py-1 sm:text-[11px]">
           <Activity className="size-3.5" aria-hidden="true" />
           {ROLE_LABELS[role]} · {roleBadge}
         </span>
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-3xl">
           Welcome back, {name}
         </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-on-surface-variant">
+        <p className="max-w-2xl text-xs leading-relaxed text-on-surface-variant sm:text-sm">
           {intro}
         </p>
       </section>
 
       <section
         aria-label="Dashboard summary"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+        className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3"
       >
         {kpis.map((kpi) => {
           const Icon = kpi.icon;
           return (
-            <div key={kpi.label} className={`${cardClass} flex flex-col gap-3`}>
+            <div key={kpi.label} className={`${cardClass} flex flex-col gap-2 sm:gap-3`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-on-surface-variant">
+                  <p className="text-[11px] font-semibold text-on-surface-variant sm:text-xs">
                     {kpi.label}
                   </p>
-                  <p className="mt-0.5 truncate font-heading text-2xl font-bold text-foreground">
+                  <p className="mt-0.5 truncate font-heading text-xl font-bold text-foreground sm:text-2xl">
                     {kpi.value}
                   </p>
                 </div>
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-container text-primary">
-                  <Icon className="size-[18px]" aria-hidden="true" />
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-container text-primary sm:size-9">
+                  <Icon className="size-4 sm:size-[18px]" aria-hidden="true" />
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -253,14 +253,14 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
       </section>
 
       {/* Analytics overview */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-5 lg:col-span-2">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+      <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+        <div className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 sm:gap-4 sm:p-5 lg:col-span-2">
+          <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
             <div>
-              <h2 className="font-heading text-lg font-bold text-foreground">
+              <h2 className="font-heading text-base font-bold text-foreground sm:text-lg">
                 Blood Donation Requests Overview
               </h2>
-              <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-on-surface-variant">
+              <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-on-surface-variant sm:text-xs">
                 Request volume created over time from backend analytics
                 {analyticsQuery.isLoading && analytics && (
                   <span
@@ -286,8 +286,8 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
                   onClick={() => setRange(option.value)}
                   className={
                     range === option.value
-                      ? "rounded-full bg-surface-lowest px-3 py-1 text-xs font-semibold text-primary shadow-sm"
-                      : "rounded-full px-3 py-1 text-xs font-medium text-on-surface-variant hover:text-foreground"
+                      ? "rounded-full bg-surface-lowest px-2.5 py-1 text-[11px] font-semibold text-primary shadow-sm sm:px-3 sm:text-xs"
+                      : "rounded-full px-2.5 py-1 text-[11px] font-medium text-on-surface-variant hover:text-foreground sm:px-3 sm:text-xs"
                   }
                 >
                   {option.label}
@@ -304,11 +304,11 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
               onRetry={analyticsQuery.refetch}
             />
           ) : analytics ? (
-            <div className="flex flex-1 flex-col gap-4">
+            <div className="flex flex-1 flex-col gap-3 sm:gap-4">
               <div
                 role="img"
                 aria-label={`Request volume chart for the selected ${range} range`}
-                className="flex h-44 items-end gap-2 sm:gap-3"
+                className="flex h-36 items-end gap-1.5 sm:h-44 sm:gap-3"
               >
                 {trend.map((point) => {
                   const height =
@@ -343,14 +343,14 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
                 })}
               </div>
 
-              <div className="grid grid-cols-2 gap-2 border-t border-outline-variant pt-3 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-1.5 border-t border-outline-variant pt-2.5 sm:grid-cols-4 sm:gap-2 sm:pt-3">
                 {STATUS_SUMMARY.map((item) => (
                   <div
                     key={item.countKey}
-                    className="flex items-center justify-between gap-2 rounded-lg bg-surface-low px-3 py-2"
+                    className="flex items-center justify-between gap-1.5 rounded-lg bg-surface-low px-2 py-1.5 sm:gap-2 sm:px-3 sm:py-2"
                   >
                     <StatusBadge status={item.status} />
-                    <span className="font-mono text-sm font-bold text-foreground">
+                    <span className="font-mono text-xs font-bold text-foreground sm:text-sm">
                       {analytics.statusCounts[item.countKey]}
                     </span>
                   </div>
@@ -360,12 +360,12 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-5">
+        <div className="flex flex-col gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 sm:gap-3 sm:p-5">
           <div>
-            <h2 className="font-heading text-lg font-bold text-foreground">
+            <h2 className="font-heading text-base font-bold text-foreground sm:text-lg">
               Pending by Blood Group
             </h2>
-            <p className="mt-0.5 text-xs text-on-surface-variant">
+            <p className="mt-0.5 text-[11px] text-on-surface-variant sm:text-xs">
               Active pending requests awaiting donor match
             </p>
           </div>
@@ -416,7 +416,7 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
       </section>
 
       {/* Urgent triage */}
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-col gap-3 sm:gap-4">
         <SectionHeader
           title="Urgent Pending Triage"
           description="Pending requests needing donor coordination"
@@ -428,7 +428,7 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
         ) : triageQuery.error ? (
           <ErrorState message={triageQuery.error} onRetry={triageQuery.refetch} />
         ) : triageRequests.length === 0 ? (
-          <div className="rounded-xl border border-outline-variant bg-surface-lowest p-5 text-sm text-on-surface-variant">
+          <div className="rounded-xl border border-outline-variant bg-surface-lowest p-3.5 text-xs text-on-surface-variant sm:p-5 sm:text-sm">
             No urgent pending requests to review right now.
           </div>
         ) : (

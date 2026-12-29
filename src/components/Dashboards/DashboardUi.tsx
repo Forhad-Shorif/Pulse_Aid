@@ -27,12 +27,12 @@ export function getErrorMessage(caught: unknown, fallback: string): string {
 }
 
 export const dashboardInputClass =
-  "h-10 w-full rounded-lg border border-outline-variant bg-surface-lowest px-3 text-sm text-foreground outline-none transition placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/15 aria-invalid:border-danger";
+  "h-9 w-full rounded-lg border border-outline-variant bg-surface-lowest px-2.5 text-xs text-foreground outline-none transition placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/15 aria-invalid:border-danger sm:h-10 sm:px-3 sm:text-sm";
 
 export const dashboardSelectClass = `${dashboardInputClass} pr-8`;
 
 export const dashboardTextareaClass =
-  "min-h-24 w-full resize-y rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2.5 text-sm text-foreground outline-none transition placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/15 aria-invalid:border-danger";
+  "min-h-20 w-full resize-y rounded-lg border border-outline-variant bg-surface-lowest px-2.5 py-2 text-xs text-foreground outline-none transition placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/15 aria-invalid:border-danger sm:min-h-24 sm:px-3 sm:py-2.5 sm:text-sm";
 
 export const dashboardCardClass =
   "rounded-xl border border-outline-variant bg-surface-lowest dark:bg-linear-to-br dark:from-surface-lowest dark:to-surface-low";
@@ -50,23 +50,25 @@ export function PageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <header className="flex flex-col justify-between gap-4 border-b border-outline-variant pb-6 md:flex-row md:items-end">
-      <div className="flex items-start gap-3.5">
+    <header className="flex flex-col justify-between gap-2.5 border-b border-outline-variant pb-3.5 sm:gap-4 sm:pb-6 md:flex-row md:items-end">
+      <div className="flex items-start gap-2.5 sm:gap-3.5">
         {Icon && (
-          <span className="mt-0.5 grid size-11 shrink-0 place-items-center rounded-xl bg-surface-container text-primary">
-            <Icon className="size-5" aria-hidden={true} />
+          <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-surface-container text-primary sm:size-11 sm:rounded-xl">
+            <Icon className="size-4 sm:size-5" aria-hidden={true} />
           </span>
         )}
-        <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-9">
+        <div className="min-w-0">
+          <h1 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl md:text-[28px] md:leading-9">
             {title}
           </h1>
-          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-on-surface-variant">
+          <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-on-surface-variant sm:mt-1 sm:text-sm">
             {description}
           </p>
         </div>
       </div>
-      {action && <div className="flex shrink-0 flex-wrap gap-2">{action}</div>}
+      {action && (
+        <div className="flex shrink-0 flex-wrap gap-1.5 sm:gap-2">{action}</div>
+      )}
     </header>
   );
 }
@@ -177,7 +179,7 @@ export function FilterTabs<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
+              "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs",
               active
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-outline-variant bg-surface-lowest text-on-surface-variant hover:border-primary/40 hover:text-foreground",
@@ -210,13 +212,13 @@ export function LoadingPanel({ rows = 4 }: { rows?: number }) {
     <div
       role="status"
       aria-live="polite"
-      className={cn(dashboardCardClass, "flex flex-col gap-3 p-5")}
+      className={cn(dashboardCardClass, "flex flex-col gap-2.5 p-3.5 sm:gap-3 sm:p-5")}
     >
       {Array.from({ length: rows }).map((_, index) => (
         <div
           key={index}
           aria-hidden="true"
-          className="h-12 animate-pulse rounded-lg bg-surface-low"
+          className="h-10 animate-pulse rounded-lg bg-surface-low sm:h-12"
         />
       ))}
       <span className="sr-only">Loading data...</span>
@@ -235,16 +237,16 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-col items-center gap-3 rounded-xl border border-danger/25 bg-danger/5 px-5 py-10 text-center"
+      className="flex flex-col items-center gap-2.5 rounded-xl border border-danger/25 bg-danger/5 px-4 py-7 text-center sm:gap-3 sm:px-5 sm:py-10"
     >
-      <span className="grid size-11 place-items-center rounded-full bg-danger/10 text-danger">
-        <AlertCircle className="size-5" aria-hidden="true" />
+      <span className="grid size-10 place-items-center rounded-full bg-danger/10 text-danger sm:size-11">
+        <AlertCircle className="size-4.5 sm:size-5" aria-hidden="true" />
       </span>
       <div className="max-w-md">
-        <p className="font-heading text-base font-bold text-foreground">
+        <p className="font-heading text-sm font-bold text-foreground sm:text-base">
           Could not load this section
         </p>
-        <p className="mt-1 text-sm leading-relaxed text-on-surface-variant">
+        <p className="mt-0.5 text-xs leading-relaxed text-on-surface-variant sm:mt-1 sm:text-sm">
           {message}
         </p>
       </div>
@@ -271,13 +273,13 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-outline-variant bg-surface-lowest px-5 py-10 text-center">
-      <span className="grid size-11 place-items-center rounded-full bg-surface-container text-primary">
-        <Inbox className="size-5" aria-hidden="true" />
+    <div className="flex flex-col items-center gap-2.5 rounded-xl border border-dashed border-outline-variant bg-surface-lowest px-4 py-7 text-center sm:gap-3 sm:px-5 sm:py-10">
+      <span className="grid size-10 place-items-center rounded-full bg-surface-container text-primary sm:size-11">
+        <Inbox className="size-4.5 sm:size-5" aria-hidden="true" />
       </span>
       <div className="max-w-md">
-        <p className="font-heading text-base font-bold text-foreground">{title}</p>
-        <p className="mt-1 text-sm leading-relaxed text-on-surface-variant">
+        <p className="font-heading text-sm font-bold text-foreground sm:text-base">{title}</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-on-surface-variant sm:mt-1 sm:text-sm">
           {description}
         </p>
       </div>
@@ -300,17 +302,17 @@ export function Pagination({
   if (totalPages <= 1) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-      <p className="text-xs text-on-surface-variant">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <p className="text-[11px] text-on-surface-variant sm:text-xs">
         Page {page} of {totalPages}
         {typeof totalItems === "number" ? ` · ${totalItems} total` : ""}
       </p>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2">
         <button
           type="button"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="inline-flex h-9 items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-3 text-xs font-semibold text-foreground transition-colors hover:bg-surface-low disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-2.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-surface-low disabled:cursor-not-allowed disabled:opacity-45 sm:h-9 sm:px-3 sm:text-xs"
         >
           <ChevronLeft className="size-3.5" aria-hidden="true" />
           Previous
@@ -319,7 +321,7 @@ export function Pagination({
           type="button"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
-          className="inline-flex h-9 items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-3 text-xs font-semibold text-foreground transition-colors hover:bg-surface-low disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-2.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-surface-low disabled:cursor-not-allowed disabled:opacity-45 sm:h-9 sm:px-3 sm:text-xs"
         >
           Next
           <ChevronRight className="size-3.5" aria-hidden="true" />
@@ -461,10 +463,10 @@ function ConfirmDialogContent({
             disabled={isPending}
             onClick={handleConfirm}
             className={cn(
-              "inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-65",
+              "inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-65",
               tone === "danger"
-                ? "bg-danger hover:bg-danger/90"
-                : "bg-primary hover:bg-primary/90",
+                ? "bg-danger text-white hover:bg-danger/90 dark:text-[#2a0a0a]"
+                : "bg-primary text-primary-foreground hover:bg-primary/90",
             )}
           >
             {isPending && (

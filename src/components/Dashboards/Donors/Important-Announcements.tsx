@@ -32,9 +32,9 @@ export function DonorsImportantAnnouncements() {
         action={
           <Link
             href="/dashboard/donors/blood-camps"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-outline-variant bg-surface-lowest px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-low"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-3 py-1.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-surface-low sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
           >
-            <Megaphone className="size-4 text-primary" aria-hidden="true" />
+            <Megaphone className="size-3.5 text-primary sm:size-4" aria-hidden="true" />
             View Blood Camps
           </Link>
         }
@@ -59,23 +59,23 @@ export function DonorsImportantAnnouncements() {
           {items.map((item) => (
             <article
               key={item.id}
-              className={`${dashboardCardClass} flex flex-col gap-2.5 p-5`}
+              className={`${dashboardCardClass} flex flex-col gap-2 p-3.5 sm:gap-2.5 sm:p-5`}
             >
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <StatusBadge status={item.priority} />
-                <span className="rounded-full border border-outline-variant bg-surface-low px-2.5 py-1 text-[11px] font-semibold text-foreground">
+                <span className="rounded-full border border-outline-variant bg-surface-low px-2.5 py-1 text-[10px] font-semibold text-foreground sm:text-[11px]">
                   {announcementCategoryLabel(item.category)}
                 </span>
               </div>
-              <h2 className="font-heading text-lg font-bold text-foreground">
+              <h2 className="font-heading text-base font-bold text-foreground sm:text-lg">
                 {item.title || "Untitled notice"}
               </h2>
               {item.details && (
-                <p className="text-sm leading-relaxed text-on-surface-variant">
+                <p className="text-xs leading-relaxed text-on-surface-variant sm:text-sm">
                   {item.details}
                 </p>
               )}
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-outline-variant pt-3 text-xs text-on-surface-variant">
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-outline-variant pt-2.5 text-[11px] text-on-surface-variant sm:pt-3 sm:text-xs">
                 <span className="inline-flex items-center gap-1 font-mono">
                   <CalendarDays className="size-3.5" aria-hidden="true" />
                   {formatDhakaDate(item.publishedAt)}

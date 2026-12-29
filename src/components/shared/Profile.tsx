@@ -39,6 +39,7 @@ import {
   getUpazilaByName,
 } from "@/lib/constants/upazilas";
 import { getInitials } from "@/lib/constants/roles";
+import { cn } from "@/lib/utils";
 import type { UserProfile } from "@/lib/types/user-profile";
 import { firstErrorMessage } from "@/lib/validation/form";
 import {
@@ -60,11 +61,11 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex flex-col gap-1.5">
-      <span className="text-xs font-semibold text-foreground">{label}</span>
+    <label className="flex flex-col gap-1 sm:gap-1.5">
+      <span className="text-[11px] font-semibold text-foreground sm:text-xs">{label}</span>
       {children}
       {hint && (
-        <span className="text-[11px] leading-relaxed text-on-surface-variant">
+        <span className="text-[10px] leading-snug text-on-surface-variant sm:text-[11px] sm:leading-relaxed">
           {hint}
         </span>
       )}
@@ -214,13 +215,13 @@ function ProfileForm({
   const maxDate = new Date().toISOString().slice(0, 10);
 
   return (
-    <form onSubmit={handleSave} noValidate className="flex flex-col gap-5">
+    <form onSubmit={handleSave} noValidate className="flex flex-col gap-3.5 sm:gap-5">
       {/* Identity summary card */}
       <section
-        className={`${dashboardCardClass} flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center`}
+        className={`${dashboardCardClass} flex flex-col justify-between gap-3 p-3.5 sm:flex-row sm:items-center sm:gap-4 sm:p-5`}
       >
-        <div className="flex items-center gap-3.5">
-          <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full border border-outline-variant bg-primary text-lg font-bold text-primary-foreground">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+          <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full border border-outline-variant bg-primary text-base font-bold text-primary-foreground sm:size-16 sm:text-lg">
             {avatarPreview || form.avatarUrl ? (
               // Local blob/remote avatar URLs skip next/image optimization.
               // eslint-disable-next-line @next/next/no-img-element
@@ -234,15 +235,15 @@ function ProfileForm({
             )}
           </span>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="truncate font-heading text-lg font-bold text-foreground">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <h2 className="truncate font-heading text-base font-bold text-foreground sm:text-lg">
                 {displayName}
               </h2>
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary">
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary sm:text-[11px]">
                 {profile.bloodGroup || "—"}
               </span>
             </div>
-            <p className="mt-0.5 truncate text-sm text-on-surface-variant">
+            <p className="mt-0.5 truncate text-xs text-on-surface-variant sm:text-sm">
               {profile.email || "Email will appear from your account"}
             </p>
             {profile.isBlocked ? (
@@ -266,9 +267,9 @@ function ProfileForm({
               setNotice(null);
               setFormError(null);
             }}
-            className="pulse-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold"
+            className="pulse-btn inline-flex w-full items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold sm:w-auto sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
           >
-            <Pencil className="size-4" aria-hidden="true" />
+            <Pencil className="size-3.5 sm:size-4" aria-hidden="true" />
             Edit Profile
           </button>
         )}
@@ -278,7 +279,7 @@ function ProfileForm({
         <p
           role="status"
           aria-live="polite"
-          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-4 py-3 text-sm font-medium text-on-success-container"
+          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-3 py-2.5 text-xs font-medium text-on-success-container sm:px-4 sm:py-3 sm:text-sm"
         >
           <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
           {notice}
@@ -288,24 +289,24 @@ function ProfileForm({
       {formError && (
         <p
           role="alert"
-          className="rounded-lg border border-danger/25 bg-danger/10 px-4 py-3 text-sm font-medium text-danger"
+          className="rounded-lg border border-danger/25 bg-danger/10 px-3 py-2.5 text-xs font-medium text-danger sm:px-4 sm:py-3 sm:text-sm"
         >
           {formError}
         </p>
       )}
 
-      <section className={`${dashboardCardClass} flex flex-col gap-4 p-5 sm:p-6`}>
+      <section className={`${dashboardCardClass} flex flex-col gap-3 p-3.5 sm:gap-4 sm:p-6`}>
         <div>
-          <h3 className="font-heading text-base font-bold text-foreground">
+          <h3 className="font-heading text-sm font-bold text-foreground sm:text-base">
             Donor Information
           </h3>
-          <p className="mt-0.5 text-xs text-on-surface-variant">
+          <p className="mt-0.5 text-[11px] text-on-surface-variant sm:text-xs">
             Core identity and location details used for donor matching.
           </p>
         </div>
 
         {!isEditing ? (
-          <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-3 sm:gap-x-6 sm:gap-y-4">
             {[
               ["Full Name", profile.name || "—"],
               ["Email Address", profile.email || "—"],
@@ -327,18 +328,24 @@ function ProfileForm({
                   : "Hidden — consent not given",
               ],
             ].map(([label, value]) => (
-              <div key={label} className="min-w-0">
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">
+              <div
+                key={label}
+                className={cn(
+                  "min-w-0",
+                  label === "Registered Donor Search" && "col-span-2",
+                )}
+              >
+                <dt className="text-[10px] font-semibold tracking-wide text-on-surface-variant uppercase sm:text-[11px]">
                   {label}
                 </dt>
-                <dd className="mt-1 text-sm font-medium break-words text-foreground">
+                <dd className="mt-0.5 text-xs font-medium break-words text-foreground sm:mt-1 sm:text-sm">
                   {value}
                 </dd>
               </div>
             ))}
           </dl>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
             <Field label="Full Name">
               <input
                 type="text"
@@ -437,7 +444,7 @@ function ProfileForm({
             </Field>
 
             <div className="sm:col-span-2">
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-outline-variant bg-surface-low p-4">
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-outline-variant bg-surface-low p-3 sm:gap-3 sm:p-4">
                 <input
                   type="checkbox"
                   checked={form.donorSearchConsent}
@@ -446,11 +453,11 @@ function ProfileForm({
                   }
                   className="mt-0.5 size-4 shrink-0 rounded border-outline-variant accent-[var(--primary)]"
                 />
-                <span className="flex flex-col gap-1">
-                  <span className="text-sm font-semibold text-foreground">
+                <span className="flex flex-col gap-0.5 sm:gap-1">
+                  <span className="text-xs font-semibold text-foreground sm:text-sm">
                     List my profile in Registered Donor Search
                   </span>
-                  <span className="text-xs leading-relaxed text-on-surface-variant">
+                  <span className="text-[11px] leading-relaxed text-on-surface-variant sm:text-xs">
                     Only your name, blood group, district and upazila are shown.
                     Phone and email stay private unless you post on Live
                     Availability with contact sharing enabled.
@@ -483,25 +490,25 @@ function ProfileForm({
       </section>
 
       {isEditing && (
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap sm:justify-end">
           <button
             type="button"
             disabled={isSaving}
             onClick={handleCancel}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-outline-variant bg-surface-lowest px-5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-low disabled:opacity-50"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-4 text-xs font-semibold text-foreground transition-colors hover:bg-surface-low disabled:opacity-50 sm:h-10 sm:gap-2 sm:px-5 sm:text-sm"
           >
-            <X className="size-4" aria-hidden="true" />
+            <X className="size-3.5 sm:size-4" aria-hidden="true" />
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSaving}
-            className="pulse-btn inline-flex h-10 items-center justify-center gap-2 px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-65"
+            className="pulse-btn inline-flex h-9 items-center justify-center gap-1.5 px-4 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-65 sm:h-10 sm:gap-2 sm:px-5 sm:text-sm"
           >
             {isSaving ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              <Loader2 className="size-3.5 animate-spin sm:size-4" aria-hidden="true" />
             ) : (
-              <Save className="size-4" aria-hidden="true" />
+              <Save className="size-3.5 sm:size-4" aria-hidden="true" />
             )}
             {isSaving ? "Saving..." : "Save Changes"}
           </button>

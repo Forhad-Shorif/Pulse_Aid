@@ -176,15 +176,15 @@ export function DashboardSidebarContent({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 sm:gap-5 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <Link href="/" onClick={onNavigate} className="flex items-center gap-2.5">
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
-              <Droplet className="size-5" fill="currentColor" aria-hidden="true" />
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground sm:size-10">
+              <Droplet className="size-4.5 sm:size-5" fill="currentColor" aria-hidden="true" />
             </span>
             <span className="flex flex-col leading-tight">
-              <span className="font-heading text-lg font-bold text-foreground">PulseAid</span>
-              <span className="text-[11px] font-medium text-on-surface-variant">
+              <span className="font-heading text-base font-bold text-foreground sm:text-lg">PulseAid</span>
+              <span className="text-[10px] font-medium text-on-surface-variant sm:text-[11px]">
                 {PORTAL_LABELS[role]}
               </span>
             </span>
@@ -205,9 +205,9 @@ export function DashboardSidebarContent({
         <Link
           href={dashboardPath(role, "profile")}
           onClick={onNavigate}
-          className="group flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-low p-2.5 transition-colors hover:border-primary/40"
+          className="group flex items-center gap-2.5 rounded-xl border border-outline-variant bg-surface-low p-2 transition-colors hover:border-primary/40 sm:gap-3 sm:p-2.5"
         >
-          <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary text-xs font-bold text-primary-foreground">
+          <span className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary text-[11px] font-bold text-primary-foreground sm:size-10 sm:text-xs">
             {user?.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={user.image} alt={displayName} className="size-full object-cover" />
@@ -251,7 +251,7 @@ export function DashboardSidebarContent({
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                    "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors sm:px-3 sm:py-2.5 sm:text-sm",
                     active
                       ? "bg-surface-low font-semibold text-primary"
                       : "text-on-surface-variant hover:bg-surface-low hover:text-foreground",
@@ -271,10 +271,10 @@ export function DashboardSidebarContent({
         </div>
       </div>
 
-      <div className="flex shrink-0 flex-col gap-1.5 border-t border-outline-variant p-5">
+      <div className="flex shrink-0 flex-col gap-1 border-t border-outline-variant p-3.5 sm:gap-1.5 sm:p-5">
         {/* Appearance control lives in the sidebar so dashboard routes can switch themes too. */}
-        <div className="flex items-center justify-between gap-2 rounded-lg px-3 py-1.5">
-          <span className="flex items-center gap-2.5 text-sm text-on-surface-variant">
+        <div className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1 sm:px-3 sm:py-1.5">
+          <span className="flex items-center gap-2.5 text-xs text-on-surface-variant sm:text-sm">
             <SunMoon className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
             Appearance
           </span>
@@ -284,9 +284,9 @@ export function DashboardSidebarContent({
         <Link
           href="/"
           onClick={onNavigate}
-          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-on-surface-variant transition-colors hover:bg-surface-low hover:text-foreground"
+          className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs text-on-surface-variant transition-colors hover:bg-surface-low hover:text-foreground sm:px-3 sm:py-2 sm:text-sm"
         >
-          <ArrowLeft className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
+          <ArrowLeft className="size-4 sm:size-[18px]" strokeWidth={1.8} aria-hidden="true" />
           Back to Public Site
         </Link>
 
@@ -296,9 +296,9 @@ export function DashboardSidebarContent({
             onNavigate?.();
             requestSignOut();
           }}
-          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-on-surface-variant transition-colors hover:bg-danger/10 hover:text-danger"
+          className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-on-surface-variant transition-colors hover:bg-danger/10 hover:text-danger sm:px-3 sm:py-2 sm:text-sm"
         >
-          <LogOut className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
+          <LogOut className="size-4 sm:size-[18px]" strokeWidth={1.8} aria-hidden="true" />
           Log out
         </button>
       </div>
@@ -336,9 +336,9 @@ export function DashboardSidebar() {
         type="button"
         onClick={() => setMobileOpen(true)}
         aria-label="Open navigation menu"
-        className="fixed top-4 left-4 z-40 grid size-11 place-items-center rounded-xl border border-outline-variant bg-surface-lowest text-foreground shadow-sm transition-colors hover:bg-surface-low lg:hidden"
+        className="fixed top-3 left-3 z-40 grid size-10 place-items-center rounded-xl border border-outline-variant bg-surface-lowest/95 text-foreground shadow-sm backdrop-blur-md transition-colors hover:bg-surface-low dark:bg-linear-to-br dark:from-surface-lowest dark:to-surface-low lg:hidden"
       >
-        <Menu className="size-5" strokeWidth={2} aria-hidden="true" />
+        <Menu className="size-4.5" strokeWidth={2} aria-hidden="true" />
       </button>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>

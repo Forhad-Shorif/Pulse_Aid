@@ -164,7 +164,7 @@ export function RegisterForm() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12">
-      <section className="flex flex-col justify-between gap-6 border-b border-outline-variant bg-surface-low p-6 sm:p-8 lg:col-span-4 lg:border-r lg:border-b-0">
+      <section className="flex flex-col justify-between gap-6 border-b border-outline-variant bg-surface-low p-6 sm:p-8 lg:col-span-4 lg:border-r lg:border-b-0 dark:bg-linear-to-b dark:from-surface-low dark:to-surface-lowest">
         <div className="flex flex-col gap-4">
           <div className="relative h-48 overflow-hidden rounded-xl border border-outline-variant bg-primary">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgb(255_255_255/30%),transparent_45%),radial-gradient(circle_at_80%_80%,rgb(255_137_125/40%),transparent_55%)]" />
@@ -191,7 +191,7 @@ export function RegisterForm() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-5">
+        <div className="flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:p-5 dark:bg-linear-to-br dark:from-surface-lowest dark:to-surface-low">
           <p className="text-xs font-semibold text-on-surface-variant">
             Live Donor Card Preview
           </p>

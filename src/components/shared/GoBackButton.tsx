@@ -16,7 +16,7 @@ export function GoBackButton() {
     return (
         <button
             onClick={handleBack}
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 active:scale-95 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 cursor-pointer"
+            className="pulse-btn inline-flex cursor-pointer items-center gap-2 px-5 py-2.5 text-sm font-semibold"
         >
             <ArrowLeft className="h-4 w-4" />
             Go Back Home

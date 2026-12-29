@@ -106,7 +106,7 @@ export default function SafetyGuidePage() {
         {SERVICES.map((service) => (
           <article
             key={service.title}
-            className="flex h-full flex-col gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-6"
+            className="flex h-full flex-col gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-5 sm:p-6 dark:bg-linear-to-br dark:from-surface-lowest dark:to-surface-low"
           >
             <span className="inline-flex size-11 items-center justify-center rounded-xl bg-surface-low">
               <service.icon
@@ -129,7 +129,7 @@ export default function SafetyGuidePage() {
       {/* Compatibility guide */}
       <section
         id="compatibility"
-        className="flex flex-col gap-6 rounded-2xl border border-outline-variant bg-surface-lowest p-5 sm:p-6 md:p-8"
+        className="flex flex-col gap-6 rounded-2xl border border-outline-variant bg-surface-lowest p-4 sm:p-6 md:p-8 dark:bg-linear-to-br dark:from-surface-lowest dark:to-surface-low"
       >
         <SafetyGuideCompatibility />
       </section>
@@ -137,7 +137,7 @@ export default function SafetyGuidePage() {
       {/* Donor safety guidelines */}
       <section
         id="safety"
-        className="flex flex-col gap-6 rounded-2xl border border-outline-variant bg-surface-lowest p-5 sm:p-6 md:p-8"
+        className="flex flex-col gap-5 rounded-2xl border border-outline-variant bg-surface-lowest p-4 sm:gap-6 sm:p-6 md:p-8 dark:bg-linear-to-br dark:from-surface-lowest dark:to-surface-low"
       >
         <div className="flex flex-col gap-1 border-b border-outline-variant pb-4">
           <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground">
@@ -152,7 +152,7 @@ export default function SafetyGuidePage() {
           {SAFETY_RULES.map((rule) => (
             <div
               key={rule.title}
-              className="flex items-start gap-3 rounded-xl border border-outline-variant bg-surface-low p-4"
+              className="flex items-start gap-3 rounded-xl border border-outline-variant bg-surface-low p-3.5 sm:p-4 dark:bg-surface-low/70"
             >
               <rule.icon
                 className={`mt-0.5 size-5 shrink-0 ${rule.iconClass}`}

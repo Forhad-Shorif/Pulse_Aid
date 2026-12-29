@@ -61,7 +61,7 @@ export default function PrivacyVerificationPage() {
         {POLICIES.map((policy) => (
           <article
             key={policy.title}
-            className="flex h-full flex-col gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-6"
+            className="flex h-full flex-col gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-5 sm:p-6 dark:bg-linear-to-br dark:from-surface-lowest dark:to-surface-low"
           >
             <span className="inline-flex size-11 items-center justify-center rounded-xl bg-surface-low">
               <policy.icon
@@ -82,12 +82,12 @@ export default function PrivacyVerificationPage() {
       </section>
 
       {/* Account data handling */}
-      <section className="flex flex-col gap-5 rounded-2xl border border-outline-variant bg-surface-lowest p-5 sm:p-6 md:p-8">
+      <section className="flex flex-col gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-4 sm:gap-5 sm:p-6 md:p-8 dark:bg-linear-to-br dark:from-surface-lowest dark:to-surface-low">
         <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground">
           How your account data is handled
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="flex flex-col gap-1.5 rounded-xl border border-outline-variant bg-surface-low p-4">
+          <div className="flex flex-col gap-1.5 rounded-xl border border-outline-variant bg-surface-low p-3.5 sm:p-4 dark:bg-surface-low/70">
             <h3 className="font-heading text-base font-bold text-foreground">
               Locked Primary Email
             </h3>
@@ -96,7 +96,7 @@ export default function PrivacyVerificationPage() {
               preserve audit trails and prevent account hijacking.
             </p>
           </div>
-          <div className="flex flex-col gap-1.5 rounded-xl border border-outline-variant bg-surface-low p-4">
+          <div className="flex flex-col gap-1.5 rounded-xl border border-outline-variant bg-surface-low p-3.5 sm:p-4 dark:bg-surface-low/70">
             <h3 className="font-heading text-base font-bold text-foreground">
               Report &amp; Moderation Desk
             </h3>

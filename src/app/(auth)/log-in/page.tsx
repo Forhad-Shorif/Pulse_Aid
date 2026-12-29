@@ -15,7 +15,7 @@ export default function LoginPage() {
   return (
     <AuthShell width="login">
       <div className="grid grid-cols-1 lg:grid-cols-12">
-        <section className="flex flex-col justify-between gap-6 border-b border-outline-variant bg-surface-low p-6 sm:p-8 lg:col-span-5 lg:border-r lg:border-b-0">
+        <section className="flex flex-col justify-between gap-6 border-b border-outline-variant bg-surface-low p-6 sm:p-8 lg:col-span-5 lg:border-r lg:border-b-0 dark:bg-linear-to-b dark:from-surface-low dark:to-surface-lowest">
           <div className="relative h-56 overflow-hidden rounded-xl border border-outline-variant bg-primary">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgb(255_255_255/28%),transparent_42%),radial-gradient(circle_at_85%_85%,rgb(255_180_171/35%),transparent_55%)]" />
             <div className="absolute -top-10 -right-10 size-40 rounded-full border border-white/20" />

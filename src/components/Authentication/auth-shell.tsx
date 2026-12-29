@@ -34,7 +34,7 @@ export function AuthShell({ children, width = "login" }: AuthShellProps) {
 
       <main
         className={cn(
-          "mx-auto w-full overflow-hidden rounded-2xl border border-outline-variant bg-card shadow-[0_24px_60px_-40px_rgb(39_24_22/45%)]",
+          "mx-auto w-full overflow-hidden rounded-2xl border border-outline-variant bg-card shadow-[0_24px_60px_-40px_rgb(39_24_22/45%)] dark:bg-linear-to-br dark:from-surface-lowest dark:to-surface-low dark:shadow-[0_30px_80px_-40px_rgb(0_0_0/75%)]",
           width === "register" ? "max-w-6xl" : "max-w-5xl",
         )}
       >

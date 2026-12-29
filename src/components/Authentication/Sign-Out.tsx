@@ -111,7 +111,7 @@ export function SignOutProvider({ children }: { children: React.ReactNode }) {
               variant="destructive"
               disabled={isSigningOut}
               onClick={handleConfirmSignOut}
-              className="h-10 rounded-lg bg-danger px-4 text-sm font-semibold text-white hover:bg-danger/90"
+              className="h-10 rounded-lg bg-danger px-4 text-sm font-semibold text-white hover:bg-danger/90 dark:text-[#2a0a0a]"
             >
               {isSigningOut ? (
                 <>
