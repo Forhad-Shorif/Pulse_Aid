@@ -120,7 +120,7 @@ export function ContactForm() {
                   type="text"
                   name="name"
                   autoComplete="name"
-                  placeholder="e.g., Rafiqul Islam"
+                  placeholder="e.g., Forhad Shrif"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   aria-invalid={Boolean(fieldErrors.name)}
@@ -142,7 +142,7 @@ export function ContactForm() {
                   type="email"
                   name="email"
                   autoComplete="email"
-                  placeholder="you@example.com"
+                  placeholder="forhadshrif@gmail.com"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   aria-invalid={Boolean(fieldErrors.email)}

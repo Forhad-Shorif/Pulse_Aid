@@ -250,7 +250,7 @@ export function RegisterForm() {
                 autoComplete="name"
                 value={fullName}
                 onChange={(event) => setFullName(event.target.value)}
-                placeholder="e.g., Tariqul Islam"
+                placeholder="e.g., Forhad Shrif"
                 className={inputClass}
               />
             </label>
@@ -264,7 +264,7 @@ export function RegisterForm() {
                 type="email"
                 required
                 autoComplete="email"
-                placeholder="you@example.com"
+                placeholder="forhadshrif@gmail.com"
                 className={inputClass}
               />
             </label>

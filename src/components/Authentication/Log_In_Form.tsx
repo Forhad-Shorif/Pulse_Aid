@@ -90,7 +90,7 @@ export function LoginForm() {
               type="email"
               required
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder="forhadshrif@gmail.com"
               className={inputClass}
             />
           </span>

@@ -540,7 +540,7 @@ export function CommunityReviews() {
                     type="text"
                     name="reviewerName"
                     autoComplete="name"
-                    placeholder="e.g., Farhana Yasmin"
+                    placeholder="e.g., Forhad Shrif"
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     aria-invalid={Boolean(fieldErrors.name)}

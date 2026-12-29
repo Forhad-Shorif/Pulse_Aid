@@ -235,7 +235,7 @@ function AvailabilityForm({
         <Field label="Direct Email Address">
           <input
             type="email"
-            placeholder="you@example.com"
+            placeholder="forhadshrif@gmail.com"
             value={form.email}
             onChange={(event) => setField("email", event.target.value)}
             className={dashboardInputClass}

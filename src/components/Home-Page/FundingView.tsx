@@ -760,7 +760,7 @@ export function FundingView() {
                         setGuestName(event.target.value);
                         setFormError(null);
                       }}
-                      placeholder="e.g. Kamrul Hasan"
+                      placeholder="e.g., Forhad Shrif"
                       className={`${inputClass} disabled:cursor-not-allowed disabled:opacity-60`}
                     />
                   </label>
@@ -778,7 +778,7 @@ export function FundingView() {
                         setGuestEmail(event.target.value);
                         setFormError(null);
                       }}
-                      placeholder="you@example.com"
+                      placeholder="forhadshrif@gmail.com"
                       className={`${inputClass} disabled:cursor-not-allowed disabled:opacity-60`}
                     />
                   </label>
