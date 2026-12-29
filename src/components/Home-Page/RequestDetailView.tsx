@@ -53,10 +53,10 @@ import { showToast } from "@/lib/utils/toast";
 import { cn } from "@/lib/utils";
 
 const primaryBtn =
-  "pulse-btn inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold";
+  "pulse-btn inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold sm:gap-2 sm:px-5 sm:py-3 sm:text-sm";
 
 const secondaryBtn =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface-lowest px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-surface-low";
+  "inline-flex items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2 text-[11px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-surface-low sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-sm";
 
 // Maps normalized request status to the Figma status pill label and tone.
 function statusPill(status: string): { label: string; tone: string } {
@@ -109,25 +109,25 @@ function DetailSkeleton() {
     <div
       aria-busy="true"
       aria-label="Loading blood request details"
-      className="grid animate-pulse grid-cols-1 gap-6 lg:grid-cols-12"
+      className="grid animate-pulse grid-cols-1 gap-3.5 sm:gap-6 lg:grid-cols-12"
     >
-      <div className="flex flex-col gap-5 rounded-2xl border border-outline-variant bg-surface-lowest p-6 md:p-8 lg:col-span-8">
-        <div className="flex items-center gap-4">
-          <span className="size-16 rounded-xl bg-surface-container" />
-          <div className="flex flex-1 flex-col gap-2">
-            <span className="h-3 w-24 rounded bg-surface-low" />
-            <span className="h-6 w-2/3 rounded bg-surface-container" />
-            <span className="h-3 w-1/2 rounded bg-surface-low" />
+      <div className="order-2 flex flex-col gap-3.5 rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:gap-5 sm:rounded-2xl sm:p-6 md:p-8 lg:order-none lg:col-span-8">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <span className="size-12 rounded-lg bg-surface-container sm:size-16 sm:rounded-xl" />
+          <div className="flex flex-1 flex-col gap-1.5 sm:gap-2">
+            <span className="h-2.5 w-20 rounded bg-surface-low sm:h-3 sm:w-24" />
+            <span className="h-5 w-2/3 rounded bg-surface-container sm:h-6" />
+            <span className="h-2.5 w-1/2 rounded bg-surface-low sm:h-3" />
           </div>
         </div>
-        <span className="h-24 rounded-xl bg-surface-low" />
-        <span className="h-20 rounded-xl bg-surface-low" />
+        <span className="h-16 rounded-lg bg-surface-low sm:h-24 sm:rounded-xl" />
+        <span className="h-14 rounded-lg bg-surface-low sm:h-20 sm:rounded-xl" />
       </div>
-      <div className="flex flex-col gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-6 lg:col-span-4">
-        <span className="h-4 w-1/2 rounded bg-surface-container" />
-        <span className="h-10 rounded-xl bg-surface-low" />
-        <span className="h-16 rounded-xl bg-surface-low" />
-        <span className="h-11 rounded-xl bg-surface-container" />
+      <div className="order-1 flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:gap-4 sm:rounded-2xl sm:p-6 lg:order-none lg:col-span-4">
+        <span className="h-3 w-1/2 rounded bg-surface-container sm:h-4" />
+        <span className="h-8 rounded-lg bg-surface-low sm:h-10 sm:rounded-xl" />
+        <span className="h-12 rounded-lg bg-surface-low sm:h-16 sm:rounded-xl" />
+        <span className="h-9 rounded-lg bg-surface-container sm:h-11 sm:rounded-xl" />
       </div>
     </div>
   );
@@ -205,12 +205,12 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
 
   if (query.isLoading && !request) {
     return (
-      <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 md:py-12">
+      <section className="mx-auto w-full max-w-7xl px-4 py-5 pb-12 sm:px-6 sm:py-8 sm:pb-20 md:py-12">
         <Link
           href="/donation-requests"
-          className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-on-surface-variant hover:text-primary"
+          className="mb-3.5 inline-flex items-center gap-1 text-xs font-semibold text-on-surface-variant hover:text-primary sm:mb-6 sm:gap-1.5 sm:text-sm"
         >
-          <ArrowLeft className="size-4" aria-hidden="true" />
+          <ArrowLeft className="size-3.5 sm:size-4" aria-hidden="true" />
           Back to Pending Requests
         </Link>
         <DetailSkeleton />
@@ -220,25 +220,25 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
 
   if (query.error && !request) {
     return (
-      <section className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
+      <section className="mx-auto w-full max-w-3xl px-4 py-8 pb-12 sm:px-6 sm:py-12 sm:pb-20 md:py-16">
         <div
           role="alert"
-          className="flex flex-col items-center gap-4 rounded-2xl border border-danger/25 bg-surface-lowest px-6 py-12 text-center"
+          className="flex flex-col items-center gap-3 rounded-xl border border-danger/25 bg-surface-lowest px-4 py-8 text-center sm:gap-4 sm:rounded-2xl sm:px-6 sm:py-12"
         >
-          <span className="grid size-12 place-items-center rounded-full bg-danger/10 text-danger">
-            <AlertCircle className="size-6" aria-hidden="true" />
+          <span className="grid size-10 place-items-center rounded-full bg-danger/10 text-danger sm:size-12">
+            <AlertCircle className="size-5 sm:size-6" aria-hidden="true" />
           </span>
           <div className="max-w-md">
-            <h1 className="font-heading text-xl font-bold text-foreground">
+            <h1 className="font-heading text-lg font-bold text-foreground sm:text-xl">
               Could not load this blood request
             </h1>
-            <p className="mt-1.5 text-sm leading-relaxed text-on-surface-variant">
+            <p className="mt-1 text-xs leading-relaxed text-on-surface-variant sm:mt-1.5 sm:text-sm">
               {query.error}
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
             <button type="button" onClick={query.refetch} className={primaryBtn}>
-              <RefreshCw className="size-4" aria-hidden="true" />
+              <RefreshCw className="size-3.5 sm:size-4" aria-hidden="true" />
               Try Again
             </button>
             <Link href="/donation-requests" className={secondaryBtn}>
@@ -270,20 +270,20 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
   const canConfirm = isSignedIn && request.status === "pending";
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-8 pb-24 sm:px-6 md:py-12">
+    <section className="mx-auto w-full max-w-7xl px-4 py-5 pb-12 sm:px-6 sm:py-8 sm:pb-20 md:py-12">
       {/* Contextual breadcrumb + status chips */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 sm:mb-6 sm:gap-4">
         <Link
           href="/donation-requests"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-on-surface-variant transition-colors hover:text-primary"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-on-surface-variant transition-colors hover:text-primary sm:gap-1.5 sm:text-sm"
         >
-          <ArrowLeft className="size-4" aria-hidden="true" />
+          <ArrowLeft className="size-3.5 sm:size-4" aria-hidden="true" />
           Back to Pending Requests
         </Link>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <span
             className={cn(
-              "inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold",
+              "inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold sm:px-3 sm:py-1 sm:text-xs",
               urgency.tone === "urgent"
                 ? "bg-danger/10 text-danger"
                 : urgency.tone === "soon"
@@ -295,7 +295,7 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
           </span>
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold",
+              "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold sm:gap-1.5 sm:px-3.5 sm:py-1 sm:text-xs",
               status.tone,
             )}
           >
@@ -304,29 +304,29 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-6 lg:grid-cols-12">
         {/* Left editorial detail card */}
-        <article className="flex flex-col gap-6 rounded-2xl border border-outline-variant bg-surface-lowest p-5 sm:p-6 md:gap-8 md:p-8 lg:col-span-8">
-          <header className="flex flex-col gap-4 border-b border-outline-variant pb-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-4">
-              <div className="flex size-16 shrink-0 flex-col items-center justify-center rounded-xl border border-outline-variant bg-surface-low">
-                <span className="font-mono text-xl font-bold text-primary">
+        <article className="order-2 flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 sm:gap-6 sm:rounded-2xl sm:p-5 md:gap-8 md:p-8 lg:order-none lg:col-span-8">
+          <header className="flex items-center justify-between gap-3 border-b border-outline-variant pb-4 sm:gap-4 sm:pb-6">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-4">
+              <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-lg border border-outline-variant bg-surface-low sm:size-16 sm:rounded-xl">
+                <span className="font-mono text-sm font-bold text-primary sm:text-xl">
                   {request.bloodGroup || "—"}
                 </span>
-                <span className="text-[10px] font-semibold text-on-surface-variant">
+                <span className="text-[9px] font-semibold text-on-surface-variant sm:text-[10px]">
                   Group
                 </span>
               </div>
               <div className="min-w-0">
-                <span className="text-xs font-semibold text-on-surface-variant">
+                <span className="text-[10px] font-semibold text-on-surface-variant sm:text-xs">
                   Recipient Patient
                 </span>
-                <h1 className="truncate font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                <h1 className="truncate font-heading text-lg font-bold tracking-tight text-foreground sm:text-3xl">
                   {request.recipientName || "Blood donation request"}
                 </h1>
-                <p className="mt-1 inline-flex items-start gap-1.5 text-sm text-on-surface-variant">
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span>
+                <p className="mt-0.5 inline-flex items-start gap-1 text-[11px] text-on-surface-variant sm:mt-1 sm:gap-1.5 sm:text-sm">
+                  <MapPin className="mt-0.5 size-3 shrink-0 text-primary sm:size-4" aria-hidden="true" />
+                  <span className="line-clamp-2">
                     {request.hospitalName || "Hospital not specified"} •{" "}
                     {locationLine(request)}
                   </span>
@@ -339,12 +339,12 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
           {isDonatingInProgress && (
             <div
               role="status"
-              className="flex items-start gap-3 rounded-xl bg-info-container p-4 text-on-info-container"
+              className="flex items-start gap-2 rounded-lg bg-info-container p-3 text-on-info-container sm:gap-3 sm:rounded-xl sm:p-4"
             >
-              <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-              <div className="text-sm">
+              <CheckCircle2 className="mt-0.5 size-4 shrink-0 sm:size-5" aria-hidden="true" />
+              <div className="text-xs sm:text-sm">
                 <p className="font-semibold">Donation Confirmed — Status: In Progress</p>
-                <p className="mt-0.5 text-xs opacity-90">
+                <p className="mt-0.5 text-[11px] opacity-90 sm:text-xs">
                   Assigned Donor: {request.donorName || "PulseAid donor"}
                   {request.donorEmail ? ` (${request.donorEmail})` : ""}
                 </p>
@@ -353,8 +353,8 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
           )}
 
           {isDone && (
-            <div className="flex items-start gap-3 rounded-xl bg-success-container p-4 text-sm text-on-success-container">
-              <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+            <div className="flex items-start gap-2 rounded-lg bg-success-container p-3 text-xs text-on-success-container sm:gap-3 sm:rounded-xl sm:p-4 sm:text-sm">
+              <CheckCircle2 className="mt-0.5 size-4 shrink-0 sm:size-5" aria-hidden="true" />
               <p className="font-semibold">
                 This request has been completed. Thank you to everyone who helped.
               </p>
@@ -362,8 +362,8 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
           )}
 
           {isCanceled && (
-            <div className="flex items-start gap-3 rounded-xl bg-danger/10 p-4 text-sm text-danger">
-              <AlertCircle className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+            <div className="flex items-start gap-2 rounded-lg bg-danger/10 p-3 text-xs text-danger sm:gap-3 sm:rounded-xl sm:p-4 sm:text-sm">
+              <AlertCircle className="mt-0.5 size-4 shrink-0 sm:size-5" aria-hidden="true" />
               <p className="font-semibold">
                 This request was canceled. Please browse active pending requests instead.
               </p>
@@ -371,78 +371,78 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
           )}
 
           {/* Medical note */}
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-foreground">
-              <FileText className="size-5 text-primary" aria-hidden="true" />
-              <h2 className="font-heading text-lg font-bold">Medical Request Note</h2>
+          <div className="flex flex-col gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1.5 text-foreground sm:gap-2">
+              <FileText className="size-4 text-primary sm:size-5" aria-hidden="true" />
+              <h2 className="font-heading text-sm font-bold sm:text-lg">Medical Request Note</h2>
             </div>
-            <p className="max-w-prose text-[15px] leading-relaxed text-pretty text-on-surface-variant">
+            <p className="max-w-prose text-[13px] leading-relaxed text-pretty text-on-surface-variant sm:text-[15px]">
               {request.requestMessage ||
                 "No additional medical note was shared. Contact the requester or hospital blood bank for details."}
             </p>
           </div>
 
           {/* Hospital + requester grid */}
-          <div className="grid grid-cols-1 gap-6 border-t border-outline-variant pt-6 md:grid-cols-2 md:gap-8">
-            <div className="flex flex-col justify-between gap-4">
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-on-surface-variant">
-                  <Hospital className="size-4 text-primary" aria-hidden="true" />
+          <div className="grid grid-cols-1 gap-4 border-t border-outline-variant pt-4 sm:gap-6 sm:pt-6 md:grid-cols-2 md:gap-8">
+            <div className="flex flex-col justify-between gap-3 sm:gap-4">
+              <div className="flex flex-col gap-1 sm:gap-1.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-on-surface-variant sm:gap-2 sm:text-xs">
+                  <Hospital className="size-3.5 text-primary sm:size-4" aria-hidden="true" />
                   Hospital &amp; Full Address
                 </div>
-                <h3 className="font-heading text-base font-bold text-foreground">
+                <h3 className="font-heading text-sm font-bold text-foreground sm:text-base">
                   {request.hospitalName || "Hospital not specified"}
                 </h3>
-                <p className="text-sm leading-relaxed text-on-surface-variant">
+                <p className="text-xs leading-relaxed text-on-surface-variant sm:text-sm">
                   {request.fullAddress || "Full address not shared."}
                 </p>
-                <p className="text-xs text-on-surface-variant">
+                <p className="text-[11px] text-on-surface-variant sm:text-xs">
                   District: {request.district || "—"} • Upazila: {request.upazila || "—"}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => copyText(addressText, "Hospital address copied")}
-                className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-low px-3.5 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50"
+                className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-low px-2.5 py-1.5 text-[11px] font-semibold text-foreground transition-colors hover:border-primary/50 sm:px-3.5 sm:py-2 sm:text-sm"
               >
-                <Copy className="size-4 text-primary" aria-hidden="true" />
+                <Copy className="size-3.5 text-primary sm:size-4" aria-hidden="true" />
                 Copy Address
               </button>
             </div>
 
-            <div className="flex flex-col justify-between gap-4">
-              <div className="flex flex-col gap-3">
-                <div className="flex flex-col gap-1.5">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-on-surface-variant">
-                    <UserRound className="size-4 text-primary" aria-hidden="true" />
+            <div className="flex flex-col justify-between gap-3 sm:gap-4">
+              <div className="flex flex-col gap-2.5 sm:gap-3">
+                <div className="flex flex-col gap-1 sm:gap-1.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-on-surface-variant sm:gap-2 sm:text-xs">
+                    <UserRound className="size-3.5 text-primary sm:size-4" aria-hidden="true" />
                     Requested By
                   </div>
-                  <h3 className="font-heading text-base font-bold text-foreground">
+                  <h3 className="font-heading text-sm font-bold text-foreground sm:text-base">
                     {request.requesterName || "Verified requester"}
                   </h3>
                   {requesterEmail ? (
                     <a
                       href={`mailto:${requesterEmail}`}
-                      className="inline-flex w-fit items-center gap-1.5 font-mono text-xs break-all text-primary hover:underline"
+                      className="inline-flex w-fit items-center gap-1.5 font-mono text-[11px] break-all text-primary hover:underline sm:text-xs"
                     >
-                      <Mail className="size-3.5 shrink-0" aria-hidden="true" />
+                      <Mail className="size-3 shrink-0 sm:size-3.5" aria-hidden="true" />
                       {requesterEmail}
                     </a>
                   ) : (
-                    <p className="font-mono text-xs text-on-surface-variant">
+                    <p className="font-mono text-[11px] text-on-surface-variant sm:text-xs">
                       Email not shared
                     </p>
                   )}
                   {requesterPhone ? (
                     <a
                       href={`tel:${requesterPhone.replace(/[^+\d]/g, "")}`}
-                      className="inline-flex w-fit items-center gap-1.5 font-mono text-xs text-primary hover:underline"
+                      className="inline-flex w-fit items-center gap-1.5 font-mono text-[11px] text-primary hover:underline sm:text-xs"
                     >
-                      <PhoneCall className="size-3.5 shrink-0" aria-hidden="true" />
+                      <PhoneCall className="size-3 shrink-0 sm:size-3.5" aria-hidden="true" />
                       {requesterPhone}
                     </a>
                   ) : (
-                    <p className="font-mono text-xs text-on-surface-variant">
+                    <p className="font-mono text-[11px] text-on-surface-variant sm:text-xs">
                       Phone not shared
                     </p>
                   )}
@@ -460,34 +460,34 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
                       "Requester contact details copied",
                     )
                   }
-                  className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-low px-3.5 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50"
+                  className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-low px-2.5 py-1.5 text-[11px] font-semibold text-foreground transition-colors hover:border-primary/50 sm:px-3.5 sm:py-2 sm:text-sm"
                 >
-                  <Copy className="size-4 text-primary" aria-hidden="true" />
+                  <Copy className="size-3.5 text-primary sm:size-4" aria-hidden="true" />
                   Copy Contact
                 </button>
               </div>
-              <div className="flex items-center gap-2 text-xs font-medium text-on-surface-variant">
-                <ShieldCheck className="size-4 text-success" aria-hidden="true" />
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-on-surface-variant sm:gap-2 sm:text-xs">
+                <ShieldCheck className="size-3.5 text-success sm:size-4" aria-hidden="true" />
                 Verified PulseAid Requester
               </div>
             </div>
           </div>
 
           {/* Request progress timeline */}
-          <div className="flex flex-col gap-4 border-t border-outline-variant pt-6">
-            <h2 className="font-heading text-lg font-bold text-foreground">
+          <div className="flex flex-col gap-2.5 border-t border-outline-variant pt-4 sm:gap-4 sm:pt-6">
+            <h2 className="font-heading text-sm font-bold text-foreground sm:text-lg">
               Request Progress
             </h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="flex flex-col gap-1.5">
-                <div className="h-1.5 rounded-full bg-success" />
-                <span className="text-sm font-semibold text-foreground">1. Requested</span>
-                <span className="text-xs text-on-surface-variant">Verified</span>
+            <div className="grid grid-cols-3 gap-2 sm:gap-4">
+              <div className="flex flex-col gap-1 sm:gap-1.5">
+                <div className="h-1 rounded-full bg-success sm:h-1.5" />
+                <span className="text-[10px] font-semibold text-foreground sm:text-sm">1. Requested</span>
+                <span className="text-[9px] text-on-surface-variant sm:text-xs">Verified</span>
               </div>
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1 sm:gap-1.5">
                 <div
                   className={cn(
-                    "h-1.5 rounded-full",
+                    "h-1 rounded-full sm:h-1.5",
                     isDone
                       ? "bg-success"
                       : isCanceled
@@ -499,7 +499,7 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
                 />
                 <span
                   className={cn(
-                    "text-sm font-semibold",
+                    "text-[10px] font-semibold sm:text-sm",
                     isCanceled ? "text-danger" : "text-foreground",
                   )}
                 >
@@ -509,7 +509,7 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
                       ? "2. Canceled"
                       : "2. Awaiting Donor"}
                 </span>
-                <span className="text-xs text-on-surface-variant">
+                <span className="text-[9px] text-on-surface-variant sm:text-xs">
                   {isDonatingInProgress
                     ? "Donor assigned"
                     : isDone
@@ -519,99 +519,99 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
                         : "Current stage"}
                 </span>
               </div>
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1 sm:gap-1.5">
                 <div
                   className={cn(
-                    "h-1.5 rounded-full",
+                    "h-1 rounded-full sm:h-1.5",
                     isDone ? "bg-success" : "bg-surface-container-high",
                   )}
                 />
                 <span
                   className={cn(
-                    "text-sm font-semibold",
+                    "text-[10px] font-semibold sm:text-sm",
                     isDone ? "text-foreground" : "text-on-surface-variant",
                   )}
                 >
                   3. Completed
                 </span>
-                <span className="text-xs text-on-surface-variant">After donation</span>
+                <span className="text-[9px] text-on-surface-variant sm:text-xs">After donation</span>
               </div>
             </div>
           </div>
         </article>
 
-        {/* Right sticky action card */}
-        <aside className="flex flex-col gap-5 rounded-2xl border border-outline-variant bg-surface-lowest p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-4">
-          <div className="flex flex-col gap-1 border-b border-outline-variant pb-4">
-            <span className="text-xs font-semibold text-on-surface-variant">
+        {/* Right sticky action card (shown first on mobile for quick action) */}
+        <aside className="order-1 flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 sm:gap-5 sm:rounded-2xl sm:p-5 md:p-6 lg:sticky lg:top-24 lg:order-none lg:col-span-4">
+          <div className="flex flex-col gap-0.5 border-b border-outline-variant pb-2.5 sm:gap-1 sm:pb-4">
+            <span className="text-[11px] font-semibold text-on-surface-variant sm:text-xs">
               Scheduled Donation
             </span>
-            <p className="font-mono text-2xl font-bold text-foreground tabular-nums">
+            <p className="font-mono text-xl font-bold text-foreground tabular-nums sm:text-2xl">
               {formatDateValue(request.donationDate)}
             </p>
-            <p className="inline-flex items-center gap-1.5 font-mono text-base font-semibold text-primary tabular-nums">
-              <CalendarClock className="size-4" aria-hidden="true" />
+            <p className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-primary tabular-nums sm:text-base">
+              <CalendarClock className="size-3.5 sm:size-4" aria-hidden="true" />
               {formatTimeValue(request.donationTime)}
             </p>
           </div>
 
-          <dl className="flex flex-col gap-2.5 text-sm">
+          <dl className="flex flex-col gap-1.5 text-xs sm:gap-2.5 sm:text-sm">
             <div className="flex items-center justify-between gap-3">
               <dt className="text-on-surface-variant">Compatible Donors</dt>
-              <dd className="text-right font-mono text-xs font-semibold text-foreground">
+              <dd className="text-right font-mono text-[11px] font-semibold text-foreground sm:text-xs">
                 {compatibleDonors}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-3">
               <dt className="text-on-surface-variant">Units Needed</dt>
-              <dd className="font-mono text-xs font-semibold text-foreground">
+              <dd className="font-mono text-[11px] font-semibold text-foreground sm:text-xs">
                 {requestedUnits(request.requestMessage)}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-3">
               <dt className="text-on-surface-variant">Location</dt>
-              <dd className="text-right text-xs font-semibold text-foreground">
+              <dd className="text-right text-[11px] font-semibold text-foreground sm:text-xs">
                 {locationLine(request)}
               </dd>
             </div>
           </dl>
 
           {isGuestPending ? (
-            <div className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-low p-3.5">
-              <div className="flex flex-col gap-1">
-                <span className="text-xs font-semibold text-foreground">
+            <div className="flex flex-col gap-2 rounded-lg border border-outline-variant bg-surface-low p-2.5 sm:gap-3 sm:rounded-xl sm:p-3.5">
+              <div className="flex flex-col gap-0.5 sm:gap-1">
+                <span className="text-[11px] font-semibold text-foreground sm:text-xs">
                   Want to donate? Contact directly
                 </span>
-                <span className="text-xs leading-relaxed text-on-surface-variant">
+                <span className="text-[11px] leading-relaxed text-on-surface-variant sm:text-xs">
                   Confirming a donation saves it to a PulseAid donor account, so
                   guests cannot donate from the site. Contact the requester using
                   these details, or log in as a donor.
                 </span>
               </div>
-              <div className="flex items-start gap-1.5 text-xs leading-relaxed text-on-surface-variant">
+              <div className="flex items-start gap-1.5 text-[11px] leading-relaxed text-on-surface-variant sm:text-xs">
                 <MapPin
-                  className="mt-0.5 size-3.5 shrink-0 text-primary"
+                  className="mt-0.5 size-3 shrink-0 text-primary sm:size-3.5"
                   aria-hidden="true"
                 />
                 <span>{addressText || "Address not shared"}</span>
               </div>
             </div>
           ) : isSignedIn && request.status === "pending" ? (
-            <div className="flex flex-col gap-1 rounded-xl border border-outline-variant bg-surface-low p-3.5">
-              <span className="text-xs font-semibold text-foreground">
+            <div className="flex flex-col gap-0.5 rounded-lg border border-outline-variant bg-surface-low p-2.5 sm:gap-1 sm:rounded-xl sm:p-3.5">
+              <span className="text-[11px] font-semibold text-foreground sm:text-xs">
                 Before you confirm
               </span>
-              <span className="text-xs leading-relaxed text-on-surface-variant">
+              <span className="text-[11px] leading-relaxed text-on-surface-variant sm:text-xs">
                 Ensure you have not donated in the last 90 days and can reach the
                 hospital on time.
               </span>
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-2 sm:gap-2.5">
             {isGuestPending ? (
               <Link href="/login" className={cn(primaryBtn, "w-full")}>
-                <LogIn className="size-4" aria-hidden="true" />
+                <LogIn className="size-3.5 sm:size-4" aria-hidden="true" />
                 Log in to Donate
               </Link>
             ) : (
@@ -627,22 +627,22 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
               >
                 {isDonatingInProgress ? (
                   <>
-                    <CheckCircle2 className="size-4" aria-hidden="true" />
+                    <CheckCircle2 className="size-3.5 sm:size-4" aria-hidden="true" />
                     Donation Confirmed
                   </>
                 ) : isDone ? (
                   <>
-                    <CheckCircle2 className="size-4" aria-hidden="true" />
+                    <CheckCircle2 className="size-3.5 sm:size-4" aria-hidden="true" />
                     Request Completed
                   </>
                 ) : isCanceled ? (
                   <>
-                    <AlertCircle className="size-4" aria-hidden="true" />
+                    <AlertCircle className="size-3.5 sm:size-4" aria-hidden="true" />
                     Request Canceled
                   </>
                 ) : (
                   <>
-                    <Droplet className="size-4" fill="currentColor" aria-hidden="true" />
+                    <Droplet className="size-3.5 sm:size-4" fill="currentColor" aria-hidden="true" />
                     Donate Blood
                   </>
                 )}
@@ -658,7 +658,7 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
               }
               className={cn(secondaryBtn, "w-full")}
             >
-              <Megaphone className="size-4 text-primary" aria-hidden="true" />
+              <Megaphone className="size-3.5 text-primary sm:size-4" aria-hidden="true" />
               Copy Emergency Post
             </button>
             <button
@@ -668,13 +668,13 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
               }
               className={cn(secondaryBtn, "w-full")}
             >
-              <Share2 className="size-4 text-primary" aria-hidden="true" />
+              <Share2 className="size-3.5 text-primary sm:size-4" aria-hidden="true" />
               Share Request Link
             </button>
           </div>
 
-          <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-on-surface-variant">
-            <Clock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          <p className="flex items-start gap-1.5 text-[10px] leading-relaxed text-on-surface-variant sm:text-[11px]">
+            <Clock className="mt-0.5 size-3 shrink-0 sm:size-3.5" aria-hidden="true" />
             Donation confirmations are saved to your PulseAid donor account.
             Guests can contact the requester directly using the details above.
             Final donation always requires hospital blood-bank screening.
