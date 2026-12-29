@@ -21,7 +21,7 @@
 | Impact metrics | `/analytics/public` only if backend exposes safe public aggregate; otherwise omit |
 | Urgent requests | `/requests?status=pending&limit=...` |
 | Compatibility | Static frontend content from reviewed guide |
-| Reviews | `/reviews` approved only |
+| Reviews | `/reviews?page=1&limit=3` approved only (home); `/reviews` page shows latest 20 per page |
 | Contact | `POST /contact-messages` |
 
 ## 3. Interactions
@@ -29,7 +29,7 @@
 - Hero Search → `/search-donors` with validated query params; results only after user submits.
 - Join as Donor → `/register`।
 - View all pending → `/donation-requests`।
-- Review form → name/role/district/blood group/review; backend moderation state respected।
+- Review form → name/role/district/blood group/review; backend moderation state respected। Home section latest 3 approved দেখাবে, “View All Reviews” → `/reviews`।
 - Contact form → name/email/message; rate limit and success/failure feedback।
 - Eligibility checker is informational only; no medical clearance claim.
 

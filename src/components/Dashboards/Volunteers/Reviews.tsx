@@ -1,0 +1,284 @@
+"use client";
+
+import { CheckCircle2, Quote, Star, XCircle } from "lucide-react";
+import { useState } from "react";
+
+import {
+  ConfirmDialog,
+  dashboardCardClass,
+  EmptyState,
+  ErrorState,
+  FilterTabs,
+  formatDhakaDate,
+  LoadingPanel,
+  PageHeader,
+  Pagination,
+  StatusBadge,
+} from "@/components/Dashboards/DashboardUi";
+import {
+  getReviewerInitials,
+  ROLE_META,
+  StarRating,
+} from "@/features/reviews/ReviewCard";
+import { useApiQuery } from "@/hooks/useApiQuery";
+import {
+  getReviewModerationQueue,
+  moderateCommunityReview,
+} from "@/lib/api/Dashboard_Api";
+import type { ReviewStatus } from "@/lib/types/review";
+
+type StatusFilter = "all" | ReviewStatus;
+
+const PAGE_SIZE = 20;
+
+const STATUS_FILTERS: { label: string; value: StatusFilter }[] = [
+  { label: "All", value: "all" },
+  { label: "Pending", value: "pending" },
+  { label: "Approved", value: "approved" },
+  { label: "Rejected", value: "rejected" },
+];
+
+const EMPTY_COPY: Record<StatusFilter, { title: string; description: string }> = {
+  all: {
+    title: "No community reviews yet",
+    description:
+      "Reviews submitted from the public site will appear here for volunteer moderation.",
+  },
+  pending: {
+    title: "No pending reviews",
+    description:
+      "New community review submissions waiting for approval will appear here.",
+  },
+  approved: {
+    title: "No approved reviews",
+    description: "Approved reviews will appear on the home page and public reviews page.",
+  },
+  rejected: {
+    title: "No rejected reviews",
+    description: "Rejected community review submissions will stay listed here.",
+  },
+};
+
+// What: volunteer dashboard moderation queue for all community reviews.
+// Why: volunteers approve stories that then show publicly on home and /reviews.
+// How: lists paginated reviews with status tabs and confirm-guarded decisions.
+export function ReviewModerationPage() {
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [page, setPage] = useState(1);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [pendingDecision, setPendingDecision] = useState<{
+    id: string;
+    name: string;
+    status: "approved" | "rejected";
+  } | null>(null);
+
+  const query = useApiQuery(
+    `reviews:moderation:${statusFilter}:${page}`,
+    (signal) =>
+      getReviewModerationQueue(signal, {
+        page,
+        limit: PAGE_SIZE,
+        status: statusFilter,
+      }),
+  );
+  const reviews = query.data?.items ?? [];
+  const total = query.data?.meta.total ?? 0;
+  const totalPages =
+    query.data?.meta.totalPages ?? Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const emptyCopy = EMPTY_COPY[statusFilter];
+
+  // Changing the status tab always returns to the newest queue page.
+  function handleStatusChange(nextStatus: StatusFilter) {
+    setStatusFilter(nextStatus);
+    setPage(1);
+    setNotice(null);
+  }
+
+  return (
+    <>
+      <PageHeader
+        icon={Star}
+        title="Community Reviews"
+        description="Review all submitted stories from the community. Approved reviews appear on the home page (latest 3) and the public /reviews page (latest 20 per page)."
+      />
+
+      {notice && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-4 py-3 text-sm font-medium text-on-success-container"
+        >
+          <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+          {notice}
+        </p>
+      )}
+
+      <FilterTabs
+        ariaLabel="Filter reviews by moderation status"
+        options={STATUS_FILTERS}
+        value={statusFilter}
+        onChange={handleStatusChange}
+      />
+
+      {query.isLoading && !query.data ? (
+        <LoadingPanel rows={4} />
+      ) : query.error ? (
+        <ErrorState message={query.error} onRetry={query.refetch} />
+      ) : reviews.length === 0 ? (
+        <EmptyState
+          title={emptyCopy.title}
+          description={emptyCopy.description}
+        />
+      ) : (
+        <>
+          <section className="flex flex-col gap-3">
+            {reviews.map((review) => {
+              const meta = ROLE_META[review.role];
+              return (
+                <article
+                  key={review.id}
+                  className={`${dashboardCardClass} flex flex-col gap-4 p-5`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusBadge status={review.status} />
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
+                      >
+                        {meta.label}
+                      </span>
+                      {review.bloodGroup && (
+                        <span className="rounded-full border border-outline-variant bg-surface-low px-2 py-0.5 font-mono text-[11px] font-semibold text-primary">
+                          {review.bloodGroup}
+                        </span>
+                      )}
+                      {review.rating > 0 && (
+                        <StarRating rating={review.rating} />
+                      )}
+                    </div>
+                    <span className="font-mono text-[11px] text-on-surface-variant">
+                      {formatDhakaDate(review.createdAt)}
+                    </span>
+                  </div>
+
+                  <div className="flex gap-2.5 rounded-lg bg-surface-low px-3.5 py-3">
+                    <Quote
+                      className="mt-0.5 size-4 shrink-0 text-outline-variant"
+                      aria-hidden="true"
+                    />
+                    <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                      {review.text || "No review text was provided."}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-3">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
+                        {getReviewerInitials(review.name)}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate font-heading text-sm font-bold text-foreground">
+                          {review.name}
+                        </p>
+                        <p className="truncate text-xs text-on-surface-variant">
+                          {[review.district, meta.label]
+                            .filter(Boolean)
+                            .join(" • ")}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {review.status !== "approved" && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNotice(null);
+                            setPendingDecision({
+                              id: review.id,
+                              name: review.name,
+                              status: "approved",
+                            });
+                          }}
+                          className="pulse-btn inline-flex h-9 items-center gap-1.5 px-3.5 text-xs font-semibold"
+                        >
+                          <CheckCircle2
+                            className="size-3.5"
+                            aria-hidden="true"
+                          />
+                          Approve
+                        </button>
+                      )}
+                      {review.status !== "rejected" && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNotice(null);
+                            setPendingDecision({
+                              id: review.id,
+                              name: review.name,
+                              status: "rejected",
+                            });
+                          }}
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-danger/25 bg-danger/5 px-3.5 text-xs font-semibold text-danger hover:bg-danger/10"
+                        >
+                          <XCircle className="size-3.5" aria-hidden="true" />
+                          Reject
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            totalItems={total}
+            onPageChange={setPage}
+          />
+        </>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDecision)}
+        onOpenChange={(open) => {
+          if (!open) setPendingDecision(null);
+        }}
+        title={
+          pendingDecision?.status === "approved"
+            ? "Approve this review?"
+            : "Reject this review?"
+        }
+        description={
+          pendingDecision?.status === "approved"
+            ? `${pendingDecision.name}'s review will appear publicly on the home page (latest 3) and /reviews page (latest 20 per page).`
+            : pendingDecision
+              ? `${pendingDecision.name}'s review will be rejected and removed from public pages.`
+              : ""
+        }
+        confirmLabel={
+          pendingDecision?.status === "approved"
+            ? "Approve Review"
+            : "Reject Review"
+        }
+        tone={pendingDecision?.status === "approved" ? "primary" : "danger"}
+        onConfirm={async () => {
+          if (!pendingDecision) return;
+          await moderateCommunityReview(
+            pendingDecision.id,
+            pendingDecision.status,
+          );
+          setNotice(
+            pendingDecision.status === "approved"
+              ? "Review approved. It is now eligible for public pages."
+              : "Review rejected. It has been removed from public pages.",
+          );
+          query.refetch();
+        }}
+      />
+    </>
+  );
+}

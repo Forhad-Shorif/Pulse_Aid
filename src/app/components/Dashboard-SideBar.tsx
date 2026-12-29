@@ -18,6 +18,7 @@ import {
   Menu,
   MessageSquare,
   PlusCircle,
+  Star,
   SunMoon,
   UserRound,
   Users,
@@ -114,6 +115,7 @@ const MENU_BY_ROLE: Record<UserRole, NavItem[]> = {
     },
     { label: "Messages", href: dashboardPath("volunteer", "messages"), icon: MessageSquare },
     { label: "Reports", href: dashboardPath("volunteer", "reports"), icon: Flag },
+    { label: "Reviews", href: dashboardPath("volunteer", "reviews"), icon: Star },
     { label: "Profile", href: dashboardPath("volunteer", "profile"), icon: UserRound },
   ],
   donor: [

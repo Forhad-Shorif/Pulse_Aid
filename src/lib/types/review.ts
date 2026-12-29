@@ -1,6 +1,8 @@
-// Public community review role union + approved review record shape.
+// Public community review role union + approved and moderation record shapes.
 
 export type ReviewRole = "donor" | "recipient" | "volunteer" | "other";
+
+export type ReviewStatus = "pending" | "approved" | "rejected";
 
 export type Review = {
   id: string;
@@ -11,4 +13,10 @@ export type Review = {
   rating: number;
   text: string;
   createdAt: string;
+};
+
+// Volunteer/admin moderation rows keep the review status plus update time.
+export type ReviewModerationItem = Review & {
+  status: ReviewStatus;
+  updatedAt: string;
 };

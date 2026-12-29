@@ -16,7 +16,7 @@ Topics: Request Verification, Contact Privacy, Zero-Brokerage Policy, account da
 
 ## 4. Contact & Reviews
 
-Home contact form → `POST /contact-messages`; review form → `POST /reviews`; public list only approved reviews। Rate-limit and backend validation। Admin moderation API may exist, but Stitch admin moderation page নেই—new UI page add নয়।
+Home contact form → `POST /contact-messages`; review form → `POST /reviews`; public list only approved reviews। Rate-limit and backend validation। Home page-এ latest 3 approved reviews দেখাবে; public `/reviews` page-এ latest 20 approved reviews per page pagination সহ দেখাবে। Volunteer dashboard `/dashboard/volunteers/reviews` page-এ সব review (pending/approved/rejected) দেখা যাবে এবং volunteer approve/reject করতে পারবে; approved review-ই public হবে। Admin portal-এ আলাদা review moderation UI page add নয় (existing admin API থাকবে)।
 
 ## 5. PulseAid AI Assistant — Stitch approved
 

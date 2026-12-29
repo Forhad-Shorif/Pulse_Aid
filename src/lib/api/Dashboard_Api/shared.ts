@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch, apiFetchPage } from "@/lib/api/client";
 import type {
   ApiMeta,
   PagedResult,
@@ -7,7 +7,12 @@ import type {
 import type { ContactMessage } from "@/lib/types/contact-message";
 import type { MessageThread } from "@/lib/types/message-thread";
 import type { ReportRecord } from "@/lib/types/report";
-import type { Review, ReviewRole } from "@/lib/types/review";
+import type {
+  Review,
+  ReviewModerationItem,
+  ReviewRole,
+  ReviewStatus,
+} from "@/lib/types/review";
 import type { PersonalDetails, UserProfile } from "@/lib/types/user-profile";
 
 // Shared dashboard API helpers and cross-role endpoints. Role-owned endpoints
@@ -72,11 +77,18 @@ export const toMeta = (
   const page = Number(meta?.page);
   const limit = Number(meta?.limit);
   const total = Number(meta?.total);
+  const totalPages = Number(meta?.totalPages);
+  const averageRating =
+    typeof meta?.averageRating === "number" ? meta.averageRating : null;
 
   return {
     page: Number.isFinite(page) && page > 0 ? page : 1,
     limit: Number.isFinite(limit) && limit > 0 ? limit : Math.max(count, 10),
     total: Number.isFinite(total) && total >= 0 ? total : count,
+    ...(Number.isFinite(totalPages) && totalPages >= 0
+      ? { totalPages }
+      : {}),
+    averageRating,
   };
 };
 
@@ -301,9 +313,9 @@ export async function applyReportAction(
   );
 }
 
-// ─── Public Home Reviews ────────────────────────────────────────────────────
+// ─── Community Reviews ──────────────────────────────────────────────────────
 
-// Maps backend role spellings to the three public review filter groups.
+// Maps backend role spellings to the public review filter groups.
 const toReviewRole = (value: string): ReviewRole => {
   const role = normalizeStatus(value);
   if (role.startsWith("donor")) return "donor";
@@ -318,13 +330,8 @@ const toReviewRole = (value: string): ReviewRole => {
   return "other";
 };
 
-// Normalizes one approved public review record; returns null otherwise.
-const toReview = (raw: RawRecord): Review | null => {
-  const status = normalizeStatus(pick(raw, "status", "moderationStatus"));
-  if (status && !["approved", "published", "active"].includes(status)) {
-    return null;
-  }
-
+// Normalizes shared review fields once for public and moderation records.
+const toReviewBase = (raw: RawRecord): Review => {
   const parsedRating = Number(raw.rating);
   const rating =
     Number.isFinite(parsedRating) && parsedRating > 0
@@ -345,15 +352,85 @@ const toReview = (raw: RawRecord): Review | null => {
   };
 };
 
-// What: fetches only approved community reviews for the public home page.
+// Normalizes one approved public review record; returns null otherwise.
+const toReview = (raw: RawRecord): Review | null => {
+  const status = normalizeStatus(pick(raw, "status", "moderationStatus"));
+  if (status && !["approved", "published", "active"].includes(status)) {
+    return null;
+  }
+  return toReviewBase(raw);
+};
+
+// Keeps moderation status bounded even if an unexpected value arrives.
+const toModerationStatus = (raw: RawRecord): ReviewStatus => {
+  const status = normalizeStatus(pick(raw, "status", "moderationStatus"));
+  return status === "approved" || status === "rejected" ? status : "pending";
+};
+
+// Keeps all moderation rows, including pending/rejected entries.
+const toModerationReview = (raw: RawRecord): ReviewModerationItem => ({
+  ...toReviewBase(raw),
+  status: toModerationStatus(raw),
+  updatedAt: pick(raw, "updatedAt", "createdAt"),
+});
+
+// What: fetches paginated approved reviews for home and the public /reviews page.
 // Why: public social proof must come from the moderation-backed API, never seeds.
-// How: calls `/reviews` and drops any record that is not approved/published.
+// How: calls `/reviews` with page/limit/role and drops any non-approved record.
 export async function getApprovedReviews(
   signal: AbortSignal,
-): Promise<Review[]> {
-  const data = await apiFetch<unknown>("/reviews", { signal });
-  return mapList(data, toReview).filter(
+  options: {
+    page?: number;
+    limit?: number;
+    role?: ReviewRole | "all";
+  } = {},
+): Promise<PagedResult<Review>> {
+  const path = withQuery("/reviews", {
+    page: options.page ?? 1,
+    limit: options.limit ?? 20,
+    role: options.role && options.role !== "all" ? options.role : undefined,
+  });
+  const { data, meta } = await apiFetchPage<unknown>(path, { signal });
+  const items = mapList(data, toReview).filter(
     (entry): entry is Review => entry !== null,
+  );
+  return { items, meta: toMeta(meta, items.length) };
+}
+
+// What: lists all reviews for the volunteer/admin moderation queue.
+// Why: volunteers need pending and historical submissions before approving them.
+// How: calls the role-protected `/reviews/queue` endpoint with pagination/filter.
+export async function getReviewModerationQueue(
+  signal: AbortSignal,
+  options: {
+    page?: number;
+    limit?: number;
+    status?: ReviewStatus | "all";
+  } = {},
+): Promise<PagedResult<ReviewModerationItem>> {
+  const path = withQuery("/reviews/queue", {
+    page: options.page ?? 1,
+    limit: options.limit ?? 20,
+    status:
+      options.status && options.status !== "all" ? options.status : undefined,
+  });
+  const { data, meta } = await apiFetchPage<unknown>(path, { signal });
+  return {
+    items: mapList(data, toModerationReview),
+    meta: toMeta(meta, Array.isArray(data) ? data.length : 0),
+  };
+}
+
+// What: approves or rejects a community review from the moderation queue.
+// Why: only moderation actions may publish a story to the public pages.
+// How: patches the protected review status endpoint; errors bubble as ApiError.
+export async function moderateCommunityReview(
+  reviewId: string,
+  status: "approved" | "rejected",
+) {
+  return apiFetch<unknown>(
+    `/reviews/${encodeURIComponent(reviewId)}/status`,
+    { method: "PATCH", body: { status } },
   );
 }
 
