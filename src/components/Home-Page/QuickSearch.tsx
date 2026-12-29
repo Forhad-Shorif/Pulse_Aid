@@ -8,7 +8,7 @@ import { BLOOD_GROUPS } from "@/lib/constants/blood";
 import { DISTRICTS, getDistrictByName } from "@/lib/constants/districts";
 
 const selectClass =
-  "h-11 w-full rounded-lg border border-outline-variant bg-surface-lowest px-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15";
+  "h-9 w-full min-w-0 rounded-lg border border-outline-variant bg-surface-lowest px-2 text-xs text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 sm:h-11 sm:px-3 sm:text-sm";
 
 const DEFAULT_DISTRICT_ID = getDistrictByName("Dhaka")?.id ?? "";
 
@@ -35,23 +35,23 @@ export function QuickSearch() {
       aria-label="Quick donor search"
       className="border-b border-outline-variant bg-surface-low"
     >
-      <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 sm:py-5">
         <form
           onSubmit={handleSubmit}
-          className="grid grid-cols-1 items-end gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-4 shadow-sm md:grid-cols-12 md:p-5"
+          className="grid grid-cols-2 items-end gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3 shadow-sm sm:gap-4 sm:p-4 md:grid-cols-12 md:p-5"
         >
-          <div className="flex flex-col gap-1 md:col-span-4">
-            <p className="flex items-center gap-1.5 font-heading text-sm font-semibold text-foreground">
-              <Siren className="size-4 text-primary" aria-hidden="true" />
+          <div className="col-span-2 flex flex-col gap-0.5 sm:gap-1 md:col-span-4">
+            <p className="flex items-center gap-1.5 font-heading text-xs font-semibold text-foreground sm:text-sm">
+              <Siren className="size-3.5 text-primary sm:size-4" aria-hidden="true" />
               Need blood urgently?
             </p>
-            <p className="text-xs leading-relaxed text-on-surface-variant">
+            <p className="text-[11px] leading-snug text-on-surface-variant sm:text-xs sm:leading-relaxed">
               Pick a blood group and district to find nearby donors.
             </p>
           </div>
 
-          <label className="flex flex-col gap-1.5 md:col-span-3">
-            <span className="text-xs font-semibold text-foreground">
+          <label className="flex min-w-0 flex-col gap-1 sm:gap-1.5 md:col-span-3">
+            <span className="text-[11px] font-semibold text-foreground sm:text-xs">
               Blood Group
             </span>
             <select
@@ -67,19 +67,19 @@ export function QuickSearch() {
             </select>
           </label>
 
-          <label className="flex flex-col gap-1.5 md:col-span-3">
-            <span className="text-xs font-semibold text-foreground">
+          <label className="flex min-w-0 flex-col gap-1 sm:gap-1.5 md:col-span-3">
+            <span className="text-[11px] font-semibold text-foreground sm:text-xs">
               District
             </span>
             <div className="relative">
               <MapPin
-                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-on-surface-variant"
+                className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-on-surface-variant sm:left-3 sm:size-4"
                 aria-hidden="true"
               />
               <select
                 value={district}
                 onChange={(event) => setDistrict(event.target.value)}
-                className={`${selectClass} pl-9`}
+                className={`${selectClass} pl-7 sm:pl-9`}
               >
                 {DISTRICTS.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -90,12 +90,12 @@ export function QuickSearch() {
             </div>
           </label>
 
-          <div className="md:col-span-2">
+          <div className="col-span-2 md:col-span-2">
             <button
               type="submit"
-              className="pulse-btn inline-flex h-11 w-full items-center justify-center gap-2 text-sm font-semibold"
+              className="pulse-btn inline-flex h-9 w-full items-center justify-center gap-1.5 text-xs font-semibold sm:h-11 sm:gap-2 sm:text-sm"
             >
-              <Search className="size-4" aria-hidden="true" />
+              <Search className="size-3.5 sm:size-4" aria-hidden="true" />
               Find Now
             </button>
           </div>
