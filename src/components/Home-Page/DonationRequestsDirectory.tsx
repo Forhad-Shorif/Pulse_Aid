@@ -358,7 +358,7 @@ export function DonationRequestsDirectory() {
                     return (
                       <article
                         key={request.id}
-                        className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-5 transition-colors hover:border-primary/40 sm:p-6"
+                        className="glow-card flex h-full flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-5 hover:border-primary/40 sm:p-6"
                       >
                         <div className="flex flex-col gap-4">
                           <header className="flex items-start justify-between gap-3">

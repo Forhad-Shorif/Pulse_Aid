@@ -77,7 +77,7 @@ const secondaryBtn =
 // details stay private here and are shared through Live Availability instead.
 function RegisteredDonorCard({ donor }: { donor: RegisteredDonor }) {
   return (
-    <article className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-5 transition-colors hover:border-primary/40 sm:p-6">
+    <article className="glow-card flex h-full flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-5 hover:border-primary/40 sm:p-6">
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-3">
           {donor.image ? (
@@ -639,7 +639,7 @@ function SearchDonorsContent({
                 {availabilityResults.map((post) => (
                   <article
                     key={post.id}
-                    className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-5 transition-colors hover:border-primary/40 sm:p-6"
+                    className="glow-card flex h-full flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-5 hover:border-primary/40 sm:p-6"
                   >
                     <div className="flex flex-col gap-4">
                       <div className="flex items-center gap-3">

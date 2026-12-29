@@ -181,7 +181,7 @@ export function LiveAvailabilityView() {
             {posts.map((post) => (
               <article
                 key={post.id}
-                className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-5 transition-colors hover:border-primary/40 sm:p-6"
+                className="glow-card flex h-full flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-lowest p-5 hover:border-primary/40 sm:p-6"
               >
                 <div className="flex flex-col gap-4">
                   <div className="flex items-center gap-3">
