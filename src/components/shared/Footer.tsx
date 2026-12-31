@@ -177,10 +177,10 @@ export function PublicFooter() {
               <div className="flex flex-col gap-0.5 border-t border-inverse-outline/50 pt-1.5 sm:pt-2">
                 <span className="flex items-center gap-1.5 text-[11px] text-inverse-on-surface/65 sm:text-xs">
                   <MapPin className="size-3 shrink-0 sm:size-3.5" aria-hidden="true" />
-                  Shahbagh Coordination Hub
+                  Shibchar Coordination Hub
                 </span>
                 <span className="text-[11px] text-inverse-on-surface/65 sm:text-xs">
-                  Dhaka 1000, Bangladesh
+                  Dhaka, Bangladesh
                 </span>
               </div>
             </div>
