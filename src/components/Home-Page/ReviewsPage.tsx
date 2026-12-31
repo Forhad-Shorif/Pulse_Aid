@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowLeft,
   CheckCircle2,
   MessageSquarePlus,
   Quote,
@@ -8,6 +9,7 @@ import {
   Star,
   X,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { ConfirmDialog, Pagination } from "@/components/Dashboards/DashboardUi";
@@ -33,6 +35,7 @@ const PAGE_SIZE = 20;
 // Why: keeps the home page compact while giving visitors a browsable review wall.
 // How: queries paginated approved reviews with role filter and shared modal/cards.
 export function ReviewsPage() {
+  const router = useRouter();
   const [filter, setFilter] = useState<"all" | ReviewRole>("all");
   const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
@@ -53,6 +56,13 @@ export function ReviewsPage() {
   const totalPages =
     query.data?.meta.totalPages ?? Math.max(1, Math.ceil(total / PAGE_SIZE));
 
+  // Returns to the previous page via browser history; falls back to home when
+  // the reviews page was opened directly with no in-app history.
+  function handleBack() {
+    if (window.history.length > 1) router.back();
+    else router.push("/");
+  }
+
   // Changing the role filter always starts again from the newest page.
   function handleFilterChange(nextFilter: "all" | ReviewRole) {
     setFilter(nextFilter);
@@ -62,6 +72,14 @@ export function ReviewsPage() {
   return (
     <section className="border-b border-outline-variant bg-surface-low dark:bg-surface-low/60">
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8 md:py-10">
+        <button
+          type="button"
+          onClick={handleBack}
+          className="inline-flex w-fit items-center gap-1 text-xs font-semibold text-on-surface-variant transition-colors hover:text-primary sm:gap-1.5 sm:text-sm"
+        >
+          <ArrowLeft className="size-3.5 sm:size-4" aria-hidden="true" />
+          Back
+        </button>
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="flex max-w-2xl flex-col gap-3">
             <span className="inline-flex w-fit flex-wrap items-center gap-1.5 rounded-full border border-outline-variant bg-surface-lowest px-3 py-1">
