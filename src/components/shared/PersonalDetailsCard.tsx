@@ -138,7 +138,7 @@ function PersonalDetailsForm({
         </DialogDescription>
       </DialogHeader>
 
-      <div className="grid max-h-[62svh] grid-cols-1 gap-4 overflow-y-auto p-5 sm:grid-cols-2 sm:p-6">
+      <div className="grid max-h-[62svh] grid-cols-1 gap-3 overflow-y-auto p-3.5 sm:grid-cols-2 sm:gap-3.5 sm:p-5">
         <DetailField label="Profession / Occupation" required>
           <input
             type="text"
@@ -308,7 +308,7 @@ export function PersonalDetailsCard({
   }
 
   return (
-    <section className={`${dashboardCardClass} flex flex-col gap-3 p-3.5 sm:gap-4 sm:p-6`}>
+    <section className={`${dashboardCardClass} flex flex-col gap-2.5 p-3 sm:gap-3 sm:p-4 lg:p-5`}>
       <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-start sm:gap-3">
         <div className="flex items-start gap-2.5 sm:gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-container text-primary sm:size-10">

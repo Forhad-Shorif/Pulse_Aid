@@ -215,10 +215,10 @@ function ProfileForm({
   const maxDate = new Date().toISOString().slice(0, 10);
 
   return (
-    <form onSubmit={handleSave} noValidate className="flex flex-col gap-3.5 sm:gap-5">
+    <form onSubmit={handleSave} noValidate className="flex flex-col gap-3 sm:gap-4 lg:gap-5">
       {/* Identity summary card */}
       <section
-        className={`${dashboardCardClass} flex flex-col justify-between gap-3 p-3.5 sm:flex-row sm:items-center sm:gap-4 sm:p-5`}
+        className={`${dashboardCardClass} flex flex-col justify-between gap-2.5 p-3 sm:flex-row sm:items-center sm:gap-3 sm:p-4 lg:p-5`}
       >
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
           <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full border border-outline-variant bg-primary text-base font-bold text-primary-foreground sm:size-16 sm:text-lg">
@@ -295,7 +295,7 @@ function ProfileForm({
         </p>
       )}
 
-      <section className={`${dashboardCardClass} flex flex-col gap-3 p-3.5 sm:gap-4 sm:p-6`}>
+      <section className={`${dashboardCardClass} flex flex-col gap-2.5 p-3 sm:gap-3 sm:p-4 lg:p-5`}>
         <div>
           <h3 className="font-heading text-sm font-bold text-foreground sm:text-base">
             Donor Information

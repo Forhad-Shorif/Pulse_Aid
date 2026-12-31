@@ -141,11 +141,11 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
   });
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5 sm:gap-5">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3 sm:gap-4 lg:gap-5">
       {profile.isBlocked && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-danger/25 bg-danger/5 p-3 sm:gap-3 sm:p-4"
+          className="flex items-start gap-2.5 rounded-xl border border-danger/25 bg-danger/5 p-2.5 sm:gap-3 sm:p-3"
         >
           <ShieldAlert className="mt-0.5 size-4.5 shrink-0 text-danger sm:size-5" aria-hidden="true" />
           <div>
@@ -164,7 +164,7 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
         <div
           role="status"
           aria-live="polite"
-          className="flex flex-col justify-between gap-3 rounded-xl border border-success/25 bg-success-container p-4 sm:flex-row sm:items-center"
+          className="flex flex-col justify-between gap-2.5 rounded-xl border border-success/25 bg-success-container p-3 sm:flex-row sm:items-center"
         >
           <p className="flex items-center gap-2 text-xs font-medium text-on-success-container sm:text-sm">
             <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
@@ -172,14 +172,14 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
           </p>
           <Link
             href="/dashboard/donors/my-donation-requests"
-            className="inline-flex shrink-0 items-center justify-center rounded-lg bg-surface-lowest px-3.5 py-2 text-xs font-semibold text-on-success-container hover:bg-surface-low"
+            className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-surface-lowest px-3.5 text-xs font-semibold text-on-success-container hover:bg-surface-low sm:h-auto sm:py-2"
           >
             View My Requests
           </Link>
         </div>
       )}
 
-      <section className={`${dashboardCardClass} flex flex-col gap-3 p-3.5 sm:gap-4 sm:p-6`}>
+      <section className={`${dashboardCardClass} flex flex-col gap-2.5 p-3 sm:gap-3 sm:p-4 lg:p-5`}>
         <div>
           <h2 className="font-heading text-sm font-bold text-foreground sm:text-base">
             Requester Details
@@ -189,7 +189,7 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
             Taken from your signed-in profile. These fields cannot be edited here.
           </p>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
           <FormField label="Requester Name" required={false}>
             <input
               type="text"
@@ -211,7 +211,7 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
         </div>
       </section>
 
-      <section className={`${dashboardCardClass} flex flex-col gap-3 p-3.5 sm:gap-4 sm:p-6`}>
+      <section className={`${dashboardCardClass} flex flex-col gap-2.5 p-3 sm:gap-3 sm:p-4 lg:p-5`}>
         <div>
           <h2 className="font-heading text-sm font-bold text-foreground sm:text-base">
             Patient &amp; Hospital Details
@@ -221,7 +221,7 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
           <FormField label="Recipient Name">
             <input
               type="text"
@@ -359,7 +359,7 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
       {submitError && (
         <p
           role="alert"
-          className="rounded-lg border border-danger/25 bg-danger/10 px-3.5 py-2.5 text-xs font-medium text-danger sm:px-4 sm:py-3 sm:text-sm"
+          className="rounded-lg border border-danger/25 bg-danger/10 px-3 py-2 text-[11px] font-medium text-danger sm:px-4 sm:py-2.5 sm:text-xs"
         >
           {submitError}
         </p>
@@ -368,14 +368,14 @@ function CreateRequestForm({ profile }: { profile: UserProfile }) {
       <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap sm:justify-end">
         <Link
           href="/dashboard/donors/my-donation-requests"
-          className="inline-flex h-9 items-center justify-center rounded-lg border border-outline-variant bg-surface-lowest px-4 text-xs font-semibold text-foreground transition-colors hover:bg-surface-low sm:h-10 sm:px-5 sm:text-sm"
+          className="inline-flex h-10 items-center justify-center rounded-lg border border-outline-variant bg-surface-lowest px-3 text-xs font-semibold text-foreground transition-colors hover:bg-surface-low sm:px-4"
         >
           Cancel
         </Link>
         <button
           type="submit"
           disabled={isSubmitting || profile.isBlocked}
-          className="pulse-btn inline-flex h-9 items-center justify-center gap-1.5 px-4 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-65 sm:h-10 sm:gap-2 sm:px-5 sm:text-sm"
+          className="pulse-btn inline-flex h-10 items-center justify-center gap-1.5 px-3 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-65 sm:gap-2 sm:px-4"
         >
           {isSubmitting ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />

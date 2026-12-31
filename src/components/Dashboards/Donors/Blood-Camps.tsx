@@ -62,7 +62,7 @@ export function BloodCampsPage() {
         action={
           <Link
             href="/dashboard/donors/messages"
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-3 py-1.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-surface-low sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-3 py-1.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-surface-low sm:px-4 sm:py-2 sm:text-xs"
           >
             <MessageSquarePlus className="size-3.5 text-primary sm:size-4" aria-hidden="true" />
             Notify Volunteer of a Camp
@@ -70,7 +70,7 @@ export function BloodCampsPage() {
         }
       />
 
-      <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-surface-container px-3 py-1 text-[11px] font-semibold text-primary">
+      <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-surface-container px-2.5 py-0.5 text-[10px] font-semibold text-primary sm:px-3 sm:py-1 sm:text-[11px]">
         <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
         Announced by Volunteers
       </p>
@@ -78,7 +78,7 @@ export function BloodCampsPage() {
       {interestError && (
         <p
           role="alert"
-          className="rounded-lg border border-danger/25 bg-danger/10 px-3.5 py-2.5 text-xs font-medium text-danger sm:px-4 sm:py-3 sm:text-sm"
+          className="rounded-lg border border-danger/25 bg-danger/10 px-3 py-2 text-[11px] font-medium text-danger sm:px-4 sm:py-2.5 sm:text-xs"
         >
           {interestError}
         </p>
@@ -95,7 +95,7 @@ export function BloodCampsPage() {
           action={
             <Link
               href="/dashboard/donors/messages"
-              className="pulse-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
+              className="pulse-btn inline-flex h-9 items-center gap-1.5 px-3 text-xs font-semibold sm:h-auto sm:gap-2 sm:px-4 sm:py-2.5"
             >
               <MessageSquarePlus className="size-3.5 sm:size-4" aria-hidden="true" />
               Notify a Volunteer
@@ -103,45 +103,45 @@ export function BloodCampsPage() {
           }
         />
       ) : (
-        <section className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
+        <section className="grid grid-cols-1 gap-2.5 sm:gap-3 md:grid-cols-2">
           {camps.map((camp) => (
             <article
               key={camp.id}
-              className={`${dashboardCardClass} flex flex-col justify-between gap-3 p-3.5 sm:gap-4 sm:p-5`}
+              className={`${dashboardCardClass} flex h-full flex-col justify-between gap-2.5 p-3 sm:gap-3 sm:p-4 lg:p-5`}
             >
-              <div className="flex flex-col gap-2 sm:gap-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-                    <MapPin className="size-3.5" aria-hidden="true" />
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary sm:text-xs">
+                    <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
                     {[camp.district, camp.upazila].filter(Boolean).join(" · ") ||
                       "Location to be announced"}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-surface-low px-2.5 py-1 font-mono text-[11px] text-on-surface-variant">
-                    <CalendarDays className="size-3.5" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-surface-low px-2 py-0.5 font-mono text-[10px] text-on-surface-variant sm:px-2.5 sm:py-1 sm:text-[11px]">
+                    <CalendarDays className="size-3" aria-hidden="true" />
                     {formatDhakaDate(camp.date)}
                   </span>
                 </div>
 
-                <h2 className="font-heading text-base font-bold text-foreground sm:text-lg">
+                <h2 className="font-heading text-sm font-bold text-foreground sm:text-base lg:text-lg">
                   {camp.title || "Blood donation camp"}
                 </h2>
 
                 {camp.venue && (
-                  <p className="text-xs font-medium text-on-surface-variant sm:text-sm">
+                  <p className="text-xs font-medium text-on-surface-variant">
                     {camp.venue}
                   </p>
                 )}
                 {camp.instructions && (
-                  <p className="text-xs leading-relaxed text-on-surface-variant sm:text-sm">
+                  <p className="text-xs leading-relaxed text-on-surface-variant lg:text-sm">
                     {camp.instructions}
                   </p>
                 )}
               </div>
 
-              <div className="flex flex-col gap-2.5 border-t border-outline-variant pt-3 sm:gap-3 sm:pt-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-on-surface-variant">
+              <div className="flex flex-col gap-2 border-t border-outline-variant pt-2.5 sm:gap-2.5 sm:pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-on-surface-variant sm:text-xs">
                   <span className="inline-flex items-center gap-1.5 font-mono">
-                    <Clock className="size-3.5" aria-hidden="true" />
+                    <Clock className="size-3.5 shrink-0" aria-hidden="true" />
                     {[camp.startTime, camp.endTime].filter(Boolean).join(" – ") ||
                       "Time to be announced"}
                   </span>
@@ -172,8 +172,8 @@ export function BloodCampsPage() {
                   }
                   className={
                     camp.interested
-                      ? "inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-primary bg-primary/10 px-4 text-xs font-semibold text-primary transition-colors hover:bg-primary/15 disabled:cursor-not-allowed disabled:opacity-60"
-                      : "pulse-btn inline-flex h-9 w-full items-center justify-center gap-2 px-4 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-65"
+                      ? "inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-primary bg-primary/10 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary/15 disabled:cursor-not-allowed disabled:opacity-60 sm:gap-2 sm:px-4"
+                      : "pulse-btn inline-flex h-9 w-full items-center justify-center gap-1.5 px-3 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-65 sm:gap-2 sm:px-4"
                   }
                 >
                   {busyCampId === camp.id ? (

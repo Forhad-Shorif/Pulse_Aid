@@ -328,7 +328,7 @@ export function MyRequestsPage() {
         action={
           <Link
             href="/dashboard/donors/create-donation-request"
-            className="pulse-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
+            className="pulse-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs"
           >
             <PlusCircle className="size-3.5 sm:size-4" aria-hidden="true" />
             Create Request
@@ -336,7 +336,7 @@ export function MyRequestsPage() {
         }
       />
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2.5 sm:gap-3">
         <FilterTabs
           ariaLabel="Filter requests by status"
           options={STATUS_TABS}
@@ -346,7 +346,7 @@ export function MyRequestsPage() {
 
         <form
           onSubmit={applyFilters}
-          className={`${dashboardCardClass} grid grid-cols-1 gap-2.5 p-3 sm:grid-cols-12`}
+          className={`${dashboardCardClass} grid grid-cols-1 gap-2 p-2.5 sm:grid-cols-12 sm:gap-2.5 sm:p-3`}
         >
           <label className="relative sm:col-span-7">
             <span className="sr-only">Search requests</span>
@@ -384,7 +384,7 @@ export function MyRequestsPage() {
 
           <button
             type="submit"
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-low px-4 text-xs font-semibold text-foreground transition-colors hover:bg-surface-container sm:col-span-2 sm:h-10 sm:text-sm"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-low px-4 text-xs font-semibold text-foreground transition-colors hover:bg-surface-container sm:col-span-2 sm:h-10"
           >
             Apply
           </button>
@@ -406,7 +406,7 @@ export function MyRequestsPage() {
           action={
             <Link
               href="/dashboard/donors/create-donation-request"
-              className="pulse-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
+              className="pulse-btn inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs"
             >
               <PlusCircle className="size-3.5 sm:size-4" aria-hidden="true" />
               Create First Request
@@ -416,7 +416,7 @@ export function MyRequestsPage() {
       ) : (
         <section className={`${dashboardCardClass} flex flex-col overflow-hidden`}>
           {/* Desktop table */}
-          <div className="hidden overflow-x-auto md:block">
+          <div className="hidden overflow-x-auto lg:block">
             <table className="w-full min-w-[760px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-outline-variant bg-surface-low text-[11px] uppercase tracking-wide text-on-surface-variant">
@@ -492,28 +492,34 @@ export function MyRequestsPage() {
             </table>
           </div>
 
-          {/* Mobile cards */}
-          <ul className="flex flex-col divide-y divide-outline-variant md:hidden">
+          {/* Mobile/tablet cards: one column on phones, two on tablets */}
+          <ul className="grid grid-cols-1 gap-2.5 p-2.5 sm:grid-cols-2 sm:gap-3 sm:p-3 lg:hidden">
             {items.map((request) => (
-              <li key={request.id} className="flex flex-col gap-2.5 p-3.5 sm:gap-3 sm:p-4">
-                <div className="flex items-start justify-between gap-3">
+              <li
+                key={request.id}
+                className="flex flex-col gap-2 rounded-lg border border-outline-variant bg-surface-lowest p-3"
+              >
+                <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="font-heading text-sm font-bold text-foreground">
+                    <p className="truncate font-heading text-sm font-bold text-foreground">
                       {request.recipientName || "Unnamed recipient"}
                     </p>
-                    <p className="text-xs text-on-surface-variant">
+                    <p className="line-clamp-1 text-[11px] text-on-surface-variant">
                       {request.hospitalName || "Hospital not specified"}
                     </p>
                   </div>
-                  <StatusBadge status={request.status} />
+                  <StatusBadge
+                    status={request.status}
+                    className="px-2 py-0.5 text-[10px]"
+                  />
                 </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-on-surface-variant">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-on-surface-variant">
                   <span className="inline-flex items-center gap-1">
-                    <MapPin className="size-3.5" aria-hidden="true" />
+                    <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
                     {locationsLabel(request)}
                   </span>
                   <span className="inline-flex items-center gap-1 font-mono">
-                    <CalendarClock className="size-3.5" aria-hidden="true" />
+                    <CalendarClock className="size-3.5 shrink-0" aria-hidden="true" />
                     {dateTimeLabel(request)}
                   </span>
                   <span className="rounded-full bg-surface-container px-2 py-0.5 font-mono font-semibold text-primary">
@@ -521,7 +527,7 @@ export function MyRequestsPage() {
                   </span>
                 </div>
                 {request.status === "pending" && (
-                  <div className="flex gap-2">
+                  <div className="mt-auto flex gap-1.5 border-t border-outline-variant/70 pt-2">
                     <button
                       type="button"
                       onClick={() => setEditing(request)}

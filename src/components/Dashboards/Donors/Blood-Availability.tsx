@@ -166,7 +166,7 @@ function AvailabilityForm({
         </DialogDescription>
       </DialogHeader>
 
-      <div className="grid max-h-[62svh] grid-cols-1 gap-3 overflow-y-auto p-4 sm:grid-cols-2 sm:gap-4 sm:p-6">
+      <div className="grid max-h-[62svh] grid-cols-1 gap-3 overflow-y-auto p-3.5 sm:grid-cols-2 sm:gap-3.5 sm:p-5">
         <Field label="Blood Group">
           <select
             value={form.bloodGroup}
@@ -414,13 +414,13 @@ export function BloodAvailabilitySection() {
   }
 
   return (
-    <section className="flex flex-col gap-3 border-t border-outline-variant pt-4 sm:gap-4 sm:pt-6">
+    <section className="flex flex-col gap-2.5 border-t border-outline-variant pt-3 sm:gap-3 sm:pt-4 lg:gap-4 lg:pt-6">
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end sm:gap-3">
         <div>
-          <h2 className="font-heading text-base font-bold text-foreground sm:text-xl">
+          <h2 className="font-heading text-sm font-bold text-foreground sm:text-lg lg:text-xl">
             My Blood Availability Posts
           </h2>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-on-surface-variant sm:text-xs">
+          <p className="mt-0.5 text-xs leading-relaxed text-on-surface-variant">
             Let nearby patients find your area and contact you directly. Posts
             stay private until you turn on public contact visibility.
           </p>
@@ -428,7 +428,7 @@ export function BloodAvailabilitySection() {
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:px-4 sm:py-2.5 sm:text-sm sm:self-auto"
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:h-auto sm:px-4 sm:py-2.5 sm:self-auto"
         >
           <Plus className="size-3.5 sm:size-4" aria-hidden="true" />
           Post I Can Donate
@@ -438,14 +438,14 @@ export function BloodAvailabilitySection() {
       {notice && (
         <p
           role="status"
-          className="flex items-center justify-between gap-3 rounded-lg border border-success/25 bg-success-container px-3.5 py-2.5 text-xs font-medium text-on-success-container"
+          className="flex items-center justify-between gap-3 rounded-lg border border-success/25 bg-success-container px-3 py-2 text-[11px] font-medium text-on-success-container sm:text-xs"
         >
           <span>{notice}</span>
           <button
             type="button"
             onClick={() => setNotice(null)}
             aria-label="Dismiss availability notice"
-            className="grid size-6 shrink-0 place-items-center rounded transition-colors hover:bg-success/15"
+            className="grid size-7 shrink-0 place-items-center rounded transition-colors hover:bg-success/15"
           >
             <X className="size-3.5" aria-hidden="true" />
           </button>
@@ -464,7 +464,7 @@ export function BloodAvailabilitySection() {
             <button
               type="button"
               onClick={openCreate}
-              className="pulse-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
+              className="pulse-btn inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs"
             >
               <Plus className="size-3.5 sm:size-4" aria-hidden="true" />
               Post I Can Donate
@@ -472,28 +472,28 @@ export function BloodAvailabilitySection() {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
+        <div className="grid grid-cols-1 gap-2.5 sm:gap-3 md:grid-cols-2">
           {posts.map((post) => (
             <article
               key={post.id}
-              className={`${dashboardCardClass} flex flex-col justify-between gap-3 p-3.5 sm:gap-4 sm:p-5`}
+              className={`${dashboardCardClass} flex h-full flex-col justify-between gap-2.5 p-3 sm:gap-3 sm:p-4 lg:p-5`}
             >
-              <div className="flex flex-col gap-2.5 sm:gap-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 font-mono text-xs font-bold text-primary sm:size-11 sm:text-sm">
+              <div className="flex flex-col gap-2 sm:gap-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 font-mono text-xs font-bold text-primary sm:size-10">
                       {post.bloodGroup}
                     </span>
-                    <div>
-                      <h3 className="font-heading text-[13px] font-bold text-foreground sm:text-sm">
+                    <div className="min-w-0">
+                      <h3 className="truncate font-heading text-xs font-bold text-foreground sm:text-sm">
                         {[post.district, post.upazila].filter(Boolean).join(", ")}
                       </h3>
-                      <p className="text-[11px] text-on-surface-variant sm:text-xs">
+                      <p className="truncate text-[11px] text-on-surface-variant">
                         {post.area || "Area not shared"}
                       </p>
                     </div>
                   </div>
-                  <StatusBadge status={post.status} />
+                  <StatusBadge status={post.status} className="px-2 py-0.5 text-[10px]" />
                 </div>
 
                 <div className="flex flex-col gap-1 text-[11px] text-on-surface-variant sm:gap-1.5 sm:text-xs">
@@ -532,11 +532,11 @@ export function BloodAvailabilitySection() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-outline-variant pt-2.5 sm:gap-2 sm:pt-3">
+              <div className="grid grid-cols-3 gap-1.5 border-t border-outline-variant pt-2.5 sm:flex sm:flex-wrap sm:items-center sm:justify-end sm:gap-2 sm:pt-3">
                 <button
                   type="button"
                   onClick={() => openEdit(post)}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-3 text-xs font-semibold text-foreground transition-colors hover:bg-surface-low"
+                  className="inline-flex h-9 items-center justify-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-2 text-[11px] font-semibold text-foreground transition-colors hover:bg-surface-low sm:h-8 sm:gap-1.5 sm:px-3 sm:text-xs"
                 >
                   <Pencil className="size-3.5" aria-hidden="true" />
                   Edit
@@ -544,7 +544,7 @@ export function BloodAvailabilitySection() {
                 <button
                   type="button"
                   onClick={() => togglePost(post)}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-3 text-xs font-semibold text-foreground transition-colors hover:bg-surface-low"
+                  className="inline-flex h-9 items-center justify-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-2 text-[11px] font-semibold text-foreground transition-colors hover:bg-surface-low sm:h-8 sm:gap-1.5 sm:px-3 sm:text-xs"
                 >
                   {post.status === "active" ? (
                     <Pause className="size-3.5" aria-hidden="true" />
@@ -556,7 +556,7 @@ export function BloodAvailabilitySection() {
                 <button
                   type="button"
                   onClick={() => setDeletingPost(post)}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-danger/25 bg-danger/5 px-3 text-xs font-semibold text-danger transition-colors hover:bg-danger/10"
+                  className="inline-flex h-9 items-center justify-center gap-1 rounded-lg border border-danger/25 bg-danger/5 px-2 text-[11px] font-semibold text-danger transition-colors hover:bg-danger/10 sm:h-8 sm:gap-1.5 sm:px-3 sm:text-xs"
                 >
                   <Trash2 className="size-3.5" aria-hidden="true" />
                   Delete
