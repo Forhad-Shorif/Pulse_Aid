@@ -118,8 +118,8 @@ export function LiveAvailabilityDetailView({ postId }: { postId: string }) {
 
       <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-6 lg:grid-cols-12">
         {/* Main editorial card */}
-        <article className="order-2 flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 sm:gap-6 sm:rounded-2xl sm:p-5 md:gap-8 md:p-8 lg:order-none lg:col-span-8">
-          <header className="flex items-center justify-between gap-3 border-b border-outline-variant pb-4 sm:gap-4 sm:pb-6">
+        <article className="order-2 flex flex-col gap-3.5 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 sm:gap-4 sm:rounded-2xl sm:p-5 lg:order-none lg:col-span-8">
+          <header className="flex items-center justify-between gap-3 border-b border-outline-variant pb-3 sm:gap-4 sm:pb-4">
             <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-4">
               <InitialsAvatar
                 name={post.name}
@@ -154,7 +154,7 @@ export function LiveAvailabilityDetailView({ postId }: { postId: string }) {
           </header>
 
           {/* Availability note */}
-          <div className="flex flex-col gap-1.5 sm:gap-2">
+          <div className="flex flex-col gap-1 sm:gap-1.5">
             <div className="flex items-center gap-1.5 sm:gap-2">
               <HeartPulse className="size-4 text-primary sm:size-5" aria-hidden="true" />
               <h2 className="font-heading text-sm font-bold text-foreground sm:text-lg">
@@ -166,34 +166,60 @@ export function LiveAvailabilityDetailView({ postId }: { postId: string }) {
             </p>
           </div>
 
-          {/* Preferred area */}
-          <div className="flex flex-col gap-2 border-t border-outline-variant pt-3.5 sm:gap-3 sm:pt-6">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <MapPin className="size-4 text-primary sm:size-5" aria-hidden="true" />
-              <h2 className="font-heading text-sm font-bold text-foreground sm:text-lg">
-                Preferred Area &amp; Reach
+          {/* Preferred area + compatible groups share one compact row on tablet/desktop */}
+          <div className="grid grid-cols-1 gap-3 border-t border-outline-variant pt-3.5 sm:gap-4 sm:pt-4 md:grid-cols-2">
+            <div className="flex flex-col gap-2 sm:gap-2.5">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <MapPin className="size-4 text-primary sm:size-5" aria-hidden="true" />
+                <h2 className="font-heading text-sm font-bold text-foreground sm:text-lg">
+                  Preferred Area &amp; Reach
+                </h2>
+              </div>
+              <div className="flex flex-col gap-0.5 sm:gap-1">
+                <p className="text-xs font-semibold text-foreground sm:text-sm">
+                  {post.area || "Area not specified"}
+                </p>
+                <p className="text-[11px] text-on-surface-variant sm:text-xs">
+                  District: {post.district} • Upazila: {post.upazila}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => copyText(locationText, "Donor location copied.")}
+                className={`${secondaryBtn} w-fit`}
+              >
+                <Copy className="size-3.5 text-primary sm:size-4" aria-hidden="true" />
+                Copy Location
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-2 rounded-xl bg-surface-low p-3 sm:gap-2.5 sm:p-4">
+              <h2 className="font-heading text-sm font-bold text-foreground sm:text-base">
+                Compatible Recipient Blood Groups
               </h2>
-            </div>
-            <div className="flex flex-col gap-0.5 sm:gap-1">
-              <p className="text-xs font-semibold text-foreground sm:text-sm">
-                {post.area || "Area not specified"}
+              <p className="text-[11px] leading-relaxed text-on-surface-variant sm:text-xs">
+                Red blood cells from this donor are compatible with the following
+                patient blood groups:
               </p>
-              <p className="text-[11px] text-on-surface-variant sm:text-xs">
-                District: {post.district} • Upazila: {post.upazila}
+              <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                {compatibleRecipients.map((group) => (
+                  <span
+                    key={group}
+                    className="rounded-full border border-outline-variant bg-surface-lowest px-2.5 py-0.5 font-mono text-[11px] font-semibold text-primary sm:px-3 sm:py-1 sm:text-xs"
+                  >
+                    {group}
+                  </span>
+                ))}
+              </div>
+              <p className="text-[10px] leading-relaxed text-on-surface-variant sm:text-[11px]">
+                Always complete hospital blood-bank cross-matching before
+                transfusion.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => copyText(locationText, "Donor location copied.")}
-              className={`${secondaryBtn} w-fit`}
-            >
-              <Copy className="size-3.5 text-primary sm:size-4" aria-hidden="true" />
-              Copy Location
-            </button>
           </div>
 
           {/* Post details */}
-          <div className="flex flex-col gap-2 border-t border-outline-variant pt-3.5 sm:gap-3 sm:pt-6">
+          <div className="flex flex-col gap-2 border-t border-outline-variant pt-3.5 sm:gap-2.5 sm:pt-4">
             <div className="flex items-center gap-1.5 sm:gap-2">
               <ShieldCheck className="size-4 text-primary sm:size-5" aria-hidden="true" />
               <h2 className="font-heading text-sm font-bold text-foreground sm:text-lg">
@@ -201,7 +227,7 @@ export function LiveAvailabilityDetailView({ postId }: { postId: string }) {
               </h2>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
-              <div className="flex flex-col gap-0.5 rounded-lg border border-outline-variant bg-surface-low p-2.5 sm:gap-1 sm:rounded-xl sm:p-3.5">
+              <div className="flex flex-col gap-0.5 rounded-lg border border-outline-variant bg-surface-low p-2.5 sm:gap-1 sm:rounded-xl sm:p-3">
                 <span className="font-mono text-xs font-bold text-foreground sm:text-base">
                   {post.bloodGroup}
                 </span>
@@ -209,13 +235,13 @@ export function LiveAvailabilityDetailView({ postId }: { postId: string }) {
                   Donor Blood Group
                 </span>
               </div>
-              <div className="order-2 flex flex-col gap-0.5 rounded-lg border border-outline-variant bg-surface-low p-2.5 sm:order-none sm:gap-1 sm:rounded-xl sm:p-3.5">
+              <div className="order-2 flex flex-col gap-0.5 rounded-lg border border-outline-variant bg-surface-low p-2.5 sm:order-none sm:gap-1 sm:rounded-xl sm:p-3">
                 <span className="text-xs font-bold text-foreground sm:text-base">
                   {formatDhakaDate(post.createdAt) || "Recently"}
                 </span>
                 <span className="text-[10px] text-on-surface-variant sm:text-xs">Posted</span>
               </div>
-              <div className="order-3 col-span-2 flex flex-col gap-0.5 rounded-lg border border-outline-variant bg-surface-low p-2.5 sm:order-none sm:col-span-1 sm:gap-1 sm:rounded-xl sm:p-3.5">
+              <div className="order-3 col-span-2 flex flex-col gap-0.5 rounded-lg border border-outline-variant bg-surface-low p-2.5 sm:order-none sm:col-span-1 sm:gap-1 sm:rounded-xl sm:p-3">
                 <span className="font-mono text-xs font-bold text-success sm:text-base">
                   {post.availableTime}
                 </span>
@@ -228,31 +254,6 @@ export function LiveAvailabilityDetailView({ postId }: { postId: string }) {
               <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-success sm:size-4" aria-hidden="true" />
               This is a voluntary readiness post, not a medical eligibility
               certification. Always complete hospital blood-bank screening.
-            </p>
-          </div>
-
-          {/* Compatible recipient groups */}
-          <div className="flex flex-col gap-2 border-t border-outline-variant pt-3.5 sm:gap-3 sm:pt-6">
-            <h2 className="font-heading text-sm font-bold text-foreground sm:text-lg">
-              Compatible Recipient Blood Groups
-            </h2>
-            <p className="text-[11px] text-on-surface-variant sm:text-sm">
-              Red blood cells from this donor are compatible with the following
-              patient blood groups:
-            </p>
-            <div className="flex flex-wrap gap-1.5 sm:gap-2">
-              {compatibleRecipients.map((group) => (
-                <span
-                  key={group}
-                  className="rounded-full border border-outline-variant bg-surface-low px-2.5 py-0.5 font-mono text-[11px] font-semibold text-primary sm:px-3.5 sm:py-1.5 sm:text-xs"
-                >
-                  {group}
-                </span>
-              ))}
-            </div>
-            <p className="text-[10px] leading-relaxed text-on-surface-variant sm:text-[11px]">
-              Always complete hospital blood-bank cross-matching before
-              transfusion.
             </p>
           </div>
         </article>
