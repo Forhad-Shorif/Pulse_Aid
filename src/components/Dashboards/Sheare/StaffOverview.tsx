@@ -7,19 +7,23 @@ import {
   Droplet,
   Eye,
   Loader2,
+  Trash2,
   Users,
   Wallet,
 } from "lucide-react";
 import { useState } from "react";
 
 import {
+  ConfirmDialog,
   ErrorState,
   LoadingPanel,
   StatusBadge,
   formatDhakaDate,
 } from "@/components/Dashboards/DashboardUi";
 import { useApiQuery } from "@/hooks/useApiQuery";
+import { ApiError } from "@/lib/api/client";
 import {
+  deleteAdminRequest,
   getAdminAnalytics,
   getAdminRequests,
   getAllRequests,
@@ -28,6 +32,7 @@ import {
 import { authClient } from "@/lib/auth/client";
 import { ROLE_LABELS } from "@/lib/constants/roles";
 import type { SessionUser } from "@/lib/types/auth-user";
+import type { BloodRequest } from "@/lib/types/blood-request";
 
 import { dashboardPath } from "@/app/components/Dashboard-SideBar";
 
@@ -140,6 +145,8 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
   const name =
     user?.name?.trim() || (role === "admin" ? "Admin" : "Volunteer");
   const [range, setRange] = useState<AnalyticsRange>("week");
+  // Admin-only triage deletion goes through the shared confirm dialog.
+  const [deleting, setDeleting] = useState<BloodRequest | null>(null);
   const isAdmin = role === "admin";
   const isVolunteer = role === "volunteer";
 
@@ -470,26 +477,69 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
                     <span className="truncate">{request.district || "—"}</span>
                   </div>
                 </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="min-w-0 truncate font-mono text-[10px] text-on-surface-variant">
-                    {formatDhakaDate(request.donationDate)}
-                    {request.donationTime
-                      ? ` · ${request.donationTime.slice(0, 5)}`
-                      : ""}
-                  </span>
+                {/* Date/time gets its own line so it stays visible at every breakpoint. */}
+                <p className="mt-auto font-mono text-[10px] leading-snug whitespace-nowrap text-on-surface-variant">
+                  {formatDhakaDate(request.donationDate)}
+                  {request.donationTime
+                    ? ` · ${request.donationTime.slice(0, 5)}`
+                    : ""}
+                </p>
+                <div className="flex items-center gap-1.5">
                   <Link
                     href={`/donation-requests/${encodeURIComponent(request.id)}`}
-                    className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg bg-primary/10 px-2.5 text-[11px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                    className="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-lg bg-primary/10 px-2.5 text-[11px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                   >
                     <Eye className="size-3" aria-hidden="true" />
                     View
                   </Link>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => setDeleting(request)}
+                      aria-label={`Delete request for ${request.recipientName || "this recipient"}`}
+                      title="Delete request"
+                      className="grid size-7 shrink-0 place-items-center rounded-lg border border-danger/25 bg-danger/5 text-danger transition-colors hover:bg-danger/10"
+                    >
+                      <Trash2 className="size-3.5" aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      {isAdmin && (
+        <ConfirmDialog
+          open={Boolean(deleting)}
+          onOpenChange={(open) => {
+            if (!open) setDeleting(null);
+          }}
+          title="Delete donation request?"
+          description={
+            deleting
+              ? `Are you sure you want to delete the blood donation request for ${deleting.recipientName || "this recipient"}? Any active donor commitment will be canceled and this request will be hidden from the queue.`
+              : ""
+          }
+          confirmLabel="Confirm Delete"
+          onConfirm={async () => {
+            if (!deleting) return;
+            try {
+              await deleteAdminRequest(deleting.id);
+              triageQuery.refetch();
+              analyticsQuery.refetch();
+            } catch (caught) {
+              // Refresh stale triage data while the dialog still shows the error.
+              if (caught instanceof ApiError && caught.status === 409) {
+                triageQuery.refetch();
+                analyticsQuery.refetch();
+              }
+              throw caught;
+            }
+          }}
+        />
+      )}
     </>
   );
 }
