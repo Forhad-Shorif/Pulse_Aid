@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import { Pagination } from "@/components/Dashboards/DashboardUi";
+import { ConfirmDialog, Pagination } from "@/components/Dashboards/DashboardUi";
 import {
   REVIEW_ROLE_FILTERS,
   ROLE_META,
@@ -20,8 +20,11 @@ import {
 import { ReviewFormDialog } from "@/features/reviews/ReviewFormDialog";
 import { getReviewVisitorId } from "@/features/reviews/visitor";
 import { useApiQuery } from "@/hooks/useApiQuery";
-import { getApprovedReviews } from "@/lib/api/Dashboard_Api";
-import type { ReviewRole } from "@/lib/types/review";
+import {
+  deleteCommunityReview,
+  getApprovedReviews,
+} from "@/lib/api/Dashboard_Api";
+import type { Review, ReviewRole } from "@/lib/types/review";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
@@ -34,6 +37,7 @@ export function ReviewsPage() {
   const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [reviewToDelete, setReviewToDelete] = useState<Review | null>(null);
 
   const query = useApiQuery(`reviews:public:${filter}:${page}`, (signal) =>
     getApprovedReviews(signal, {
@@ -249,7 +253,11 @@ export function ReviewsPage() {
           <>
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {reviews.map((review) => (
-                <ReviewCard key={review.id} review={review} />
+                <ReviewCard
+                  key={review.id}
+                  review={review}
+                  onDelete={setReviewToDelete}
+                />
               ))}
             </div>
             <Pagination
@@ -271,6 +279,28 @@ export function ReviewsPage() {
             "Review submitted for moderation. It will appear here once approved.",
           )
         }
+      />
+
+      {/* Authors confirm before permanently removing their own public review. */}
+      <ConfirmDialog
+        open={Boolean(reviewToDelete)}
+        onOpenChange={(open) => {
+          if (!open) setReviewToDelete(null);
+        }}
+        title="Delete your review?"
+        description={
+          reviewToDelete
+            ? `Your review as ${reviewToDelete.name} will be permanently removed from public pages.`
+            : ""
+        }
+        confirmLabel="Delete Review"
+        onConfirm={async () => {
+          if (!reviewToDelete) return;
+          await deleteCommunityReview(reviewToDelete.id);
+          setSuccessMessage("Your review has been deleted.");
+          if (page > 1 && reviews.length === 1) setPage(page - 1);
+          else query.refetch();
+        }}
       />
     </section>
   );

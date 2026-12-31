@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, Quote, Star } from "lucide-react";
+import { Heart, Quote, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { toggleReviewLike } from "@/lib/api/Dashboard_Api";
@@ -187,7 +187,14 @@ export function ReviewCardSkeleton() {
 }
 
 // Compact public approved review card shared by home section and /reviews page.
-export function ReviewCard({ review }: { review: Review }) {
+// Delete control appears only for the signed-in author (server-set canDelete).
+export function ReviewCard({
+  review,
+  onDelete,
+}: {
+  review: Review;
+  onDelete?: (review: Review) => void;
+}) {
   const meta = ROLE_META[review.role];
   const dateLabel = formatReviewDate(review.createdAt);
 
@@ -252,6 +259,17 @@ export function ReviewCard({ review }: { review: Review }) {
             <span className="hidden font-mono text-[10px] text-on-surface-variant sm:inline">
               {dateLabel}
             </span>
+          )}
+          {review.canDelete && onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(review)}
+              aria-label="Delete your review"
+              title="Delete your review"
+              className="grid size-6 shrink-0 place-items-center rounded-lg text-on-surface-variant transition-colors hover:bg-danger/10 hover:text-danger sm:size-7"
+            >
+              <Trash2 className="size-4 sm:size-[18px]" aria-hidden="true" />
+            </button>
           )}
           <ReviewLikeButton
             key={`${review.id}:${review.liked}:${review.likeCount}`}

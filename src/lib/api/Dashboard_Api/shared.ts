@@ -350,6 +350,7 @@ const toReviewBase = (raw: RawRecord): Review => {
     text: pick(raw, "review", "text", "message", "comment", "details"),
     likeCount: Math.max(0, Math.round(Number(raw.likeCount) || 0)),
     liked: raw.liked === true,
+    canDelete: raw.canDelete === true,
     createdAt: pick(raw, "createdAt", "date", "publishedAt"),
   };
 };
@@ -441,6 +442,16 @@ export async function toggleReviewLike(
     liked: raw.liked === true,
     likeCount: Math.max(0, Math.round(Number(raw.likeCount) || 0)),
   };
+}
+
+// What: permanently deletes a community review.
+// Why: authors can remove their own review from public pages, while volunteers
+// and admins delete any review from the moderation queue.
+// How: sends DELETE to `/reviews/:id`; server enforces owner/staff permission.
+export async function deleteCommunityReview(reviewId: string) {
+  return apiFetch<unknown>(`/reviews/${encodeURIComponent(reviewId)}`, {
+    method: "DELETE",
+  });
 }
 
 // What: approves or rejects a community review from the moderation queue.

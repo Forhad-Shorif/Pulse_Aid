@@ -14,6 +14,7 @@ export type Review = {
   text: string;
   likeCount: number;
   liked: boolean;
+  canDelete: boolean;
   createdAt: string;
 };
 

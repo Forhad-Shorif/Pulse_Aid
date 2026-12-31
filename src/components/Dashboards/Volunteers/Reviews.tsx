@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Quote, Star, XCircle } from "lucide-react";
+import { CheckCircle2, Quote, Star, Trash2, XCircle } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -22,6 +22,7 @@ import {
 } from "@/features/reviews/ReviewCard";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import {
+  deleteCommunityReview,
   getReviewModerationQueue,
   moderateCommunityReview,
 } from "@/lib/api/Dashboard_Api";
@@ -70,6 +71,10 @@ export function ReviewModerationPage() {
     id: string;
     name: string;
     status: "approved" | "rejected";
+  } | null>(null);
+  const [reviewToDelete, setReviewToDelete] = useState<{
+    id: string;
+    name: string;
   } | null>(null);
 
   const query = useApiQuery(
@@ -131,13 +136,13 @@ export function ReviewModerationPage() {
         />
       ) : (
         <>
-          <section className="flex flex-col gap-3">
+          <section className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
             {reviews.map((review) => {
               const meta = ROLE_META[review.role];
               return (
                 <article
                   key={review.id}
-                  className={`${dashboardCardClass} flex flex-col gap-3 p-3.5 sm:gap-4 sm:p-5`}
+                  className={`${dashboardCardClass} flex h-full flex-col gap-3 p-3.5 sm:gap-4 sm:p-5`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -161,7 +166,7 @@ export function ReviewModerationPage() {
                     </span>
                   </div>
 
-                  <div className="flex gap-2 rounded-lg bg-surface-low px-3 py-2.5 sm:gap-2.5 sm:px-3.5 sm:py-3">
+                  <div className="flex flex-1 gap-2 rounded-lg bg-surface-low px-3 py-2.5 sm:gap-2.5 sm:px-3.5 sm:py-3">
                     <Quote
                       className="mt-0.5 size-4 shrink-0 text-outline-variant"
                       aria-hidden="true"
@@ -171,7 +176,7 @@ export function ReviewModerationPage() {
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-outline-variant pt-2.5 sm:gap-3 sm:pt-3">
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-2.5 border-t border-outline-variant pt-2.5 sm:gap-3 sm:pt-3">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
                         {getReviewerInitials(review.name)}
@@ -226,6 +231,20 @@ export function ReviewModerationPage() {
                           Reject
                         </button>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotice(null);
+                          setReviewToDelete({
+                            id: review.id,
+                            name: review.name,
+                          });
+                        }}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-danger/25 bg-danger/5 px-3 text-[11px] font-semibold text-danger hover:bg-danger/10 sm:h-9 sm:px-3.5 sm:text-xs"
+                      >
+                        <Trash2 className="size-3.5" aria-hidden="true" />
+                        Delete
+                      </button>
                     </div>
                   </div>
                 </article>
@@ -277,6 +296,27 @@ export function ReviewModerationPage() {
               : "Review rejected. It has been removed from public pages.",
           );
           query.refetch();
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(reviewToDelete)}
+        onOpenChange={(open) => {
+          if (!open) setReviewToDelete(null);
+        }}
+        title="Delete this review?"
+        description={
+          reviewToDelete
+            ? `${reviewToDelete.name}'s review will be permanently removed from the moderation queue and public pages.`
+            : ""
+        }
+        confirmLabel="Delete Review"
+        onConfirm={async () => {
+          if (!reviewToDelete) return;
+          await deleteCommunityReview(reviewToDelete.id);
+          setNotice("Review deleted permanently.");
+          if (page > 1 && reviews.length === 1) setPage(page - 1);
+          else query.refetch();
         }}
       />
     </>
