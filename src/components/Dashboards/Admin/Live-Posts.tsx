@@ -135,7 +135,7 @@ export function LivePostsView() {
         />
       ) : (
         <section className={`${dashboardCardClass} flex flex-col overflow-hidden`}>
-          <div className="hidden overflow-x-auto md:block">
+          <div className="hidden overflow-x-auto lg:block">
             <table className="w-full min-w-[760px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-outline-variant bg-surface-low text-[11px] uppercase tracking-wide text-on-surface-variant">
@@ -195,36 +195,39 @@ export function LivePostsView() {
             </table>
           </div>
 
-          {/* Mobile cards */}
-          <ul className="flex flex-col divide-y divide-outline-variant md:hidden">
+          {/* Mobile/tablet cards: one column on phones, two on tablets */}
+          <ul className="grid grid-cols-1 gap-2.5 p-2.5 sm:grid-cols-2 sm:gap-3 sm:p-3 lg:hidden">
             {posts.map((post) => (
-              <li key={post.id} className="flex flex-col gap-2.5 p-3.5 sm:gap-3 sm:p-4">
-                <div className="flex items-start justify-between gap-3">
+              <li
+                key={post.id}
+                className="flex flex-col gap-2 rounded-lg border border-outline-variant bg-surface-lowest p-3"
+              >
+                <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="font-heading text-sm font-bold text-foreground">
+                    <p className="truncate font-heading text-sm font-bold text-foreground">
                       {post.name || "Unnamed donor"}
                     </p>
-                    <p className="truncate text-xs text-on-surface-variant">
+                    <p className="truncate text-[11px] text-on-surface-variant">
                       {post.email || "—"}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-surface-container px-2.5 py-0.5 font-mono text-xs font-semibold text-primary">
+                  <span className="shrink-0 rounded-full bg-surface-container px-2 py-0.5 font-mono text-[11px] font-semibold text-primary">
                     {post.bloodGroup || "—"}
                   </span>
                 </div>
-                <div className="flex flex-col text-xs leading-snug text-on-surface-variant">
-                  <span className="font-medium text-foreground">
+                <div className="flex flex-col text-[11px] leading-snug text-on-surface-variant">
+                  <span className="truncate font-medium text-foreground">
                     {post.upazila || "—"}
                   </span>
-                  <span>{post.district || "—"}</span>
+                  <span className="truncate">{post.district || "—"}</span>
                 </div>
-                <p className="text-xs text-on-surface-variant">
+                <p className="text-[11px] leading-snug text-on-surface-variant">
                   Available: {post.availableTime || "—"} · Posted{" "}
                   {formatDhakaDate(post.createdAt)}
                 </p>
                 <Link
                   href={`/live-availability/${encodeURIComponent(post.id)}`}
-                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-primary/10 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                  className="mt-auto inline-flex h-8 items-center justify-center gap-1.5 rounded-lg bg-primary/10 text-[11px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                 >
                   <Eye className="size-3.5" aria-hidden="true" />
                   View Details

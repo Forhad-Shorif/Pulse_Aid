@@ -372,13 +372,13 @@ export function ReportsPage({ role }: { role: UserRole }) {
           }
         />
       ) : (
-        <section className="flex flex-col gap-2.5 sm:gap-3">
+        <section className="grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-3">
           {reports.map((report) => {
             const actions = actionsFor(report.status);
             return (
               <article
                 key={report.id}
-                className={`${dashboardCardClass} flex flex-col gap-2.5 p-3.5 sm:gap-3 sm:p-5`}
+                className={`${dashboardCardClass} flex h-full flex-col gap-2.5 p-3 sm:gap-3 sm:p-4`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -412,7 +412,7 @@ export function ReportsPage({ role }: { role: UserRole }) {
                 </div>
 
                 {actions.length > 0 && (
-                  <div className="flex flex-wrap gap-2 border-t border-outline-variant pt-3">
+                  <div className="mt-auto flex flex-wrap gap-1.5 border-t border-outline-variant pt-2.5 sm:gap-2 sm:pt-3">
                     {actions.map((action) => (
                       <button
                         key={action}
@@ -426,8 +426,8 @@ export function ReportsPage({ role }: { role: UserRole }) {
                         }
                         className={
                           action === "dismiss" || action === "escalate"
-                            ? "inline-flex h-9 items-center gap-1.5 rounded-lg border border-danger/25 bg-danger/5 px-3.5 text-xs font-semibold text-danger hover:bg-danger/10"
-                            : "pulse-btn inline-flex h-9 items-center gap-1.5 px-3.5 text-xs font-semibold"
+                            ? "inline-flex h-8 items-center gap-1.5 rounded-lg border border-danger/25 bg-danger/5 px-2.5 text-[11px] font-semibold text-danger hover:bg-danger/10 sm:px-3 sm:text-xs"
+                            : "pulse-btn inline-flex h-8 items-center gap-1.5 px-2.5 text-[11px] font-semibold sm:px-3 sm:text-xs"
                         }
                       >
                         {action === "dismiss" && (

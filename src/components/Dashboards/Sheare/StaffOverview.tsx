@@ -32,7 +32,11 @@ import type { SessionUser } from "@/lib/types/auth-user";
 import { dashboardPath } from "@/app/components/Dashboard-SideBar";
 
 const cardClass =
-  "rounded-xl border border-outline-variant bg-surface-lowest p-3.5 transition-colors sm:p-4";
+  "rounded-xl border border-outline-variant bg-surface-lowest p-3 transition-colors sm:p-4";
+
+// Compact triage card keeps four columns readable without wasted vertical space.
+const triageCardClass =
+  "rounded-xl border border-outline-variant bg-surface-lowest p-2.5 transition-colors sm:p-3";
 
 // Selector labels map to the backend analytics range keys.
 const RANGE_OPTIONS = [
@@ -136,6 +140,7 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
   const name =
     user?.name?.trim() || (role === "admin" ? "Admin" : "Volunteer");
   const [range, setRange] = useState<AnalyticsRange>("week");
+  const isAdmin = role === "admin";
   const isVolunteer = role === "volunteer";
 
   // Each role reads its own aggregate endpoint so admin totals are authorized.
@@ -201,12 +206,12 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
 
   return (
     <>
-      <section className="flex flex-col gap-1.5 border-b border-outline-variant pb-3.5 sm:gap-2 sm:pb-6">
+      <section className="flex flex-col gap-1.5 border-b border-outline-variant pb-3 sm:gap-2 sm:pb-4 md:pb-6">
         <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-surface-low px-2.5 py-0.5 text-[10px] font-semibold text-primary sm:py-1 sm:text-[11px]">
           <Activity className="size-3.5" aria-hidden="true" />
           {ROLE_LABELS[role]} · {roleBadge}
         </span>
-        <h1 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl lg:text-3xl">
           Welcome back, {name}
         </h1>
         <p className="max-w-2xl text-xs leading-relaxed text-on-surface-variant sm:text-sm">
@@ -254,7 +259,7 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
 
       {/* Analytics overview */}
       <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        <div className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 sm:gap-4 sm:p-5 lg:col-span-2">
+        <div className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:gap-4 sm:p-4 lg:col-span-2 lg:p-5">
           <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
             <div>
               <h2 className="font-heading text-base font-bold text-foreground sm:text-lg">
@@ -360,7 +365,7 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3.5 sm:gap-3 sm:p-5">
+        <div className="flex flex-col gap-2.5 rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:gap-3 sm:p-4 lg:p-5">
           <div>
             <h2 className="font-heading text-base font-bold text-foreground sm:text-lg">
               Pending by Blood Group
@@ -432,34 +437,41 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
             No urgent pending requests to review right now.
           </div>
         ) : (
-          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul
+            className={`grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5 ${
+              isAdmin ? "lg:grid-cols-4" : "lg:grid-cols-3"
+            }`}
+          >
             {triageRequests.map((request) => (
               <li
                 key={request.id}
-                className={`${cardClass} flex flex-col gap-2`}
+                className={`${triageCardClass} flex flex-col gap-2`}
               >
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <Link
                       href={`/donation-requests/${encodeURIComponent(request.id)}`}
-                      className="font-heading text-sm font-bold text-foreground hover:text-primary hover:underline"
+                      className="max-w-full truncate font-heading text-xs font-bold text-foreground hover:text-primary hover:underline sm:text-sm"
                     >
                       {request.recipientName || "Unnamed recipient"}
                     </Link>
-                    <StatusBadge status={request.status} />
-                    <span className="rounded-full bg-surface-container px-2 py-0.5 font-mono text-[11px] font-semibold text-primary">
+                    <StatusBadge
+                      status={request.status}
+                      className="px-1.5 py-0.5 text-[10px]"
+                    />
+                    <span className="rounded-full bg-surface-container px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary">
                       {request.bloodGroup || "—"}
                     </span>
                   </div>
-                  <div className="mt-1 flex flex-col text-xs leading-snug text-on-surface-variant">
-                    <span className="font-medium text-foreground">
+                  <div className="mt-0.5 flex flex-col text-[11px] leading-snug text-on-surface-variant">
+                    <span className="truncate font-medium text-foreground">
                       {request.upazila || "—"}
                     </span>
-                    <span>{request.district || "—"}</span>
+                    <span className="truncate">{request.district || "—"}</span>
                   </div>
                 </div>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="min-w-0 truncate font-mono text-[11px] text-on-surface-variant">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="min-w-0 truncate font-mono text-[10px] text-on-surface-variant">
                     {formatDhakaDate(request.donationDate)}
                     {request.donationTime
                       ? ` · ${request.donationTime.slice(0, 5)}`
@@ -467,9 +479,9 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
                   </span>
                   <Link
                     href={`/donation-requests/${encodeURIComponent(request.id)}`}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary/10 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                    className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg bg-primary/10 px-2.5 text-[11px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                   >
-                    <Eye className="size-3.5" aria-hidden="true" />
+                    <Eye className="size-3" aria-hidden="true" />
                     View
                   </Link>
                 </div>

@@ -50,7 +50,7 @@ export function PageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <header className="flex flex-col justify-between gap-2.5 border-b border-outline-variant pb-3.5 sm:gap-4 sm:pb-6 md:flex-row md:items-end">
+    <header className="flex flex-col justify-between gap-2 border-b border-outline-variant pb-3 sm:gap-3 sm:pb-4 md:flex-row md:items-end md:pb-6">
       <div className="flex items-start gap-2.5 sm:gap-3.5">
         {Icon && (
           <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-surface-container text-primary sm:size-11 sm:rounded-xl">
@@ -134,7 +134,13 @@ export const STATUS_LABELS: Record<string, string> = {
 // What: readable status pill shared across requests, users, camps and reports.
 // Why: keeps status colors consistent and never relies on color alone.
 // How: lookup normalized status into token-based container colors with text label.
-export function StatusBadge({ status }: { status: string }) {
+export function StatusBadge({
+  status,
+  className,
+}: {
+  status: string;
+  className?: string;
+}) {
   const key = status.trim().toLowerCase().replace(/[\s-]+/g, "_");
   const label =
     STATUS_LABELS[key] || status.replace(/[_-]+/g, " ").replace(/^\w/, (c) => c.toUpperCase());
@@ -144,6 +150,7 @@ export function StatusBadge({ status }: { status: string }) {
       className={cn(
         "inline-flex w-fit items-center rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap",
         STATUS_STYLES[key] ?? "bg-surface-container text-on-surface-variant",
+        className,
       )}
     >
       {label}

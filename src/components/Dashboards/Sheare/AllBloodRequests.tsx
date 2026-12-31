@@ -435,27 +435,33 @@ export function AllBloodRequestsView({
             </table>
           </div>
 
-          {/* Mobile/tablet cards */}
-          <ul className="flex flex-col divide-y divide-outline-variant lg:hidden">
+          {/* Mobile/tablet cards: one column on phones, two on tablets */}
+          <ul className="grid grid-cols-1 gap-2.5 p-2.5 sm:grid-cols-2 sm:gap-3 sm:p-3 lg:hidden">
             {items.map((request) => {
               const actions = nextStatusActions(request.status, role);
               const hint = statusHint(request.status);
               const busy = busyId === request.id;
               return (
-                <li key={request.id} className="flex flex-col gap-2.5 p-3.5 sm:gap-3 sm:p-4">
-                  <div className="flex items-start justify-between gap-3">
+                <li
+                  key={request.id}
+                  className="flex flex-col gap-2 rounded-lg border border-outline-variant bg-surface-lowest p-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-heading text-sm font-bold text-foreground">
+                      <p className="truncate font-heading text-sm font-bold text-foreground">
                         {request.recipientName || "Unnamed recipient"}
                       </p>
-                      <p className="text-xs text-on-surface-variant">
+                      <p className="line-clamp-1 text-[11px] text-on-surface-variant">
                         {request.hospitalName || "Hospital not specified"}
                       </p>
                     </div>
-                    <StatusBadge status={request.status} />
+                    <StatusBadge
+                      status={request.status}
+                      className="px-2 py-0.5 text-[10px]"
+                    />
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-on-surface-variant">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-on-surface-variant">
                     <span className="inline-flex items-start gap-1">
                       <MapPin
                         className="mt-0.5 size-3.5 shrink-0"
@@ -476,14 +482,14 @@ export function AllBloodRequestsView({
                       {request.bloodGroup || "—"}
                     </span>
                   </div>
-                  <p className="text-xs text-on-surface-variant">
+                  <p className="truncate text-[11px] text-on-surface-variant">
                     Donor: {donorLabel(request)}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-outline-variant/70 pt-2">
                     <Link
                       href={`/donation-requests/${encodeURIComponent(request.id)}`}
-                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                      className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 text-[11px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                     >
                       <Eye className="size-3.5" aria-hidden="true" />
                       View
@@ -504,8 +510,8 @@ export function AllBloodRequestsView({
                             onClick={() => handleStatusChange(request, action.target)}
                             className={
                               action.tone === "danger"
-                                ? "inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-danger/25 bg-danger/5 px-3 text-xs font-semibold text-danger"
-                                : "inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-outline-variant bg-surface-lowest px-3 text-xs font-semibold text-foreground"
+                                ? "inline-flex h-8 flex-1 items-center justify-center rounded-lg border border-danger/25 bg-danger/5 px-3 text-[11px] font-semibold text-danger"
+                                : "inline-flex h-8 flex-1 items-center justify-center rounded-lg border border-outline-variant bg-surface-lowest px-3 text-[11px] font-semibold text-foreground"
                             }
                           >
                             {action.label}
@@ -521,7 +527,7 @@ export function AllBloodRequestsView({
                         type="button"
                         disabled={busy}
                         onClick={() => setDeleting(request)}
-                        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-danger/25 bg-danger/5 px-3 text-xs font-semibold text-danger disabled:opacity-50"
+                        className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-danger/25 bg-danger/5 px-3 text-[11px] font-semibold text-danger disabled:opacity-50"
                       >
                         <Trash2 className="size-3.5" aria-hidden="true" />
                         Delete

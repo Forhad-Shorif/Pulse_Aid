@@ -630,11 +630,11 @@ function ThreadWorkspace({
 
   return (
     <>
-      <div className="grid grid-cols-1 items-stretch gap-3 sm:gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-stretch gap-3 sm:gap-4 md:grid-cols-12">
         {/* Left: conversation finder + scrollable thread list */}
         <aside
           aria-label="Conversations"
-          className="flex h-[400px] max-h-[calc(100svh-17rem)] min-h-[260px] flex-col gap-2.5 overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:h-[560px] sm:max-h-[calc(100svh-14rem)] sm:min-h-[360px] sm:gap-3 sm:p-4 lg:col-span-4"
+          className="flex h-[340px] max-h-[calc(100svh-17rem)] min-h-[240px] flex-col gap-2.5 overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:h-[420px] sm:max-h-[calc(100svh-14rem)] sm:min-h-[300px] sm:gap-3 sm:p-4 md:col-span-4 md:h-[560px]"
         >
           {tabs.length > 0 ? (
             <div
@@ -856,7 +856,7 @@ function ThreadWorkspace({
         {/* Right: active conversation */}
         <section
           aria-label="Active conversation"
-          className="flex h-[420px] max-h-[calc(100svh-17rem)] min-h-[280px] flex-col gap-3 overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:h-[560px] sm:max-h-[calc(100svh-14rem)] sm:min-h-[360px] sm:gap-4 sm:p-4 md:p-5 lg:col-span-8"
+          className="flex h-[400px] max-h-[calc(100svh-17rem)] min-h-[260px] flex-col gap-3 overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:h-[440px] sm:max-h-[calc(100svh-14rem)] sm:min-h-[300px] sm:gap-4 sm:p-4 md:col-span-8 md:h-[560px] md:p-5"
         >
           {activeGroup ? (
             <>
@@ -1391,7 +1391,7 @@ export function MessagesPage({ role }: { role: UserRole }) {
 
   return (
     <>
-      <header className="flex flex-col justify-between gap-2.5 border-b border-outline-variant pb-3.5 sm:gap-4 sm:pb-6 md:flex-row md:items-end">
+      <header className="flex flex-col justify-between gap-2 border-b border-outline-variant pb-3 sm:gap-3 sm:pb-4 md:flex-row md:items-end md:pb-6">
         <div className="flex flex-col gap-1.5 sm:gap-2">
           <span
             className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold sm:px-3 sm:py-1 sm:text-xs ${copy.eyebrowClass}`}
@@ -1399,7 +1399,7 @@ export function MessagesPage({ role }: { role: UserRole }) {
             <Lock className="size-3 sm:size-3.5" aria-hidden="true" />
             {copy.eyebrow}
           </span>
-          <h1 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-3xl sm:leading-9">
+          <h1 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl lg:text-3xl">
             {copy.title}
           </h1>
           <p className="max-w-2xl text-xs leading-relaxed text-on-surface-variant sm:text-sm">

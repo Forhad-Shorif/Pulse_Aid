@@ -298,7 +298,7 @@ export function AllUsersPage() {
         />
       ) : (
         <section className={`${dashboardCardClass} flex flex-col overflow-hidden`}>
-          <div className="hidden overflow-x-auto md:block">
+          <div className="hidden overflow-x-auto lg:block">
             <table className="w-full min-w-[960px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-outline-variant bg-surface-low text-[11px] uppercase tracking-wide text-on-surface-variant">
@@ -401,12 +401,15 @@ export function AllUsersPage() {
             </table>
           </div>
 
-          {/* Mobile cards */}
-          <ul className="flex flex-col divide-y divide-outline-variant md:hidden">
+          {/* Mobile/tablet cards: one column on phones, two on tablets */}
+          <ul className="grid grid-cols-1 gap-2.5 p-2.5 sm:grid-cols-2 sm:gap-3 sm:p-3 lg:hidden">
             {items.map((user) => {
               const isBlocked = user.status === "blocked";
               return (
-                <li key={user.id} className="flex flex-col gap-2.5 p-3.5 sm:gap-3 sm:p-4">
+                <li
+                  key={user.id}
+                  className="flex flex-col gap-2.5 rounded-lg border border-outline-variant bg-surface-lowest p-3 sm:gap-3"
+                >
                   <div className="min-w-0">
                     <p className="font-heading text-sm font-bold text-foreground">
                       {user.name || "Unnamed user"}
@@ -437,10 +440,10 @@ export function AllUsersPage() {
                       <span>{user.district || "—"}</span>
                     </span>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
                     <Link
                       href={`/userinfo/${encodeURIComponent(user.id)}`}
-                      className="inline-flex h-9 min-w-[92px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary/10 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                      className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary/10 px-2 text-[11px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:text-xs"
                     >
                       <Eye className="size-3.5" aria-hidden="true" />
                       Info
@@ -452,7 +455,7 @@ export function AllUsersPage() {
                         user.isProtected ? "Protected owner account" : undefined
                       }
                       onClick={() => setRoleTarget(user)}
-                      className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest text-xs font-semibold text-foreground disabled:cursor-not-allowed disabled:opacity-45"
+                      className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-2 text-[11px] font-semibold text-foreground disabled:cursor-not-allowed disabled:opacity-45 sm:text-xs"
                     >
                       <UserCog className="size-3.5" aria-hidden="true" />
                       Change Role
@@ -466,8 +469,8 @@ export function AllUsersPage() {
                       onClick={() => setStatusTarget(user)}
                       className={
                         isBlocked
-                          ? "inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-success/30 bg-success-container text-xs font-semibold text-on-success-container disabled:cursor-not-allowed disabled:opacity-45"
-                          : "inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-danger/25 bg-danger/5 text-xs font-semibold text-danger disabled:cursor-not-allowed disabled:opacity-45"
+                          ? "inline-flex h-8 flex-1 items-center justify-center rounded-lg border border-success/30 bg-success-container px-2 text-[11px] font-semibold text-on-success-container disabled:cursor-not-allowed disabled:opacity-45 sm:text-xs"
+                          : "inline-flex h-8 flex-1 items-center justify-center rounded-lg border border-danger/25 bg-danger/5 px-2 text-[11px] font-semibold text-danger disabled:cursor-not-allowed disabled:opacity-45 sm:text-xs"
                       }
                     >
                       {isBlocked ? "Unblock" : "Block"}
