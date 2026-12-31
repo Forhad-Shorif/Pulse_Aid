@@ -444,11 +444,7 @@ export function StaffOverview({ role }: { role: "admin" | "volunteer" }) {
             No urgent pending requests to review right now.
           </div>
         ) : (
-          <ul
-            className={`grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5 ${
-              isAdmin ? "lg:grid-cols-4" : "lg:grid-cols-3"
-            }`}
-          >
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5 lg:grid-cols-4">
             {triageRequests.map((request) => (
               <li
                 key={request.id}
