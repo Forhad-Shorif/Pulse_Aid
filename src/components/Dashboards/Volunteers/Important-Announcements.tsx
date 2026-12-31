@@ -151,7 +151,7 @@ function AnnouncementFormDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} noValidate className="flex flex-col overflow-y-auto">
-          <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-2 sm:gap-4 sm:px-6 sm:py-5">
+          <div className="grid grid-cols-1 gap-2.5 px-3.5 py-3.5 sm:grid-cols-2 sm:gap-3 sm:px-4 sm:py-4 lg:px-5">
             <label className="flex flex-col gap-1 sm:col-span-2 sm:gap-1.5">
               <span className="text-[11px] font-semibold text-foreground sm:text-xs">
                 Announcement Title
@@ -271,7 +271,7 @@ export function VolunteersImportantAnnouncements() {
           <>
             <Link
               href="/dashboard/volunteers/blood-camp-announcements"
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2 text-[11px] font-semibold text-foreground transition-colors hover:bg-surface-low sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2 text-[11px] font-semibold text-foreground transition-colors hover:bg-surface-low sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs"
             >
               <Megaphone className="size-3.5 text-primary sm:size-4" aria-hidden="true" />
               Camp Announcements
@@ -283,7 +283,7 @@ export function VolunteersImportantAnnouncements() {
                 setFormOpen(true);
                 setNotice(null);
               }}
-              className="pulse-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-[11px] font-semibold sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
+              className="pulse-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[11px] font-semibold sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs"
             >
               <PlusCircle className="size-3.5 sm:size-4" aria-hidden="true" />
               New Important Notice
@@ -292,7 +292,7 @@ export function VolunteersImportantAnnouncements() {
         }
       />
 
-      <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-surface-container px-3 py-1 text-[11px] font-semibold text-primary">
+      <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-surface-container px-2.5 py-0.5 text-[10px] font-semibold text-primary sm:px-3 sm:py-1 sm:text-[11px]">
         <Bell className="size-3.5" aria-hidden="true" />
         Important Community Updates
       </p>
@@ -301,7 +301,7 @@ export function VolunteersImportantAnnouncements() {
         <p
           role="status"
           aria-live="polite"
-          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-3.5 py-2.5 text-xs font-medium text-on-success-container sm:px-4 sm:py-3 sm:text-sm"
+          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-3 py-2 text-[11px] font-medium text-on-success-container sm:px-4 sm:py-2.5 sm:text-xs"
         >
           <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
           {notice}
@@ -323,7 +323,7 @@ export function VolunteersImportantAnnouncements() {
                 setEditing(null);
                 setFormOpen(true);
               }}
-              className="pulse-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
+              className="pulse-btn inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs"
             >
               <PlusCircle className="size-3.5 sm:size-4" aria-hidden="true" />
               New Important Notice
@@ -335,12 +335,15 @@ export function VolunteersImportantAnnouncements() {
           {items.map((item) => (
             <article
               key={item.id}
-              className={`${dashboardCardClass} flex flex-col gap-2.5 p-3.5 sm:gap-3 sm:p-5`}
+              className={`${dashboardCardClass} flex h-full flex-col gap-2 p-3 sm:gap-2.5 sm:p-4 lg:p-5`}
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusBadge status={item.priority} />
-                  <span className="rounded-full border border-outline-variant bg-surface-low px-2.5 py-1 text-[11px] font-semibold text-foreground">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <StatusBadge
+                    status={item.priority}
+                    className="px-2 py-0.5 text-[10px]"
+                  />
+                  <span className="rounded-full border border-outline-variant bg-surface-low px-2 py-0.5 text-[10px] font-semibold text-foreground sm:px-2.5 sm:py-1 sm:text-[11px]">
                     {announcementCategoryLabel(item.category)}
                   </span>
                 </div>
@@ -353,7 +356,7 @@ export function VolunteersImportantAnnouncements() {
                       setNotice(null);
                     }}
                     aria-label={`Edit notice ${item.title}`}
-                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-2.5 text-xs font-semibold text-foreground hover:bg-surface-low"
+                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-2.5 text-[11px] font-semibold text-foreground hover:bg-surface-low sm:h-8 sm:text-xs"
                   >
                     <Pencil className="size-3.5" aria-hidden="true" />
                     Edit
@@ -362,7 +365,7 @@ export function VolunteersImportantAnnouncements() {
                     type="button"
                     onClick={() => setArchiving(item)}
                     aria-label={`Archive notice ${item.title}`}
-                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-danger/25 bg-danger/5 px-2.5 text-xs font-semibold text-danger hover:bg-danger/10"
+                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-danger/25 bg-danger/5 px-2.5 text-[11px] font-semibold text-danger hover:bg-danger/10 sm:h-8 sm:text-xs"
                   >
                     <Trash2 className="size-3.5" aria-hidden="true" />
                     Archive
@@ -370,15 +373,15 @@ export function VolunteersImportantAnnouncements() {
                 </div>
               </div>
 
-              <h2 className="font-heading text-base font-bold text-foreground sm:text-lg">
+              <h2 className="font-heading text-sm font-bold text-foreground sm:text-base lg:text-lg">
                 {item.title || "Untitled notice"}
               </h2>
               {item.details && (
-                <p className="text-xs leading-relaxed text-on-surface-variant sm:text-sm">
+                <p className="text-xs leading-relaxed text-on-surface-variant lg:text-sm">
                   {item.details}
                 </p>
               )}
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-outline-variant pt-2.5 text-[11px] text-on-surface-variant sm:pt-3 sm:text-xs">
+              <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-outline-variant pt-2 text-[10px] text-on-surface-variant sm:pt-2.5 sm:text-[11px]">
                 <span className="inline-flex items-center gap-1 font-mono">
                   <CalendarDays className="size-3.5" aria-hidden="true" />
                   {formatDhakaDate(item.publishedAt)}

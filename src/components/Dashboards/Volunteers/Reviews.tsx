@@ -111,7 +111,7 @@ export function ReviewModerationPage() {
         <p
           role="status"
           aria-live="polite"
-          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-3.5 py-2.5 text-xs font-medium text-on-success-container sm:px-4 sm:py-3 sm:text-sm"
+          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-3 py-2 text-[11px] font-medium text-on-success-container sm:px-4 sm:py-2.5 sm:text-xs"
         >
           <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
           {notice}
@@ -136,24 +136,27 @@ export function ReviewModerationPage() {
         />
       ) : (
         <>
-          <section className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
+          <section className="grid grid-cols-1 gap-2.5 sm:gap-3 md:grid-cols-2">
             {reviews.map((review) => {
               const meta = ROLE_META[review.role];
               return (
                 <article
                   key={review.id}
-                  className={`${dashboardCardClass} flex h-full flex-col gap-3 p-3.5 sm:gap-4 sm:p-5`}
+                  className={`${dashboardCardClass} flex h-full flex-col gap-2.5 p-3 sm:gap-3 sm:p-4 lg:p-5`}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <StatusBadge status={review.status} />
+                  <div className="flex flex-wrap items-start justify-between gap-1.5 sm:gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <StatusBadge
+                        status={review.status}
+                        className="px-2 py-0.5 text-[10px]"
+                      />
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold sm:text-[11px] ${meta.badgeClass}`}
                       >
                         {meta.label}
                       </span>
                       {review.bloodGroup && (
-                        <span className="rounded-full border border-outline-variant bg-surface-low px-2 py-0.5 font-mono text-[11px] font-semibold text-primary">
+                        <span className="rounded-full border border-outline-variant bg-surface-low px-2 py-0.5 font-mono text-[10px] font-semibold text-primary sm:text-[11px]">
                           {review.bloodGroup}
                         </span>
                       )}
@@ -161,31 +164,31 @@ export function ReviewModerationPage() {
                         <StarRating rating={review.rating} />
                       )}
                     </div>
-                    <span className="font-mono text-[11px] text-on-surface-variant">
+                    <span className="font-mono text-[10px] text-on-surface-variant sm:text-[11px]">
                       {formatDhakaDate(review.createdAt)}
                     </span>
                   </div>
 
-                  <div className="flex flex-1 gap-2 rounded-lg bg-surface-low px-3 py-2.5 sm:gap-2.5 sm:px-3.5 sm:py-3">
+                  <div className="flex flex-1 gap-2 rounded-lg bg-surface-low px-2.5 py-2 sm:gap-2.5 sm:px-3.5 sm:py-3">
                     <Quote
                       className="mt-0.5 size-4 shrink-0 text-outline-variant"
                       aria-hidden="true"
                     />
-                    <p className="text-xs leading-relaxed whitespace-pre-wrap text-foreground sm:text-sm">
+                    <p className="min-w-0 text-xs leading-relaxed break-words whitespace-pre-wrap text-foreground lg:text-sm">
                       {review.text || "No review text was provided."}
                     </p>
                   </div>
 
-                  <div className="mt-auto flex flex-wrap items-center justify-between gap-2.5 border-t border-outline-variant pt-2.5 sm:gap-3 sm:pt-3">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
+                  <div className="mt-auto flex flex-col gap-2.5 border-t border-outline-variant pt-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:pt-3">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground sm:size-9">
                         {getReviewerInitials(review.name)}
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate font-heading text-sm font-bold text-foreground">
+                        <p className="truncate font-heading text-[13px] font-bold text-foreground sm:text-sm">
                           {review.name}
                         </p>
-                        <p className="truncate text-xs text-on-surface-variant">
+                        <p className="truncate text-[11px] text-on-surface-variant sm:text-xs">
                           {[review.district, meta.label]
                             .filter(Boolean)
                             .join(" • ")}
@@ -193,7 +196,7 @@ export function ReviewModerationPage() {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5 sm:justify-end sm:gap-2">
                       {review.status !== "approved" && (
                         <button
                           type="button"
@@ -205,7 +208,7 @@ export function ReviewModerationPage() {
                               status: "approved",
                             });
                           }}
-                          className="pulse-btn inline-flex h-8 items-center gap-1.5 px-3 text-[11px] font-semibold sm:h-9 sm:px-3.5 sm:text-xs"
+                          className="pulse-btn inline-flex h-9 flex-1 items-center justify-center gap-1.5 px-2.5 text-[11px] font-semibold sm:flex-none sm:px-3 sm:text-xs"
                         >
                           <CheckCircle2
                             className="size-3.5"
@@ -225,7 +228,7 @@ export function ReviewModerationPage() {
                               status: "rejected",
                             });
                           }}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-danger/25 bg-danger/5 px-3 text-[11px] font-semibold text-danger hover:bg-danger/10 sm:h-9 sm:px-3.5 sm:text-xs"
+                          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-danger/25 bg-danger/5 px-2.5 text-[11px] font-semibold text-danger hover:bg-danger/10 sm:flex-none sm:px-3 sm:text-xs"
                         >
                           <XCircle className="size-3.5" aria-hidden="true" />
                           Reject
@@ -240,7 +243,7 @@ export function ReviewModerationPage() {
                             name: review.name,
                           });
                         }}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-danger/25 bg-danger/5 px-3 text-[11px] font-semibold text-danger hover:bg-danger/10 sm:h-9 sm:px-3.5 sm:text-xs"
+                        className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-danger/25 bg-danger/5 px-2.5 text-[11px] font-semibold text-danger hover:bg-danger/10 sm:flex-none sm:px-3 sm:text-xs"
                       >
                         <Trash2 className="size-3.5" aria-hidden="true" />
                         Delete

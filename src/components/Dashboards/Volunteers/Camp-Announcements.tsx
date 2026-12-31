@@ -205,7 +205,7 @@ function CampFormDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} noValidate className="flex flex-col overflow-y-auto">
-          <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-2 sm:gap-4 sm:px-6 sm:py-5">
+          <div className="grid grid-cols-1 gap-2.5 px-3.5 py-3.5 sm:grid-cols-2 sm:gap-3 sm:px-4 sm:py-4 lg:px-5">
             <label className="flex flex-col gap-1 sm:col-span-2 sm:gap-1.5">
               <span className="text-[11px] font-semibold text-foreground sm:text-xs">
                 Camp / Event Title
@@ -283,7 +283,7 @@ function CampFormDialog({
               />
             </label>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
               <label className="flex flex-col gap-1 sm:gap-1.5">
                 <span className="text-[11px] font-semibold text-foreground sm:text-xs">
                   Start Time
@@ -392,7 +392,7 @@ export function CampAnnouncementsPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="pulse-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
+            className="pulse-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[11px] font-semibold sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs"
           >
             <PlusCircle className="size-3.5 sm:size-4" aria-hidden="true" />
             New Announcement
@@ -404,7 +404,7 @@ export function CampAnnouncementsPage() {
         <p
           role="status"
           aria-live="polite"
-          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-3.5 py-2.5 text-xs font-medium text-on-success-container sm:px-4 sm:py-3 sm:text-sm"
+          className="flex items-center gap-2 rounded-lg border border-success/25 bg-success-container px-3 py-2 text-[11px] font-medium text-on-success-container sm:px-4 sm:py-2.5 sm:text-xs"
         >
           <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
           {notice}
@@ -433,7 +433,7 @@ export function CampAnnouncementsPage() {
             <button
               type="button"
               onClick={openCreate}
-              className="pulse-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
+              className="pulse-btn inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs"
             >
               <PlusCircle className="size-3.5 sm:size-4" aria-hidden="true" />
               Post New Blood Camp
@@ -441,21 +441,24 @@ export function CampAnnouncementsPage() {
           }
         />
       ) : (
-        <section className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
+        <section className="grid grid-cols-1 gap-2.5 sm:gap-3 md:grid-cols-2">
           {camps.map((camp) => (
             <article
               key={camp.id}
-              className={`${dashboardCardClass} flex flex-col justify-between gap-3 p-3.5 sm:gap-4 sm:p-5`}
+              className={`${dashboardCardClass} flex h-full flex-col justify-between gap-2.5 p-3 sm:gap-3 sm:p-4 lg:p-5`}
             >
-              <div className="flex flex-col gap-2 sm:gap-2.5">
+              <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
-                  <StatusBadge status={camp.status} />
+                  <StatusBadge
+                    status={camp.status}
+                    className="px-2 py-0.5 text-[10px]"
+                  />
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => openEdit(camp)}
                       aria-label={`Edit camp ${camp.title}`}
-                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-2.5 text-xs font-semibold text-foreground hover:bg-surface-low"
+                      className="inline-flex h-9 items-center gap-1 rounded-lg border border-outline-variant bg-surface-lowest px-2.5 text-[11px] font-semibold text-foreground hover:bg-surface-low sm:h-8 sm:text-xs"
                     >
                       <Pencil className="size-3.5" aria-hidden="true" />
                       Edit
@@ -464,7 +467,7 @@ export function CampAnnouncementsPage() {
                       type="button"
                       onClick={() => setArchiving(camp)}
                       aria-label={`Archive camp ${camp.title}`}
-                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-danger/25 bg-danger/5 px-2.5 text-xs font-semibold text-danger hover:bg-danger/10"
+                      className="inline-flex h-9 items-center gap-1 rounded-lg border border-danger/25 bg-danger/5 px-2.5 text-[11px] font-semibold text-danger hover:bg-danger/10 sm:h-8 sm:text-xs"
                     >
                       <Trash2 className="size-3.5" aria-hidden="true" />
                       Archive
@@ -472,7 +475,7 @@ export function CampAnnouncementsPage() {
                   </div>
                 </div>
 
-                <h2 className="font-heading text-base font-bold text-foreground sm:text-lg">
+                <h2 className="font-heading text-sm font-bold text-foreground sm:text-base lg:text-lg">
                   {camp.title || "Blood donation camp"}
                 </h2>
 
@@ -480,13 +483,13 @@ export function CampAnnouncementsPage() {
                   {[camp.venue, camp.upazila].filter(Boolean).join(", ") || "Venue not set"}
                 </p>
                 {camp.instructions && (
-                  <p className="text-xs leading-relaxed text-on-surface-variant sm:text-sm">
+                  <p className="text-xs leading-relaxed text-on-surface-variant lg:text-sm">
                     {camp.instructions}
                   </p>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-outline-variant pt-3 text-[11px] text-on-surface-variant sm:gap-x-4 sm:gap-y-2 sm:pt-4 sm:text-xs">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-outline-variant pt-2.5 text-[11px] text-on-surface-variant sm:pt-3 sm:text-xs">
                 <span className="inline-flex items-center gap-1 font-semibold text-primary">
                   <MapPin className="size-3.5" aria-hidden="true" />
                   {[camp.district, camp.upazila].filter(Boolean).join(" · ") || "—"}
